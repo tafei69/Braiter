@@ -1,0 +1,68 @@
+<!DOCTYPE app.windows>
+
+# ==========================================================
+# Braiter v0.17.0 (M5) 併發模型與生產級標準庫示範
+# ==========================================================
+
+print("=== 1. async / await / spawn / channel / mutex ===")
+async func squarePlusOne(n: num): num {
+    return n * n + 1
+}
+
+var t1 = squarePlusOne(7)
+var t2 = spawn {
+    return 100 + 23
+}
+print("await t1 = {await t1}, await t2 = {await t2}")
+
+var ch: Channel<num> = channel<num>()
+var producer = spawn {
+    ch.send(10)
+    ch.send(20)
+    ch.send(30)
+    ch.close()
+    return 1
+}
+print("channel sum = {ch.recv() + ch.recv() + ch.recv()}")
+var _ = await producer
+
+var mtx: Mutex<num> = mutex<num>(10)
+mtx.update(x => x * 2 + 5)
+print("mutex value = {mtx.get()}")
+
+print("=== 2. SQLite 內建資料庫 ===")
+var conn = db.open(":memory:")
+db.exec(conn, "CREATE TABLE items (id INTEGER PRIMARY KEY, title TEXT, price INTEGER);")
+db.begin(conn)
+db.execParams(conn, "INSERT INTO items (title, price) VALUES (?1, ?2)", ["Keyboard", "1200"])
+db.execParams(conn, "INSERT INTO items (title, price) VALUES (?1, ?2)", ["Mouse", "800"])
+db.commit(conn)
+print("SQLite SUM = {db.queryNum(conn, 'SELECT SUM(price) FROM items')}")
+print("SQLite JSON = {db.query(conn, 'SELECT title, price FROM items ORDER BY id')}")
+db.close(conn)
+
+print("=== 3. bytes / csv / toml / zip / process ===")
+var raw = bytes.fromText("Braiter")
+bytes.push(raw, 33)
+print("bytes = {bytes.toText(raw)} (hex: {bytes.toHex(raw)})")
+var csvData: text = "lang,ver\nBraiter,0.17.0"
+var tomlData: text = "[pkg]\nname = \"zheng\""
+print("csv = {csv.parse(csvData)}")
+print("toml pkg.name = {toml.get(tomlData, 'pkg.name')}")
+
+var zp: text = "dist/m5_demo.zip"
+zip.create(zp)
+zip.addText(zp, "note.txt", "Hello from Braiter ZIP!")
+print("zip read = {zip.readText(zp, 'note.txt')}")
+
+var procOut: text = process.run("echo process-ok")
+print("process stdout = {json.get(procOut, 'stdout')} (pid={process.pid()})")
+
+print("=== 4. 雙向 WebSocket (Echo Server + Client) ===")
+var wsPort: num = ws.startEchoServer(0)
+var wsCli = ws.connect("ws://127.0.0.1:{wsPort}")
+ws.send(wsCli, "你好 WebSocket!")
+print("ws reply = {ws.recv(wsCli)}")
+ws.close(wsCli)
+
+print("=== M5 示範完成 ===")

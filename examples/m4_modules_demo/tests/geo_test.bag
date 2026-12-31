@@ -1,0 +1,13 @@
+<!DOCTYPE app.windows>
+use "../modules/geo.bag" as geo
+
+func test_dist_sq() {
+    assertEq(geo.distSq(3, 4), 25)
+    assertNe(geo.distSq(1, 2), 99)
+}
+
+func test_length() {
+    var v: geo.Vec2 = geo.Vec2(x = 5, y = 12)
+    assertEq(geo.length(v), 13)
+    assert(geo.length(v) > 0)
+}

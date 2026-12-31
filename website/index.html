@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+    try {
+        var s = localStorage.getItem("color-scheme");
+        if (s === "light" || s === "dark") {
+            document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+        var lp = new URLSearchParams(window.location.search).get("lang");
+        if (lp) {
+            var norm = lp.trim().toLowerCase().replace(/-/g, "_");
+            if (norm === "ar" || norm.indexOf("ar_") === 0) {
+                document.documentElement.dir = "rtl";
+                document.documentElement.lang = "ar";
+            } else if (norm === "zh_tw" || norm === "zh_hant" || norm === "zh_hk") {
+                document.documentElement.lang = "zh-Hant";
+            } else if (norm === "zh_cn" || norm === "zh_hans" || norm === "zh_sg" || norm === "zh") {
+                document.documentElement.lang = "zh-Hans";
+            } else if (["ja","es","ko","ru","en"].indexOf(norm) >= 0) {
+                document.documentElement.lang = norm;
+            }
+        }
+    } catch (_) {}
+    </script>
+    <title>Braiter 1.0.0 — Official Documentation</title>
+    <meta name="description" content="An approachable full-stack native programming language with zero-burden automatic memory safety, built-in calculus/statistics, and a 272.6 KB zero-Rust self-hosted compiler.">
+    <link rel="stylesheet" href="./assets/style.css">
+    <script>window.__BRAITER_BASE__ = "./"; window.__BRAITER_PAGE__ = {"page":"home","chapterId":null,"chapterNum":null}; window.__BRAITER_CHAPTER_META__ = [{"id":"quickstart","num":"01","groupKey":"getting_started"},{"id":"syntax","num":"02","groupKey":"getting_started"},{"id":"containers-text","num":"03","groupKey":"getting_started"},{"id":"types-arc","num":"04","groupKey":"advanced_core"},{"id":"stdlib-concurrency","num":"05","groupKey":"advanced_core"},{"id":"math-science","num":"06","groupKey":"advanced_core"},{"id":"web","num":"07","groupKey":"fullstack"},{"id":"script","num":"08","groupKey":"fullstack"},{"id":"desktop-game","num":"09","groupKey":"desktop_game"},{"id":"ffi-pkg","num":"10","groupKey":"ecosystem"},{"id":"selfhost","num":"11","groupKey":"ecosystem"},{"id":"cli","num":"12","groupKey":"reference"}]; window.__BRAITER_SEARCH__ = [{"title":"01. Quick Start & Installation","summary":"Install the full braiter CLI or the zero-Rust self-hosted braiter_selfhost compiler, scaffold a braiter.toml project, and set up the VS Code extension.","url":"./lessons/quickstart.html","group":"Getting Started"},{"title":"02. Syntax, Types, Control Flow & NaN Safety","summary":"Covers comments, variables and constants, primitive and composite types, operators, dual block syntax, loops, functions, error handling, flexible named arguments, and mandatory NaN checks.","url":"./lessons/syntax.html","group":"Getting Started"},{"title":"03. Lists, Maps & UTF-8 Strings (list / map / text)","summary":"Complete reference for list / list:text / list\u003cbool> (with high-speed Radix Sort and pipelines), O(1) FNV-1a map, and all 18 text methods.","url":"./lessons/containers-text.html","group":"Getting Started"},{"title":"04. Structs, Generics, Enums, Closures & Memory Safety","summary":"Covers type / extend, monomorphized generics, algebraic enums with exhaustive match, first-class closures, ARC / weak, v1.0.0 zero-burden memory safety, and runtime stack traces.","url":"./lessons/types-arc.html","group":"Advanced Core"},{"title":"05. Concurrency & Production Standard Library","summary":"Covers async/await/spawn/Channel/Mutex plus built-in SQLite db.*, fs.* (with streaming), bytes.*, csv.*, toml.*, zip.*, regex.*, crypto.*, auth.*, http.*, ws.*, json.*, url.*, path.*, time.*, sys.*, process.*, and log.*.","url":"./lessons/stdlib-concurrency.html","group":"Advanced Core"},{"title":"06. Math, Statistics, Calculus & Vectors (math / ext math)","summary":"Core math.* and random() require no import. Advanced factorial n!, combinatorics, logarithms, hyperbolics, normal distributions, stat.*, calc.*, and vec.* require ext math.","url":"./lessons/math-science.html","group":"Advanced Core"},{"title":"07. Web Frontend (\u003c!DOCTYPE web>)","summary":"No \u003c> angle brackets needed. Write HTML5, SVG, reactive state, 6 bind modes, component/slot, chart, fetch, WebSocket, SPA routing, and accessibility checks.","url":"./lessons/web.html","group":"Full-Stack"},{"title":"08. Backend Server & HTTPS (\u003c!DOCTYPE script>)","summary":"Launch a multi-threaded native HTTP/HTTPS server with minimal syntax, built-in middleware, routing, form/JSON parsing, CORS, static hosting, SQL-free store, and schedulers.","url":"./lessons/script.html","group":"Full-Stack"},{"title":"09. Desktop GUI & 2D/3D Games (ext window / ext game)","summary":"Build native desktop apps with ext window (virtual tables, menubars, canvas, dialogs) and unified 2D+3D games with ext game (textures, OBJ/glTF models, audio, shadows).","url":"./lessons/desktop-game.html","group":"Desktop & Games"},{"title":"10. Modules, Package Manager & Native C FFI","summary":"Organize multi-file modules with use / pub, manage dependencies via braiter.toml / braiter.lock (SHA-256 locked), and call native .dll / .so C libraries with ext ffi.","url":"./lessons/ffi-pkg.html","group":"Ecosystem"},{"title":"11. Zero-Rust Self-Hosting, Backends & Performance","summary":"Explains the compiler frontend, Cranelift JIT/AOT, LLVM 15+ IR, pure C99 backend, 3-stage selfhost/ fixed-point verification, and NaN-safe optimization flags.","url":"./lessons/selfhost.html","group":"Ecosystem"},{"title":"12. CLI Commands, Environment Variables & Tooling","summary":"Lists every braiter and braiter_selfhost subcommand, flag, environment variable, unit-test assertion, and VS Code extension feature.","url":"./lessons/cli.html","group":"Reference"}];</script>
+    <script src="./assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content" data-i18n="ui.skipToContent">Skip to main content</a>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="site-brand" href="./index.html">
+            <span class="brand-name">braiter</span>
+            <span class="brand-ver">1.0.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria="ui.navAriaLabel">
+            <a href="./index.html" aria-current="page" data-i18n="ui.navHome">Home</a>
+            <a href="./lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a>
+            <a href="./lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a>
+            <a href="./lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a>
+            <a href="./lessons/cli.html" data-i18n="ui.navCli">CLI</a>
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </nav>
+
+        <div class="header-tools">
+            <div class="search-wrap" role="search">
+                <label for="site-search" class="sr-only" data-i18n="ui.searchLabel">Search documentation</label>
+                <input id="site-search" class="search-input" type="search" placeholder="Search docs (Ctrl+K)" data-i18n-placeholder="ui.searchPlaceholder" autocomplete="off" aria-controls="search-dropdown" aria-expanded="false">
+                <ul id="search-dropdown" class="search-dropdown" hidden></ul>
+            </div>
+            <label for="lang-select" class="sr-only" data-i18n="ui.langLabel">Language</label>
+            <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="ui.langLabel">
+                    <option value="en">English</option>
+                    <option value="zh_tw">繁體中文</option>
+                    <option value="zh_cn">简体中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="es">Español</option>
+                    <option value="ar">العربية</option>
+                    <option value="ko">한국어</option>
+                    <option value="ru">Русский</option>
+            </select>
+            <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle light or dark color scheme" data-i18n-aria="ui.themeLabel">Dark</button>
+        </div>
+    </div>
+</header>
+
+<main id="main-content" class="home-container">
+<section class="intro-band" aria-labelledby="intro-heading">
+    <div class="intro-copy">
+        <h1 id="intro-heading" data-i18n="home.heroTitle">The Braiter Programming Language</h1>
+        <p data-i18n="meta.tagline">An approachable full-stack native programming language with zero-burden automatic memory safety, built-in calculus/statistics, and a 272.6 KB zero-Rust self-hosted compiler.</p>
+        <p data-i18n="home.heroDesc">Supports both colon-indented and curly-brace blocks. Switch the first line &lt;!DOCTYPE ...&gt; to compile native programs, static websites, HTTP/HTTPS servers, or 2D/3D games.</p>
+        <p class="intro-links">
+            <a href="./lessons/quickstart.html" data-i18n="home.heroLinkQuickstart">Quick Start &amp; Install</a> |
+            <a href="./lessons/syntax.html" data-i18n="home.heroLinkSyntax">Syntax Manual</a> |
+            <a href="./lessons/stdlib-concurrency.html" data-i18n="home.heroLinkStdlib">Standard Library</a> |
+            <a href="https://github.com/tafei69/braiter" data-i18n="home.heroLinkSource">GitHub Source</a>
+        </p>
+    </div>
+    <div class="intro-code">
+        <pre><code><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">ext</span> math
+
+<span class="tok-kw">var</span> score: <span class="tok-ty">num</span> = <span class="tok-num">0</span>
+input(<span class="tok-kw">type</span>: <span class="tok-ty">num</span>, bind: score)
+<span class="tok-kw">if</span> score.<span class="tok-ty">NaN</span> {
+    print(<span class="tok-str">&quot;Please enter a valid number&quot;</span>)
+} <span class="tok-kw">else</span> {
+    <span class="tok-kw">list</span> arr: <span class="tok-ty">num</span> = [<span class="tok-num">90</span>, <span class="tok-num">72</span>, score]
+    arr.sort()
+    print(<span class="tok-str">&quot;min={arr[0]}, mean={stat.mean(arr)}&quot;</span>)
+}</code></pre>
+    </div>
+</section>
+
+<div class="home-columns">
+    <div class="home-main">
+        <section class="doc-section" aria-labelledby="news-heading">
+            <h2 id="news-heading" data-i18n="home.newsTitle">Latest Releases</h2>
+            <ul class="news-list">
+        <li>
+            <time datetime="2026-12-31">2026-12-31</time>
+            <strong>Braiter 1.0.0</strong> — <span data-i18n="releases.0.summary">Initial Braiter v1.0.0 release (.bag files, &lt;!DOCTYPE script&gt;): zero-external-toolchain Windows PE64 linker + braiter_rt.dll, bundled TinyCC fallback (1.6 MB), zero-burden automatic memory safety, 3-tier IEEE-754 Radix Sort (100M in 2.79 s), 3-stage self-hosting fixed point, and 8-language documentation.</span>
+        </li>
+            </ul>
+        </section>
+
+        <section class="doc-section" aria-labelledby="features-heading">
+            <h2 id="features-heading" data-i18n="home.featuresTitle">Key Features</h2>
+            <dl class="feature-dl">
+                <dt data-i18n="home.feat1Term">Native Performance</dt>
+                <dd data-i18n="home.feat1Def">Compiles to native machine code via the C99 backend (-O3 -march=native -flto) producing ~60 KB binaries. The zero-Rust self-hosted compiler braiter_selfhost is only 272.6 KB with zero GC pauses.</dd>
+                <dt data-i18n="home.feat2Term">Zero-Syntax-Burden Memory Safety</dt>
+                <dd data-i18n="home.feat2Def">No lifetime annotations required. Compile-time checks catch Use-After-Free, Double-Free, Data Races, Iterator Invalidation, and ARC strong reference cycles; runtime adds Checked Alloc and multi-path RAII auto-release.</dd>
+                <dt data-i18n="home.feat3Term">Beginner-Friendly Guardrails</dt>
+                <dd data-i18n="home.feat3Def">No semicolons required; freely mix : indentation and {} braces. Named arguments accept both = and : (e.g. input(type: num, bind: x)). Numeric input enforces x.NaN checks, and UTF-8 .length() counts true characters.</dd>
+                <dt data-i18n="home.feat4Term">Full-Stack &amp; Scientific Extensions</dt>
+                <dd data-i18n="home.feat4Def">Built-in &lt;!DOCTYPE web&gt;, multi-threaded script HTTPS backend, SQLite database, plus opt-in ext math (factorials, stats, calculus), ext window, ext game, and ext ffi.</dd>
+            </dl>
+        </section>
+
+        <section class="doc-section" aria-labelledby="bench-heading">
+            <h2 id="bench-heading" data-i18n="home.benchTitle">Benchmarks</h2>
+            <p class="muted-note" data-i18n="home.benchEnvNote">Same machine: Intel i7-1165G7 / Windows 11 / single-threaded; all languages verified against identical checksums. Go / Java / C# are not installed and therefore excluded.</p>
+
+            <h3 data-i18n="home.bench1Title">1. Compute Benchmark (Prime Sieve + 10M Float Loop + 50K ARC Strings)</h3>
+            <div class="table-wrap">
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="home.bench1Headers.0">Runtime</th>
+                            <th class="num" data-i18n="home.bench1Headers.1">Primes (ms)</th>
+                            <th class="num" data-i18n="home.bench1Headers.2">Float (ms)</th>
+                            <th class="num" data-i18n="home.bench1Headers.3">ARC (ms)</th>
+                            <th class="num" data-i18n="home.bench1Headers.4">Total (ms)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="is-braiter">
+                        <td data-i18n="benchmarks.0.runtime">Braiter 1.0.0 (--fast, NaN-safe AVX2)</td>
+                        <td class="num">1</td>
+                        <td class="num">5</td>
+                        <td class="num">0</td>
+                        <td class="num"><strong>7</strong></td>
+                    </tr>
+                    <tr class="is-braiter">
+                        <td data-i18n="benchmarks.1.runtime">Braiter 1.0.0 (Default Strict IEEE)</td>
+                        <td class="num">1</td>
+                        <td class="num">16</td>
+                        <td class="num">0</td>
+                        <td class="num"><strong>18</strong></td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="benchmarks.2.runtime">JavaScript (Deno / V8)</td>
+                        <td class="num">11</td>
+                        <td class="num">18</td>
+                        <td class="num">3</td>
+                        <td class="num"><strong>33</strong></td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="benchmarks.3.runtime">JavaScript (Bun / JSC)</td>
+                        <td class="num">21</td>
+                        <td class="num">19</td>
+                        <td class="num">7</td>
+                        <td class="num"><strong>47</strong></td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="benchmarks.4.runtime">Python 3</td>
+                        <td class="num">90</td>
+                        <td class="num">1109</td>
+                        <td class="num">6</td>
+                        <td class="num"><strong>1207</strong></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 data-i18n="home.bench2Title">2. 100M Number Sort (Checksum: 30,1073770801,2147483635)</h3>
+            <div class="table-wrap">
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="home.bench2Headers.0">Language / Implementation</th>
+                            <th class="num" data-i18n="home.bench2Headers.1">Array Memory</th>
+                            <th class="num" data-i18n="home.bench2Headers.2">Sort Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td data-i18n="sortBenchmarks.0.impl">C++ hand-written uint32_t LSD Radix Sort</td>
+                        <td class="num" data-i18n="sortBenchmarks.0.mem">800 MB</td>
+                        <td class="num" data-i18n="sortBenchmarks.0.time">1.64 s</td>
+                    </tr>
+                    <tr class="is-braiter">
+                        <td data-i18n="sortBenchmarks.1.impl">Braiter 1.0.0 arr.sort() (IEEE-754 Radix Sort)</td>
+                        <td class="num" data-i18n="sortBenchmarks.1.mem">800 MB</td>
+                        <td class="num" data-i18n="sortBenchmarks.1.time">2.79 s (worst-case 64-bit float: 3.38 s)</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="sortBenchmarks.2.impl">Rust 1.100 Vec&lt;i32&gt;::sort_unstable()</td>
+                        <td class="num" data-i18n="sortBenchmarks.2.mem">400 MB</td>
+                        <td class="num" data-i18n="sortBenchmarks.2.time">2.94 s</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="sortBenchmarks.3.impl">Rust 1.100 Vec&lt;f64&gt;::sort_unstable_by(f64::total_cmp)</td>
+                        <td class="num" data-i18n="sortBenchmarks.3.mem">800 MB</td>
+                        <td class="num" data-i18n="sortBenchmarks.3.time">5.33 s</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="sortBenchmarks.4.impl">C++ (GCC 16) std::sort on int32_t</td>
+                        <td class="num" data-i18n="sortBenchmarks.4.mem">400 MB</td>
+                        <td class="num" data-i18n="sortBenchmarks.4.time">14.67 s</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="sortBenchmarks.5.impl">C++ (GCC 16) std::sort on double</td>
+                        <td class="num" data-i18n="sortBenchmarks.5.mem">800 MB</td>
+                        <td class="num" data-i18n="sortBenchmarks.5.time">18.91 s</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="muted-note"><span data-i18n="home.fixedPointLabel">3-Stage Self-Hosting Fixed-Point SHA-256: </span><code>38DB45E53E37564F28099580F613171F4883886371B5C846CA74F59E6DF2A128</code></p>
+        </section>
+
+        <section class="doc-section" aria-labelledby="manual-heading">
+            <h2 id="manual-heading" data-i18n="home.manualTitle">Complete Reference Manual (12 Chapters)</h2>
+            <ul class="manual-list">
+        <li>
+            <a href="./lessons/quickstart.html" data-i18n-prefix="chapters.quickstart.title" data-i18n-prefix-text="01. ">01. Quick Start &amp; Installation</a>
+            <span class="chapter-group"> (<span data-i18n="groups.getting_started">Getting Started</span>)</span> — <span data-i18n="chapters.quickstart.summary">Install the full braiter CLI or the zero-Rust self-hosted braiter_selfhost compiler, scaffold a braiter.toml project, and set up the VS Code extension.</span>
+        </li>
+        <li>
+            <a href="./lessons/syntax.html" data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="02. ">02. Syntax, Types, Control Flow &amp; NaN Safety</a>
+            <span class="chapter-group"> (<span data-i18n="groups.getting_started">Getting Started</span>)</span> — <span data-i18n="chapters.syntax.summary">Covers comments, variables and constants, primitive and composite types, operators, dual block syntax, loops, functions, error handling, flexible named arguments, and mandatory NaN checks.</span>
+        </li>
+        <li>
+            <a href="./lessons/containers-text.html" data-i18n-prefix="chapters.containers-text.title" data-i18n-prefix-text="03. ">03. Lists, Maps &amp; UTF-8 Strings (list / map / text)</a>
+            <span class="chapter-group"> (<span data-i18n="groups.getting_started">Getting Started</span>)</span> — <span data-i18n="chapters.containers-text.summary">Complete reference for list / list:text / list&lt;bool&gt; (with high-speed Radix Sort and pipelines), O(1) FNV-1a map, and all 18 text methods.</span>
+        </li>
+        <li>
+            <a href="./lessons/types-arc.html" data-i18n-prefix="chapters.types-arc.title" data-i18n-prefix-text="04. ">04. Structs, Generics, Enums, Closures &amp; Memory Safety</a>
+            <span class="chapter-group"> (<span data-i18n="groups.advanced_core">Advanced Core</span>)</span> — <span data-i18n="chapters.types-arc.summary">Covers type / extend, monomorphized generics, algebraic enums with exhaustive match, first-class closures, ARC / weak, v1.0.0 zero-burden memory safety, and runtime stack traces.</span>
+        </li>
+        <li>
+            <a href="./lessons/stdlib-concurrency.html" data-i18n-prefix="chapters.stdlib-concurrency.title" data-i18n-prefix-text="05. ">05. Concurrency &amp; Production Standard Library</a>
+            <span class="chapter-group"> (<span data-i18n="groups.advanced_core">Advanced Core</span>)</span> — <span data-i18n="chapters.stdlib-concurrency.summary">Covers async/await/spawn/Channel/Mutex plus built-in SQLite db.*, fs.* (with streaming), bytes.*, csv.*, toml.*, zip.*, regex.*, crypto.*, auth.*, http.*, ws.*, json.*, url.*, path.*, time.*, sys.*, process.*, and log.*.</span>
+        </li>
+        <li>
+            <a href="./lessons/math-science.html" data-i18n-prefix="chapters.math-science.title" data-i18n-prefix-text="06. ">06. Math, Statistics, Calculus &amp; Vectors (math / ext math)</a>
+            <span class="chapter-group"> (<span data-i18n="groups.advanced_core">Advanced Core</span>)</span> — <span data-i18n="chapters.math-science.summary">Core math.* and random() require no import. Advanced factorial n!, combinatorics, logarithms, hyperbolics, normal distributions, stat.*, calc.*, and vec.* require ext math.</span>
+        </li>
+        <li>
+            <a href="./lessons/web.html" data-i18n-prefix="chapters.web.title" data-i18n-prefix-text="07. ">07. Web Frontend (&lt;!DOCTYPE web&gt;)</a>
+            <span class="chapter-group"> (<span data-i18n="groups.fullstack">Full-Stack</span>)</span> — <span data-i18n="chapters.web.summary">No &lt;&gt; angle brackets needed. Write HTML5, SVG, reactive state, 6 bind modes, component/slot, chart, fetch, WebSocket, SPA routing, and accessibility checks.</span>
+        </li>
+        <li>
+            <a href="./lessons/script.html" data-i18n-prefix="chapters.script.title" data-i18n-prefix-text="08. ">08. Backend Server &amp; HTTPS (&lt;!DOCTYPE script&gt;)</a>
+            <span class="chapter-group"> (<span data-i18n="groups.fullstack">Full-Stack</span>)</span> — <span data-i18n="chapters.script.summary">Launch a multi-threaded native HTTP/HTTPS server with minimal syntax, built-in middleware, routing, form/JSON parsing, CORS, static hosting, SQL-free store, and schedulers.</span>
+        </li>
+        <li>
+            <a href="./lessons/desktop-game.html" data-i18n-prefix="chapters.desktop-game.title" data-i18n-prefix-text="09. ">09. Desktop GUI &amp; 2D/3D Games (ext window / ext game)</a>
+            <span class="chapter-group"> (<span data-i18n="groups.desktop_game">Desktop &amp; Games</span>)</span> — <span data-i18n="chapters.desktop-game.summary">Build native desktop apps with ext window (virtual tables, menubars, canvas, dialogs) and unified 2D+3D games with ext game (textures, OBJ/glTF models, audio, shadows).</span>
+        </li>
+        <li>
+            <a href="./lessons/ffi-pkg.html" data-i18n-prefix="chapters.ffi-pkg.title" data-i18n-prefix-text="10. ">10. Modules, Package Manager &amp; Native C FFI</a>
+            <span class="chapter-group"> (<span data-i18n="groups.ecosystem">Ecosystem</span>)</span> — <span data-i18n="chapters.ffi-pkg.summary">Organize multi-file modules with use / pub, manage dependencies via braiter.toml / braiter.lock (SHA-256 locked), and call native .dll / .so C libraries with ext ffi.</span>
+        </li>
+        <li>
+            <a href="./lessons/selfhost.html" data-i18n-prefix="chapters.selfhost.title" data-i18n-prefix-text="11. ">11. Zero-Rust Self-Hosting, Backends &amp; Performance</a>
+            <span class="chapter-group"> (<span data-i18n="groups.ecosystem">Ecosystem</span>)</span> — <span data-i18n="chapters.selfhost.summary">Explains the compiler frontend, Cranelift JIT/AOT, LLVM 15+ IR, pure C99 backend, 3-stage selfhost/ fixed-point verification, and NaN-safe optimization flags.</span>
+        </li>
+        <li>
+            <a href="./lessons/cli.html" data-i18n-prefix="chapters.cli.title" data-i18n-prefix-text="12. ">12. CLI Commands, Environment Variables &amp; Tooling</a>
+            <span class="chapter-group"> (<span data-i18n="groups.reference">Reference</span>)</span> — <span data-i18n="chapters.cli.summary">Lists every braiter and braiter_selfhost subcommand, flag, environment variable, unit-test assertion, and VS Code extension feature.</span>
+        </li>
+            </ul>
+        </section>
+    </div>
+
+    <aside class="home-aside" aria-label="Version and related links" data-i18n-aria="home.asideAriaLabel">
+        <div class="aside-box">
+            <h2 data-i18n="home.asideVersionTitle">Current Release</h2>
+            <p class="aside-version"><strong>Braiter 1.0.0</strong></p>
+            <ul class="aside-list">
+                <li data-i18n="home.asideSelfhost">Self-hosted compiler: 278.6 KB (zero Rust)</li>
+                <li data-i18n="home.asideTests">Unit tests: 100 / 100 passing</li>
+                <li data-i18n="home.asideFuzz">Fuzz matrix: 2062 cases passing</li>
+                <li data-i18n="home.asideInstaller">Installer: BraiterSetup-1.0.0-win-x64.exe</li>
+            </ul>
+        </div>
+
+        <div class="aside-box">
+            <h2 data-i18n="home.asideLinksTitle">Quick Links</h2>
+            <ul class="aside-list">
+                <li><a href="./lessons/quickstart.html" data-i18n-prefix="chapters.quickstart.title" data-i18n-prefix-text="01. ">01. Quick Start &amp; Installation</a></li>
+                <li><a href="./lessons/containers-text.html" data-i18n-prefix="chapters.containers-text.title" data-i18n-prefix-text="03. ">03. Lists, Maps &amp; UTF-8 Strings (list / map / text)</a></li>
+                <li><a href="./lessons/stdlib-concurrency.html" data-i18n-prefix="chapters.stdlib-concurrency.title" data-i18n-prefix-text="05. ">05. Concurrency &amp; Production Standard Library</a></li>
+                <li><a href="./lessons/math-science.html" data-i18n-prefix="chapters.math-science.title" data-i18n-prefix-text="06. ">06. Math, Statistics, Calculus &amp; Vectors (math / ext math)</a></li>
+                <li><a href="./lessons/cli.html" data-i18n-prefix="chapters.cli.title" data-i18n-prefix-text="12. ">12. CLI Commands, Environment Variables &amp; Tooling</a></li>
+                <li><a href="https://github.com/tafei69/braiter/releases/tag/v1.0.0" data-i18n="home.asideLinkReleases">GitHub Releases v1.0.0 Downloads</a></li>
+                <li data-i18n="home.asideLinkWinget">Winget: winget install braiter</li>
+            </ul>
+        </div>
+
+        <div class="aside-box">
+            <h2 data-i18n="home.asideTargetsTitle">Four Document Targets</h2>
+            <ul class="aside-list">
+                <li><code>&lt;!DOCTYPE app.windows&gt;</code> — <span data-i18n="home.asideTargetWin">Windows native executables</span></li>
+                <li><code>&lt;!DOCTYPE app.linux&gt;</code> — <span data-i18n="home.asideTargetLinux">Linux native executables</span></li>
+                <li><code>&lt;!DOCTYPE web&gt;</code> — <span data-i18n="home.asideTargetWeb">Web frontend (HTML/CSS/JS)</span></li>
+                <li><code>&lt;!DOCTYPE script&gt;</code> — <span data-i18n="home.asideTargetscript">HTTP/HTTPS backend server</span></li>
+            </ul>
+        </div>
+
+        <div class="aside-box">
+            <h2 data-i18n="home.asideExtTitle">Official Extensions</h2>
+            <ul class="aside-list">
+                <li><code>ext math</code> — <span data-i18n="home.asideExtMath">Factorials, statistics, calculus, vectors</span></li>
+                <li><code>ext window</code> — <span data-i18n="home.asideExtWindow">Native desktop GUI framework</span></li>
+                <li><code>ext game</code> — <span data-i18n="home.asideExtGame">Unified 2D + 3D game engine</span></li>
+                <li><code>ext ffi</code> — <span data-i18n="home.asideExtFfi">Direct native C library calls</span></li>
+            </ul>
+        </div>
+    </aside>
+</div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p class="footer-links">
+            <a href="./lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a> ·
+            <a href="./lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a> ·
+            <a href="./lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a> ·
+            <a href="./lessons/cli.html" data-i18n="ui.navCli">CLI</a> ·
+            <a href="https://github.com/tafei69/braiter/releases/tag/v1.0.0" data-i18n="ui.footerReleases">Releases &amp; Downloads</a> ·
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </p>
+        <p class="footer-meta" data-i18n="ui.footerMeta">Braiter 1.0.0 — 100 unit tests passing · 3-stage self-hosting SHA-256 fixed point verified</p>
+    </div>
+</footer>
+
+<div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

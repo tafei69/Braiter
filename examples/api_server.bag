@@ -1,0 +1,65 @@
+<!DOCTYPE script>
+
+# 臻（Braiter）Zscript v0.9.0 — 簡單好記的原生後端 API 範例
+# 執行方式：zheng run examples/api_server.bag
+
+port = 3000
+cors = true
+static "/web" -> "./dist"
+
+# 啟動時自動讀取先前的資料（檔案不存在會自動略過）
+store.load("dist/notes_db.json")
+print("🚀 Zscript API 啟動中... 預載筆記數：{store.count('notes')}")
+
+# 中介層：每個請求進入路由前執行（回傳空字串代表放行）
+before:
+	print("[{req.method()}] {req.path()}")
+
+# 1. 首頁：直接回傳 HTML（也可以寫 res.file("dist/braiter_hub.html")）
+get "/":
+	return res.html("<h1>歡迎來到 Zscript v0.9.0！</h1><p>試試看 <a href='/hello/小明?title=工程師'>/hello/小明?title=工程師</a>、<a href='/api/notes'>/api/notes</a> 或 <a href='/web/braiter_hub.html'>/web/braiter_hub.html</a></p>")
+
+# 2. 路徑參數 + 查詢參數 + 自動計數器 + 直接回傳 JSON 物件
+get "/hello/:name":
+	var name:text = req.param("name")
+	var role:text = req.queryOr("title", "朋友")
+	var visits:num = store.inc("visits")
+	store.save("dist/notes_db.json")
+	return { "ok": true, "greeting": "你好，{role} {name}！", "visits": visits }
+
+# 3. 筆記 CRUD（免 SQL，直接用內建 store.* 持久化到 JSON 檔）
+get "/api/notes":
+	return res.json(store.allJson("notes"))
+
+post "/api/notes":
+	var content:text = req.json("text")
+	if content == "" {
+		return res.error(400, "請提供 JSON 欄位 text")
+	}
+	var total:num = store.push("notes", content)
+	store.save("dist/notes_db.json")
+	res.status(201)
+	return { "ok": true, "saved": content, "total": total }
+
+delete "/api/notes/:idx":
+	var idx:num = toNum(req.param("idx"))
+	var left:num = store.removeAt("notes", idx)
+	if left < 0 {
+		return res.error(404, "找不到這則筆記索引")
+	}
+	store.save("dist/notes_db.json")
+	return { "ok": true, "remaining": left }
+
+# 4. Cookie 與自訂 Header 範例
+get "/api/me":
+	var user:text = req.cookie("zg_user")
+	if user == "" {
+		user = "訪客"
+		res.cookie("zg_user", "demo")
+	}
+	res.header("X-Powered-By", "Braiter-Zscript-0.9")
+	return { "user": user, "method": req.method(), "path": req.path() }
+
+# 5. 直接開啟前端 Braiter Hub 網站
+get "/hub":
+	return res.file("dist/braiter_hub.html")

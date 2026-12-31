@@ -1,0 +1,980 @@
+{
+  "code": "zh_cn",
+  "htmlLang": "zh-Hans",
+  "dir": "ltr",
+  "label": "简体中文",
+  "meta": {
+    "siteTitleHome": "Braiter1.0.0 — 官方文档",
+    "siteTitleLessonSuffix": "Braiter 文档",
+    "siteTitleNotFound": "404 — Braiter",
+    "tagline": "浅显易记的全栈原生编程语言，内置零负担内存安全、数学微积分与 272.6 KB 零 Rust 自举编译器。"
+  },
+  "ui": {
+    "skipToContent": "跳至主要内容",
+    "navHome": "首页",
+    "navQuickstart": "快速开始",
+    "navSyntax": "语法手册",
+    "navStdlib": "标准库",
+    "navCli": "CLI 速查",
+    "navGithub": "GitHub",
+    "navAriaLabel": "主导航",
+    "sidebarAriaLabel": "文档目录",
+    "sidebarOverview": "概览",
+    "searchLabel": "搜索文档",
+    "searchPlaceholder": "搜索文档 (Ctrl+K)",
+    "searchEmpty": "找不到匹配的文档条目。",
+    "themeLabel": "切换深色或浅色模式",
+    "themeToLight": "浅色",
+    "themeToDark": "深色",
+    "langLabel": "选择语言",
+    "copyBtn": "复制",
+    "copyOk": "已复制",
+    "copyFail": "复制失败，请手动选择",
+    "chapterGoals": "本章重点",
+    "breadcrumbChapterPrefix": "第 ",
+    "breadcrumbChapterSuffix": " 章",
+    "backHome": "返回首页 »",
+    "pagerAriaLabel": "上下章导航",
+    "footerReleases": "发行版本与下载",
+    "footerMeta": "Braiter1.0.0 — 100 项单元测试通过 · 3 阶段自举 SHA-256 不动点已验证",
+    "notFoundTitle": "404 找不到页面",
+    "notFoundBody": "你访问的网址不存在。",
+    "notFoundHome": "返回首页",
+    "notFoundStart": "快速开始",
+    "codeLabelShell": "PowerShell"
+  },
+  "groups": {
+    "getting_started": "入门基础",
+    "advanced_core": "进阶核心",
+    "fullstack": "全栈开发",
+    "desktop_game": "桌面与游戏",
+    "ecosystem": "生态与扩展",
+    "reference": "参考手册"
+  },
+  "home": {
+    "heroTitle": "Braiter编程语言",
+    "heroDesc": "语法支持冒号缩进与大括号双写法，只需更改文件第一行 <!DOCTYPE ...> 即可编译原生程序、静态网页、HTTP/HTTPS 后端或 2D/3D 游戏。",
+    "heroLinkQuickstart": "快速开始与安装",
+    "heroLinkSyntax": "语法手册",
+    "heroLinkStdlib": "标准库",
+    "heroLinkSource": "GitHub 源码",
+    "newsTitle": "最新发布",
+    "featuresTitle": "语言特性",
+    "feat1Term": "原生性能",
+    "feat1Def": "默认通过 C99 后端（-O3 -march=native -flto）生成原生机器码，可执行文件约 60 KB；零 Rust 自举编译器 braiter_selfhost 仅 272.6 KB，无 GC 停顿。",
+    "feat2Term": "零语法负担内存安全",
+    "feat2Def": "无需编写生命周期标注，编译期拦截 Use-After-Free、Double-Free、Data Race、Iterator Invalidation 与 ARC 强引用循环；运行时内置 Checked Alloc 与多路径 RAII 自动释放。",
+    "feat3Term": "新手友好与防呆",
+    "feat3Def": "免分号，同时支持 : 缩进与 {} 大括号；命名参数同时接受 = 与 :（如 input(type: num, bind: x)）；数值输入强制检查 x.NaN；UTF-8 .length() 精确计算中文字符数。",
+    "feat4Term": "全栈与数理扩展",
+    "feat4Def": "内置 <!DOCTYPE web>、多线程 script HTTPS 后端、SQLite 数据库，以及按需加载的 ext math（阶乘、统计、微积分）、ext window、ext game 与 ext ffi。",
+    "benchTitle": "实测基准数据",
+    "benchEnvNote": "同机环境：Intel i7-1165G7 / Windows 11 / 单线程，所有语言校验码一致。未安装 Go / Java / C# 故未列入实测表。",
+    "bench1Title": "1. 综合运算基准（质数筛＋1,000 万浮点循环＋5 万 ARC 字符串压测）",
+    "bench1Headers": [
+      "运行环境",
+      "质数 (ms)",
+      "浮点 (ms)",
+      "ARC (ms)",
+      "总计 (ms)"
+    ],
+    "bench2Title": "2. 一亿个数字排序（校验码：30,1073770801,2147483635）",
+    "bench2Headers": [
+      "语言 / 实现",
+      "数组内存",
+      "纯排序耗时"
+    ],
+    "fixedPointLabel": "3 阶段自举不动点 SHA-256：",
+    "manualTitle": "完整参考手册（共 12 章）",
+    "asideAriaLabel": "版本与相关链接",
+    "asideVersionTitle": "当前版本",
+    "asideSelfhost": "自举编译器：278.6 KB（零 Rust）",
+    "asideTests": "单元测试：100 / 100 通过",
+    "asideFuzz": "模糊测试：2062 条通过",
+    "asideInstaller": "安装包：BraiterSetup-1.0.0-win-x64.exe",
+    "asideLinksTitle": "快速链接",
+    "asideLinkReleases": "GitHub Releases v1.0.0 下载",
+    "asideLinkWinget": "Winget：winget install braiter",
+    "asideTargetsTitle": "四种文档目标",
+    "asideTargetWin": "Windows 原生程序",
+    "asideTargetLinux": "Linux 原生程序",
+    "asideTargetWeb": "网页前端（HTML/CSS/JS）",
+    "asideTargetscript": "HTTP/HTTPS 后端",
+    "asideExtTitle": "官方扩展模块",
+    "asideExtMath": "阶乘、统计、微积分、向量",
+    "asideExtWindow": "原生桌面窗口界面",
+    "asideExtGame": "2D + 3D 融合游戏引擎",
+    "asideExtFfi": "直接调用原生 C 函数库"
+  },
+  "releases": [
+    {
+      "summary": "Braiter v1.0.0 正式首发（.bag 扩展名、<!DOCTYPE script>）：免装 Visual Studio / MSYS2 / Rust 的内置 Windows PE64 链接器 + braiter_rt.dll、内置 TinyCC（1.6 MB）备用、零语法负担自动内存安全、IEEE-754 Radix 排序（1 亿笔 2.79 秒）、3 阶段自举不动点与 8 语言官方文档。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "runtime": "Braiter 1.0.0（--fast，NaN 安全 AVX2）"
+    },
+    {
+      "runtime": "Braiter 1.0.0（默认 Strict IEEE）"
+    },
+    {
+      "runtime": "JavaScript（Deno / V8）"
+    },
+    {
+      "runtime": "JavaScript（Bun / JSC）"
+    },
+    {
+      "runtime": "Python 3"
+    }
+  ],
+  "sortBenchmarks": [
+    {
+      "impl": "C++ 手写 uint32_t LSD Radix Sort",
+      "mem": "800 MB",
+      "time": "1.64 s"
+    },
+    {
+      "impl": "Braiter 1.0.0 arr.sort()（IEEE-754 Radix Sort）",
+      "mem": "800 MB",
+      "time": "2.79 s（最坏 64-bit 浮点 3.38 s）"
+    },
+    {
+      "impl": "Rust 1.100 Vec<i32>::sort_unstable()",
+      "mem": "400 MB",
+      "time": "2.94 s"
+    },
+    {
+      "impl": "Rust 1.100 Vec<f64>::sort_unstable_by(f64::total_cmp)",
+      "mem": "800 MB",
+      "time": "5.33 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort on int32_t",
+      "mem": "400 MB",
+      "time": "14.67 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort on double",
+      "mem": "800 MB",
+      "time": "18.91 s"
+    }
+  ],
+  "chapters": {
+    "quickstart": {
+      "title": "快速开始与安装",
+      "summary": "安装完整版 braiter 与零 Rust 自举版 braiter_selfhost，建立 braiter.toml 项目骨架并启用 VS Code 扩展。",
+      "goals": [
+        "了解 braiter（完整 Rust 版）与 braiter_selfhost（272.6 KB 零 Rust 版）的差异",
+        "使用 braiter init / check / run / build / dev 创建并运行项目",
+        "安装官方 VS Code 扩展 tafei69.braiter@1.0.0（LSP + DAP + 语境式高亮）"
+      ],
+      "sections": [
+        {
+          "heading": "从源码安装或使用零 Rust 发行包",
+          "body": "运行一般 .bag 程序无需安装 Rust：可直接使用 braiter_selfhost.exe（搭配 gcc）或发行包；如需修改编译器源码或使用 Cranelift JIT、DAP、eframe GUI 与内置 SQLite，可通过 Cargo 安装完整版 CLI。"
+        },
+        {
+          "heading": "创建第一个项目并运行",
+          "body": "项目根目录具备 braiter.toml 时，check / run / build 均可省略文件路径，自动读取 entry 字段。"
+        },
+        {
+          "heading": "标准 braiter.toml 配置格式",
+          "body": "braiter.toml 定义项目名称、版本、入口点、目标文档类型、默认扩展与依赖包。"
+        },
+        {
+          "heading": "第一个 Hello World 程序",
+          "body": "每个 .bag 文件的第一行必须声明 <!DOCTYPE ...>。顶层代码直接执行，无需编写 func main()，也免写分号。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "四种文档类型声明（文件第一行必填）",
+          "headers": [
+            "声明",
+            "目标",
+            "说明"
+          ],
+          "rows": [
+            [
+              "Windows 原生程序",
+              "支持 braiter run (JIT) 与 braiter build (MSVC / C99 .exe)"
+            ],
+            [
+              "Linux 原生程序",
+              "输出 C99 / Linux ELF 或 LLVM 15+ IR (.ll)"
+            ],
+            [
+              "网页前端",
+              "编译为零框架 HTML / CSS / JS，自动 XSS 转义"
+            ],
+            [
+              "网页后端服务器",
+              "内置多线程 HTTP/HTTPS 服务器、路由与持久化 store"
+            ]
+          ]
+        }
+      ]
+    },
+    "syntax": {
+      "title": "语法、类型、控制流与 NaN 防护",
+      "summary": "完整涵盖注释、变量常量、全部基本与复合类型、运算符、双块语法、循环、函数、错误处理、灵活命名参数与强制 NaN 防护。",
+      "goals": [
+        "掌握 var / const、全部内置类型（num / int / text / bool / any / T? / func / weak）",
+        "熟练双块写法（冒号缩进 : 与大括号 {}）、match 与三种循环",
+        "了解 input 强制 .NaN 防护与命名参数 = / : 双写法"
+      ],
+      "sections": [
+        {
+          "heading": "注释、变量、常量与字符串插值",
+          "body": "支持 # 单行注释与 /* ... */ 多行注释。未标注 :类型 的 var 默认为 any；const 变量在 check 阶段禁止重新赋值。字符串同时支持双引号与单引号，并支持 {expr} 内嵌插值与 \\n、\\t、\\r、\\\"、\\'、\\\\ 转义。"
+        },
+        {
+          "heading": "双块写法、条件判断与 match",
+          "body": "同一文件内可自由混用冒号缩进（:）或大括号（{}）。match 支持数值、文本、代数枚举变体以及 else / _ 默认分支。"
+        },
+        {
+          "heading": "三种循环与 break / continue",
+          "body": "for i in 起点, 终点, 步长 为闭区间（起点与终点均包含），支持正负步长且步长不可为 0。也支持 for item in list、while 与无限循环 loop。"
+        },
+        {
+          "heading": "函数、默认参数、箭头函数与错误处理",
+          "body": "func 支持前向声明、文本参数／返回值与默认参数值；单行函数可用箭头语法 x => expr 或 (a, b) => expr；错误捕获使用 try / catch / finally / throw。"
+        },
+        {
+          "heading": "灵活命名参数与强制 NaN 防护",
+          "body": "函数调用、结构体构造、网页与窗口属性均同时支持 = 与 : 两种分隔符，并允许 type、list、map、for 等上下文关键字作参数名（例如 input(type: num, bind: x) 与 Point(x: 3, y: 4)）。显式 :num / :int 变量接收 input() 后，同块内必须存在 var.NaN 检查。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "支持类型一览",
+          "headers": [
+            "类型",
+            "底层语义 / 说明"
+          ],
+          "rows": [
+            [
+              "IEEE-754 双精度浮点数（同时涵盖整数；C99 优化可自动将纯整数局部变量降阶为 int64_t）"
+            ],
+            [
+              "64 位有符号整数（i64 / int64_t）"
+            ],
+            [
+              "UTF-8 字符串（C99 具 24-byte SSO、256-slot Slab 与 O(1) ASCII length）"
+            ],
+            [
+              "布尔值 true / false（原生运行输出为 1 / 0；list<bool> 自动使用 1-byte ZgBList）"
+            ],
+            [
+              "未标注类型时的默认动态类型"
+            ],
+            [
+              "空值与可选类型（搭配 ?? 空值合并运算符，如 opt ?? 0）"
+            ],
+            [
+              "未定义状态与非数字检测属性（x.NaN）"
+            ],
+            [
+              "泛型与嵌套容器（亦支持旧式 list xs:num / map m:num）"
+            ],
+            [
+              "一等函数与环境捕获闭包类型"
+            ],
+            [
+              "弱引用类型，用于打破 ARC 循环引用"
+            ],
+            [
+              "并发任务、线程安全通道与互斥锁容器"
+            ]
+          ]
+        },
+        {
+          "caption": "运算符一览",
+          "headers": [
+            "类别",
+            "运算符",
+            "说明"
+          ],
+          "rows": [
+            [
+              "+ - * / % ** n!",
+              "四则运算、取余、幂运算；后缀阶乘 n! 需声明 ext math"
+            ],
+            [
+              "= += -= *= /= %=",
+              "赋值与复合赋值（支持变量与结构体字段）"
+            ],
+            [
+              "== != < <= > >=",
+              "== 与 != 也支持 text 内容比较"
+            ],
+            [
+              "and or not ?? cond ? a : b",
+              "布尔逻辑、空值回退与条件表达式"
+            ]
+          ]
+        }
+      ]
+    },
+    "containers-text": {
+      "title": "列表、字典与 UTF-8 字符串（list / map / text）",
+      "summary": "完整收录 list / list:text / list<bool>（含高速 Radix Sort 与高阶管道）、O(1) FNV-1a map 与全部 18 个 text 方法。",
+      "goals": [
+        "熟练动态列表、文本列表、1-byte 布尔列表与 list.reserve(n) / list.sort()",
+        "使用 map 字典的 O(1) FNV-1a 哈希表操作",
+        "掌握 UTF-8 字符串方法、类型转换函数与 typeof(x)"
+      ],
+      "sections": [
+        {
+          "heading": "列表（list）与 v1.0.0 高速排序",
+          "body": "list 支持字面量初始化、安全索引读写、reserve(n) 预分配与高阶函数管道。注意使用表达式（如 split()）初始化列表时，请写 var lines: list<text> = src.split(\"\\n\")。C99 与 Rust 运行时的 list.sort() 均采用 3 层混合排序：小数组 Insertion Sort、中数组／OOM 降级 Introsort、大数组（n >= 2048）8-bit Skip-Pass IEEE-754 LSD Radix Sort；list<bool> 则走 256-bucket memset Counting Sort。"
+        },
+        {
+          "heading": "字典（map）",
+          "body": "C99 后端底层采用 64-bit FNV-1a 开放定址法哈希表（2 的幂容量、tombstone 删除、70% 负载自动 rehash），查询与更新均为 O(1)。在双引号插值内读取键名请改用单引号。"
+        },
+        {
+          "heading": "UTF-8 字符串（text）与转换工具",
+          "body": "text.length() 计算真实 UTF-8 字符数而非字节数，中英文混合均准确；另提供 toText(n)、toNum(s) 与 typeof(x)。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "list / list<text> / list<bool> 全部方法",
+          "headers": [
+            "方法",
+            "说明"
+          ],
+          "rows": [
+            [
+              "末尾添加元素；移除并返回末尾元素"
+            ],
+            [
+              "移除并返回首个元素；在开头插入元素"
+            ],
+            [
+              "读取首个或最后一个元素"
+            ],
+            [
+              "获取长度、清空列表、预分配容量"
+            ],
+            [
+              "检查存在（bool）或返回索引（不存在返回 -1）"
+            ],
+            [
+              "提取子列表；将元素以分隔字符串拼接"
+            ],
+            [
+              "原地排序（IEEE-754 Radix/Introsort；bool 为 Counting Sort）与反转"
+            ],
+            [
+              "高阶映射、筛选与归约（支持箭头函数 x => ...）"
+            ],
+            [
+              "查找首个匹配元素、是否存在任一匹配、是否全部匹配"
+            ]
+          ]
+        },
+        {
+          "caption": "map 全部方法",
+          "headers": [
+            "方法",
+            "说明"
+          ],
+          "rows": [
+            [
+              "O(1) 读取与写入（不存在的键返回默认值）"
+            ],
+            [
+              "检查键是否存在；删除指定键"
+            ],
+            [
+              "获取排序后键名列表（list<text>）、键值数量、清空字典"
+            ]
+          ]
+        },
+        {
+          "caption": "text 全部方法与全局转换",
+          "headers": [
+            "方法 / 函数",
+            "说明"
+          ],
+          "rows": [
+            [
+              "UTF-8 字符数；获取第 i 个字符"
+            ],
+            [
+              "转大写、转小写、去除首尾空白"
+            ],
+            [
+              "提取子串；拆分返回 list<text>"
+            ],
+            [
+              "首次或最后一次出现索引（找不到返回 -1）"
+            ],
+            [
+              "包含、前缀、后缀检查（返回 bool）"
+            ],
+            [
+              "替换匹配子串"
+            ],
+            [
+              "重复字符串与左右填充"
+            ],
+            [
+              "文本数值互转与运行时类型名称查询"
+            ]
+          ]
+        }
+      ]
+    },
+    "types-arc": {
+      "title": "结构体、泛型、枚举、闭包与自动内存安全",
+      "summary": "涵盖 type / extend、泛型单态化、代数 enum 与穷举 match、一等闭包、ARC / weak、v1.0.0 五大零负担内存安全保障与运行时 Stack Trace。",
+      "goals": [
+        "设计可扩展的 type / extend 与泛型 Box<T> / func id<T>",
+        "使用代数 enum 搭配穷举 match 解构",
+        "理解 ARC / weak 与 v1.0.0 免生命周期标注的 5 大内存安全保证"
+      ],
+      "sections": [
+        {
+          "heading": "结构体（type）、方法扩展（extend）与泛型单态化",
+          "body": "type 支持大括号与缩进两种声明；构造支持具名参数（= 或 :）与位置参数。extend 为结构体新增方法（内部通过 this 访问字段）。泛型结构体与函数在编译期自动单态化，无运行时装箱开销。"
+        },
+        {
+          "heading": "代数枚举（enum）、穷举 match 与闭包",
+          "body": "enum 变体可携带类型化字段，match 会在编译期强制检查穷举性。一等闭包支持捕获外层环境变量。"
+        },
+        {
+          "heading": "ARC、weak 弱引用与运行时 Stack Trace",
+          "body": "Braiter 以无 GC 停顿的 ARC 自动管理内存，并提供 weak(obj) 与 w.upgrade() 打破循环引用。除零、取余零、越界、空值解引用与未捕获 throw 会报告精确的 .bag 文件名、行号、列号与调用栈。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "v1.0.0 五大零负担自动内存安全机制（免 'a 生命周期标注）",
+          "headers": [
+            "保护机制",
+            "层级",
+            "说明"
+          ],
+          "rows": [
+            [
+              "编译期 (checker.rs)",
+              "追踪 arc.release(x) 与 ffi.free(p)；释放后读写、重复释放或循环释放外层变量即报错（重新 = 赋值或循环局部变量合法）"
+            ],
+            [
+              "编译期 (checker.rs)",
+              "spawn { ... } 内禁止修改外层变量或捕获非 Send 可变容器（list/map/普通结构体），强制改用 const / Mutex<T> / Channel<T>"
+            ],
+            [
+              "编译期 (checker.rs)",
+              "for x in arr 期间禁止对 arr 调用 add/pop/clear/sort/reverse/shift/unshift/remove 或重新赋值"
+            ],
+            [
+              "编译期 (checker.rs)",
+              "跨多个结构体的强循环（A <-> B）直接报错要求改用 weak；单一结构体自指强字段发出警告"
+            ],
+            [
+              "运行时 (C99 后端)",
+              "zg_xmalloc/zg_xcalloc/zg_xrealloc_arr 防溢出与 OOM；早退 return 自动释放非逃逸 list/map；script/spawn 自动启用 ZG_MULTITHREADED"
+            ]
+          ]
+        },
+        {
+          "caption": "ARC 控制 API",
+          "headers": [
+            "API",
+            "说明"
+          ],
+          "rows": [
+            [
+              "创建弱引用；目标存活时返回对象，否则返回 null"
+            ],
+            [
+              "手动增减引用计数（归零即释放）"
+            ],
+            [
+              "查询强引用数、弱引用数与全局存活 ARC 对象总数"
+            ]
+          ]
+        }
+      ]
+    },
+    "stdlib-concurrency": {
+      "title": "并发模型与生产级标准库",
+      "summary": "涵盖 async/await/spawn/Channel/Mutex，以及内置 SQLite db.*、fs.*（含流式 I/O）、bytes.*、csv.*、toml.*、zip.*、regex.*、crypto.*、auth.*、http.*、ws.*、json.*、url.*、path.*、time.*、sys.*、process.* 与 log.*。",
+      "goals": [
+        "编写通过 Data Race 静态检查的多线程任务",
+        "使用内置 SQLite、文件流、二进制缓冲区与压缩包模块",
+        "调用 HTTPS/TLS 客户端、WebSocket、JWT 验证与密码哈希"
+      ],
+      "sections": [
+        {
+          "heading": "async / await / spawn / Channel / Mutex",
+          "body": "spawn 内仅允许访问 const、Task、Channel<T> 与 Mutex<T>，在编译期即杜绝数据竞争。Channel 提供线程安全消息传递，Mutex 提供原子更新 update(x => ...)。"
+        },
+        {
+          "heading": "内置 SQLite（db.*）与事务管理",
+          "body": "无需安装外部数据库。db.open(\":memory:\") 或指定文件路径即可执行参数化 SQL 查询与 ACID 事务（begin / commit / rollback）。注意变量类型为 Db。"
+        },
+        {
+          "heading": "文件、二进制、结构化格式与网络工具",
+          "body": "内置 UTF-8 文件读写、分块流式 I/O、bytes 二进制操作、CSV/TOML/JSON 解析、ZIP 压缩、HTTPS/TLS 请求与双向 WebSocket。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "并发 API",
+          "headers": [
+            "语法 / 方法",
+            "说明"
+          ],
+          "rows": [
+            [
+              "声明异步函数、启动轻量任务、等待 Task<R> 结果"
+            ],
+            [
+              "send(v)、recv()、tryRecv()、close()"
+            ],
+            [
+              "get()、set(v)、update(x => ...)"
+            ]
+          ]
+        },
+        {
+          "caption": "生产级标准库模块完整清单",
+          "headers": [
+            "模块",
+            "全部方法"
+          ],
+          "rows": [
+            [
+              "open, exec, execParams, query, queryParams, queryScalar / scalar, queryNum, begin, commit, rollback, close"
+            ],
+            [
+              "readText, writeText, appendText, exists, delete, mkdir, listDir, openRead, openWrite, readChunk, writeChunk, close"
+            ],
+            [
+              "new, fromText, toText, toHex, fromHex, readFile, writeFile, len, get, set, push, concat, slice"
+            ],
+            [
+              "json.{get, has, pretty, valid}；csv.{parse, rowCount, readFile}；toml.{get, toJson}"
+            ],
+            [
+              "create, addText, readText, list"
+            ],
+            [
+              "test(pat, s), find(pat, s), replace(pat, s, rep), count(pat, s)"
+            ],
+            [
+              "uuid, sha256, hmac(key, msg), token(bytes), base64Encode, base64Decode"
+            ],
+            [
+              "sign(payload, secret), verify(bearerOrJwt, secret), hashPassword(pw), verifyPassword(pw, hash)"
+            ],
+            [
+              "get, post, put, delete, request(method, url, body, headers), status"
+            ],
+            [
+              "connect(url), send(ws, msg), recv(ws), close(ws), startEchoServer(port)"
+            ],
+            [
+              "url.{encode, decode}；path.{join, ext, name, dir}；log.{info, warn, error}"
+            ],
+            [
+              "now, ms, iso, year, month, day, hour, minute, second, format(\"YYYY/MM/DD HH:mm:ss\")"
+            ],
+            [
+              "sys.{os, cwd, env, sleep, exec, execCode, argc, arg, readLine, readExact, printRaw}；process.{run, pid, exit}"
+            ]
+          ]
+        }
+      ]
+    },
+    "math-science": {
+      "title": "数学、统计、微积分与向量（math / ext math）",
+      "summary": "基础 math.* 与 random() 免导入即可使用；进阶阶乘 n!、组合数论、对数双曲、正态分布、stat.*、calc.* 与 vec.* 需声明 ext math。",
+      "goals": [
+        "区分免导入基础数学与需 ext math 的进阶数理模块",
+        "将用户自定义函数直接传给 calc.diff / calc.integrate / calc.root"
+      ],
+      "sections": [
+        {
+          "heading": "基础数学与 ext math 实验室",
+          "body": "ext math 同时适用于 app.windows、app.linux、web 与 script 全目标。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "数学、统计、微积分与向量完整 API",
+          "headers": [
+            "模块",
+            "需 ext math",
+            "常量与函数"
+          ],
+          "rows": [
+            [
+              "否",
+              "random(lo, hi)、PI, E, TAU、abs, floor, ceil, round, trunc, sign, sqrt, pow, min, max, hypot, clamp, lerp, sin, cos, tan, atan2, deg, rad"
+            ],
+            [
+              "是",
+              "n!, fact, comb, perm, gcd, lcm, asin, acos, atan, sinh, cosh, tanh, cbrt, log, ln, log2, exp, normPdf, normCdf"
+            ],
+            [
+              "是",
+              "sum, mean, median, mode, variance, stdev, rms, min, max, range, percentile, cov, corr, linregSlope, linregIntercept, zscore"
+            ],
+            [
+              "是",
+              "diff(fn, x), diff2(fn, x), integrate(fn, a, b), simpson(fn, a, b, n), root(fn, guess), bisect(fn, a, b), limit(fn, x)"
+            ],
+            [
+              "是",
+              "len2, len3, dot2, dot3, dist2, dist3, angle2"
+            ]
+          ]
+        }
+      ]
+    },
+    "web": {
+      "title": "网页前端（<!DOCTYPE web>）",
+      "summary": "免写 <> 尖括号！直观编写 HTML5、SVG、响应式状态、6 种 bind、component/slot、chart、fetch、WebSocket、SPA 路由与无障碍检查。",
+      "goals": [
+        "使用缩进标签、style{}、include 与 component/slot 打造响应式网站",
+        "运用 chart、fetch、ws、storage、theme 与 Hash SPA router"
+      ],
+      "sections": [
+        {
+          "heading": "响应式状态、组件与事件",
+          "body": "<!DOCTYPE web> 禁止调用 fs、sqlite 与 ffi。编译为零框架 HTML/CSS/JS，内置 XSS 自动转义，并暴露 window.__braiter = { render, get, set } 供 script{} 双向互操作。input(type: num, bind: v) 会自动输出标准 HTML type=\"number\"。"
+        },
+        {
+          "heading": "图表、连接、SPA 路由与无障碍检查",
+          "body": "原生 SVG chart 支持 line / bar / area / pie，免第三方 JS 图表库；braiter check 会针对缺 alt 的 <img>、空 <button> 与缺标签的 <input> 发出非阻断式无障碍警告。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "<!DOCTYPE web> 完整语法总览",
+          "headers": [
+            "类别",
+            "语法 / API"
+          ],
+          "rows": [
+            [
+              "lang, title, icon, meta(...), css = \"...\", style{ ... }, include \"comp.bag\""
+            ],
+            [
+              "component Name(p:type = def): ... slot、computed x = expr、watch x -> { ... }、on mount:"
+            ],
+            [
+              "if / else、match、for item in list、for (item, i) in list、for i in a, b, s、raw \"...\""
+            ],
+            [
+              "bind（text/number/range/checkbox/radio/select/textarea）、:class、:style、:disabled、aria-*、role"
+            ],
+            [
+              "chart(type/data/labels/height/color/title)、fetch.{get/post/put/delete} -> (data, err)、ws name \"wss://...\""
+            ],
+            [
+              "storage.{get, set, remove, clear}、net.online、theme.{mode, set, toggle}、router / route / link(to=...) / nav.{path, go}"
+            ],
+            [
+              "script{ ... }、script(type = \"module\"){ ... }、script{\"./file.js\"}、window.__braiter.{render, get, set}"
+            ]
+          ]
+        }
+      ]
+    },
+    "script": {
+      "title": "后端服务器与 HTTPS（<!DOCTYPE script>）",
+      "summary": "用最精简的语法启动多线程 HTTP/HTTPS 原生服务器，内置中间件、路由、表单/JSON 解析、CORS、静态挂载、免 SQL 数据仓 store 与定时任务。",
+      "goals": [
+        "配置 port、cors、static 与 server.tls 原生 HTTPS",
+        "熟练 req.* / res.* / store.* 与 after / every 后台定时任务"
+      ],
+      "sections": [
+        {
+          "heading": "REST API、CORS、静态文件与持久化 store",
+          "body": "每个 TCP 连接自动开启线程并发处理，C99 后端会自动启用 #define ZG_MULTITHREADED 1 确保引用计数安全。直接 return { ... } 会自动序列化为 application/json。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "script 服务器完整 API",
+          "headers": [
+            "类别",
+            "语法 / 方法"
+          ],
+          "rows": [
+            [
+              "port = 3000（可由 BRAITER_PORT 覆盖）、cors = true、static \"/web\" -> \"./dist\"、server.tls(cert, key)"
+            ],
+            [
+              "before:、get / post / put / patch / delete / any \"/path/:id\":（(req) 可省略）、after ms:、every ms:"
+            ],
+            [
+              "param(k), query(k), queryOr(k, def), body(), form(k), json(path), jsonOr(path, def), header(k), cookie(k), method(), path()"
+            ],
+            [
+              "ok(s), html(s), json(v), file(p), redirect(url), error(code, msg), status(n), header(k, v), cookie(k, v)"
+            ],
+            [
+              "set, get, getOr, has, del, inc, dec, push, allJson, count, removeAt, clear, save, load"
+            ]
+          ]
+        }
+      ]
+    },
+    "desktop-game": {
+      "title": "桌面 GUI 与 2D/3D 游戏（ext window / ext game）",
+      "summary": "用 ext window 制作原生中文桌面软件（含虚拟滚动万列表格、菜单栏、画布与对话框）；用 ext game 开发 2D+3D 融合游戏（含纹理、OBJ/glTF 模型、音频与阴影）。",
+      "goals": [
+        "掌握 ext window 全部布局／表单／系统对话框与剪贴板组件",
+        "掌握 ext game 统一 2D+3D 绘图、投影、碰撞、资源加载与无头测试"
+      ],
+      "sections": [
+        {
+          "heading": "桌面窗口：ext window",
+          "body": "底层由 eframe / egui 驱动，自动加载系统 CJK 中文字体（可用 BRAITER_FONT 覆盖），设 BRAITER_HEADLESS=1 可执行自动化无头测试。"
+        },
+        {
+          "heading": "2D + 3D 融合游戏引擎：ext game",
+          "body": "2D 与 3D 统一整合于 ext game（保留 ext game.2d / game.3d 与 draw3d.* / hit3d.* 向下兼容别名），支持逐像素 Z-Buffer、OpenGL 加速、纹理 Sprite、.obj / .gltf / .glb 模型、PCM 音效、视锥剔除与平面投影阴影。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "ext window 全部组件与系统 API",
+          "headers": [
+            "类别",
+            "组件 / API"
+          ],
+          "rows": [
+            [
+              "theme = \"dark|light\", row:, col:, card \"Title\":, scroll(height = H):, tabs(bind = t): + tab \"Name\":, if / else, for"
+            ],
+            [
+              "heading, label, badge, code, spacer(h), separator, input, textarea, checkbox, select, radio, slider, progress, chart, button"
+            ],
+            [
+              "menubar: / menu / item, contextmenu, table(headers, rows, height), canvas(width, height, cmds), shortcut \"Ctrl+S\" -> { ... }"
+            ],
+            [
+              "dialog.{openFile, saveFile, message}（无头模拟 BRAITER_DIALOG_MOCK）、clipboard.{get, set}"
+            ]
+          ]
+        },
+        {
+          "caption": "ext game 全部 2D / 3D / 资源 API",
+          "headers": [
+            "模块",
+            "方法"
+          ],
+          "rows": [
+            [
+              "clear, rect, roundRect, rectOutline, circle, circleOutline, ellipse, pixel, line, triangle, text, sprite, spriteRegion"
+            ],
+            [
+              "grid, plane, box, boxTextured, cube, pyramid, cylinder, cone, sphere, line3d, model, modelTextured, billboard, label3d, shadowEnable, shadowPlane"
+            ],
+            [
+              "camera.{set, lookAt, fov, projectX, projectY, projectVisible}；light.set(dx, dy, dz, ambient)"
+            ],
+            [
+              "texture.{load, createChecker, width, height}；model.{load, vertexCount, triangleCount}；audio.{play, playBgm, stop, tone}"
+            ],
+            [
+              "hit.{rect, circle, pointRect, pointCircle, box, sphere}；key.{down, pressed, released}；mouse.{x, y, down, clicked, rightDown}；stage.{width, height, fps, time, culledCount, drawnTriangles}"
+            ]
+          ]
+        }
+      ]
+    },
+    "ffi-pkg": {
+      "title": "模块系统、包管理与原生 C FFI",
+      "summary": "使用 use / pub 组织多文件模块、通过 braiter.toml / braiter.lock 管理包（SHA-256 锁定），并以 ext ffi 直接调用 .dll / .so 原生 C 函数。",
+      "goals": [
+        "以 pub 控制模块可见性并使用别名导入",
+        "通过 braiter add / remove / install / pkg list 管理依赖包",
+        "使用 ext ffi 调用系统动态链接库"
+      ],
+      "sections": [
+        {
+          "heading": "模块导入与包管理",
+          "body": "模块内顶层声明默认为私有，须标记 pub func / pub type / pub enum / pub const 才能跨文件访问。braiter.toml 支持 path、git（含 tag）与 url（含 sha256 校验），并锁定于 braiter.lock。"
+        },
+        {
+          "heading": "原生 C FFI（ext ffi）",
+          "body": "<!DOCTYPE web> 禁止使用 ext ffi。原生目标支持直接加载系统 .dll / .so、解析符号、分配缓冲区并以类型签名字符串调用。注意 ffi.free(p) 后编译器会自动阻断 Use-After-Free。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "ext ffi 全部 API 与支持签名",
+          "headers": [
+            "项目",
+            "说明"
+          ],
+          "rows": [
+            [
+              "加载动态库（失败返回 0）与关闭"
+            ],
+            [
+              "解析导出 C 函数符号"
+            ],
+            [
+              "按签名调用并返回数值、文本或空值"
+            ],
+            [
+              "分配 C 缓冲区、写入/读取字符串与释放"
+            ],
+            [
+              "->i, ->u, ->d, ->v, ->s, i->i, ii->i, iii->i, iiii->i, d->d, dd->d, s->i, ss->i, p->i, s->s, i->v, s->v, ss->v"
+            ]
+          ]
+        }
+      ]
+    },
+    "selfhost": {
+      "title": "零 Rust 自举、多后端与性能架构",
+      "summary": "解析 Braiter 编译器前端、Cranelift JIT/AOT、LLVM 15+ IR、纯 C99 后端、selfhost/ 3 阶段不动点验证与 NaN 安全优化标志。",
+      "goals": [
+        "理解 Stage 0 → Stage 1 → Stage 2 → Stage 3 自举不动点流程",
+        "正确选择 --fast（保留 NaN 防护）与 --portable 编译标志"
+      ],
+      "sections": [
+        {
+          "heading": "源码目录架构",
+          "body": "完整项目由 Rust 编译器前端／多后端（src/）、统一运行时静态库（crates/braiter-rt/）、零 Rust 纯 C99 单头文件运行时（runtime/）以及 100% 由 Braiter 自己编写的自举编译器（selfhost/）组成。"
+        },
+        {
+          "heading": "C99 优化不变量与 3 阶段不动点",
+          "body": "C99 后端默认启用 -O3 -std=c11 -march=native -flto（MSVC /O2 /GL /arch:AVX2）。--fast 会启用 AVX2 向量化与循环展开，但严禁使用 -ffast-math 或 -ffinite-math-only，改用 -fno-math-errno -fno-trapping-math -fassociative-math -freciprocal-math -fno-signed-zeros -fno-finite-math-only -funroll-loops 以确保 x.NaN 安全不变量永久生效。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "C99 运行时关键优化（runtime/braiter_c99_rt.h）",
+          "headers": [
+            "组件",
+            "设计"
+          ],
+          "rows": [
+            [
+              "24-byte SSO 内联短字符串、256-slot Slab 池、ZG_FLAG_IMMORTAL / ASCII O(1) length、2-digit 查表 itoa"
+            ],
+            [
+              "节点与缓冲区复用池、单一无符号边界检查、自动 byte-range 1-byte ZgBList 与 memset fill 融合、BCE __restrict 循环"
+            ],
+            [
+              "3 层 IEEE-754 Skip-Pass LSD Radix / Introsort 混合排序；ZgBList 走 256-bucket Counting Sort"
+            ],
+            [
+              "64-bit FNV-1a 开放定址法哈希表（2 的幂容量、tombstone 删除、70% rehash）"
+            ],
+            [
+              "zg_xmalloc/zg_xcalloc/zg_xrealloc_arr 防溢出与 OOM；单线程去 volatile，多线程自动切换原子指令"
+            ]
+          ]
+        }
+      ]
+    },
+    "cli": {
+      "title": "CLI 命令、环境变量与开发工具速查",
+      "summary": "完整列出 braiter 与 braiter_selfhost 全部子命令、标志、环境变量、单元测试断言与 VS Code 扩展功能。",
+      "goals": [
+        "快速查询全部 CLI 命令、标志与环境变量",
+        "使用 braiter test / fmt / doc / lsp / dap 进行日常开发与调试"
+      ],
+      "sections": [
+        {
+          "heading": "常用工作流命令",
+          "body": "所有开发工具均内置于单一 braiter 可执行文件中；零 Rust 环境则可使用 braiter_selfhost 执行 check / emit-c / build / run / fmt / doc / pkg list / lsp。"
+        },
+        {
+          "heading": "内置单元测试断言",
+          "body": "braiter test 会自动扫描目录或文件中的 func test_*() 函数并逐项报告 [PASS] / [FAIL]。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "braiter 全部子命令",
+          "headers": [
+            "命令",
+            "说明"
+          ],
+          "rows": [
+            [
+              "创建含 braiter.toml、main.bag、modules/、tests/ 的新项目骨架"
+            ],
+            [
+              "管理依赖包并维护 braiter.lock（支持 path / git / url / sha256）"
+            ],
+            [
+              "词法、语法、类型、const、内存安全、NaN 与无障碍静态检查"
+            ],
+            [
+              "Cranelift JIT 直接运行（免装 GCC/LLVM）"
+            ],
+            [
+              "编译原生 .exe、静态 HTML 目录、--emit-ir (.ll)、--emit-c (.c)、--debug (.pdb)、--backend c99 [--fast|--portable]"
+            ],
+            [
+              "启动本地热重载预览服务器"
+            ],
+            [
+              "运行所有 func test_*() 并搭配 assert / assertEq / assertNe"
+            ],
+            [
+              "自动格式化（--check 仅检查不改文件）"
+            ],
+            [
+              "从源码提取公开 API 文档"
+            ],
+            [
+              "启动 Language Server Protocol 与 Debug Adapter Protocol (stdio)"
+            ]
+          ]
+        },
+        {
+          "caption": "环境变量与 VS Code 扩展（tafei69.braiter@1.0.0）",
+          "headers": [
+            "变量 / 项目",
+            "说明",
+            "默认"
+          ],
+          "rows": [
+            [
+              "覆盖 script 服务器监听端口",
+              "8080"
+            ],
+            [
+              "设为 1 以无头模式运行 ext window / ext game",
+              "未设置"
+            ],
+            [
+              "指定中文字体文件（.ttf / .ttc）路径",
+              "自动检测系统字体"
+            ],
+            [
+              "覆盖 AOT 链接用 braiter_rt.lib 路径",
+              "自动搜索"
+            ],
+            [
+              "覆盖 braiter_selfhost 使用的 C99 编译器",
+              "gcc"
+            ],
+            [
+              "editors/vscode/braiter-1.0.0.vsix（LSP 诊断／补全／跳转／重命名、DAP F5 调试、语境式高亮、24 组 Snippets）",
+              "已内置"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

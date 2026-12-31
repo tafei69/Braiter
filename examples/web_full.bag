@@ -1,0 +1,49 @@
+<!DOCTYPE web>
+
+lang = "zh-TW"
+title = "臻 HTML5 + PHP 風格展示"
+icon = "./favicon.ico"
+meta(name = "description", content = "使用 Braiter 撰寫的零框架完整網頁")
+
+style{
+	body { font-family: system-ui, sans-serif; margin: 24px; background: #f8fafc; }
+	.card { background: white; padding: 16px; border-radius: 12px; margin-bottom: 16px; }
+	.topbar a { margin-right: 12px; }
+}
+
+var name:text = "訪客"
+var isAdmin:bool = true
+var submitted:bool = false
+list features:text = ["HTML5 完整標籤與 Void 元素", "PHP 風格 if / for / include", "雙向 bind 與防 XSS 渲染"]
+
+func welcomeText(u:text):text {
+	return "歡迎來到臻，" + u + "！"
+}
+
+body:
+	include "partials/nav.bag"
+	hr
+	main:
+		section.card:
+			h1 "你好，{name}！"
+			if isAdmin:
+				p "目前狀態：管理員模式"
+			else:
+				p "目前狀態：一般訪客"
+			ul:
+				for item in features:
+					li "{item}"
+			for n in 1, 3, 1:
+				span(data-step = "item") "步驟 {n} "
+			br
+			raw "<strong>原始 HTML 輸出支援</strong>"
+		section.card:
+			form(onsubmit = { submitted = true }):
+				label "姓名："
+				input(type = "text", placeholder = "輸入你的名字", bind = name, required)
+				button(type = "submit") "送出"
+			if submitted:
+				p "已收到表單提交！"
+	script{
+		console.log(welcomeText(name));
+	}

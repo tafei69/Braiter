@@ -1,0 +1,85 @@
+<!DOCTYPE app.windows>
+ext game
+
+stage "臻 2D + 3D 融合展示場（WASD / 方向鍵移動鏡頭，Q/E 升降，ESC 離開）" (840 x 560):
+	var angle:num = 0
+	var camX:num = 0
+	var camY:num = 3.2
+	var camZ:num = -8.5
+	var hitFlag:num = 0
+	var clickScore:num = 0
+
+	on start:
+		angle = 0.4
+		camera.fov(60)
+		light.set(0.5, 0.85, -0.45, 0.25)
+
+	on update(dt):
+		angle += dt * 1.1
+		if key.down("A") or key.down("Left"):
+			camX -= 4.5 * dt
+		if key.down("D") or key.down("Right"):
+			camX += 4.5 * dt
+		if key.down("W") or key.down("Up"):
+			camZ += 5.0 * dt
+		if key.down("S") or key.down("Down"):
+			camZ -= 5.0 * dt
+		if key.down("Q"):
+			camY += 3.2 * dt
+		if key.down("E"):
+			camY -= 3.2 * dt
+		camY = math.clamp(camY, 1.0, 9.0)
+
+		var ox:num = math.cos(angle) * 2.8
+		var oz:num = math.sin(angle) * 2.2
+		hitFlag = hit.sphere(0, 1.0, 0, 1.1, ox, 1.2, oz, 0.85)
+		if mouse.clicked() and camera.projectVisible(ox, 1.2, oz) == 1 {
+			var sx:num = camera.projectX(ox, 1.2, oz)
+			var sy:num = camera.projectY(ox, 1.2, oz)
+			if hit.pointCircle(mouse.x(), mouse.y(), sx, sy, 48) == 1 {
+				clickScore += 1
+			}
+		}
+
+	on draw:
+		var ox:num = math.cos(angle) * 2.8
+		var oy:num = 1.2 + math.sin(angle * 2) * 0.35
+		var oz:num = math.sin(angle) * 2.2
+
+		# 同一個 draw.* 同時畫 3D 與 2D
+		camera.lookAt(camX, camY, camZ, 0, 0.9, 0.4)
+		draw.clear("#090d1a")
+		draw.plane(0, -0.02, 0, 14, 14, "#111827")
+		draw.grid(7, 1, "#1e293b")
+		draw.line(-6, 0.03, 0, 6, 0.03, 0, "#ef4444")
+		draw.line(0, 0.03, -6, 0, 0.03, 6, "#22c55e")
+		draw.box(0, 1.0, 0, 1.6, 1.8, 1.2, angle * 0.4, angle, 0.15, "#38bdf8")
+		draw.cylinder(-3.2, 0.9, 1.4, 0.75, 1.8, "#10b981")
+		draw.cone(3.2, 0.0, 1.4, 0.95, 2.2, "#fbbf24")
+		draw.sphere(ox, oy, oz, 0.85, "#818cf8")
+
+		# 2D <-> 3D 融合：Billboard 標記 + 3D 空間錨定標籤 + 2D 鎖定準星
+		draw.billboard(0, 2.55, 0, 0.32, "#38bdf8")
+		draw.label3d(0, 2.8, 0, "CORE", 1, "#e0f2fe")
+		draw.label3d(ox, oy + 1.05, oz, "ORBIT", 1, "#c7d2fe")
+
+		if camera.projectVisible(ox, oy, oz) == 1 {
+			var tx:num = camera.projectX(ox, oy, oz)
+			var ty:num = camera.projectY(ox, oy, oz)
+			draw.circleOutline(tx, ty, 34, hitFlag == 1 ? "#f43f5e" : "#38bdf8")
+			draw.line(tx - 42, ty, tx - 26, ty, "#38bdf8")
+			draw.line(tx + 26, ty, tx + 42, ty, "#38bdf8")
+		}
+
+		# 2D HUD 與迷你雷達
+		draw.roundRect(14, 14, 340, 62, 10, "#111827")
+		draw.rectOutline(14, 14, 340, 62, "#334155")
+		draw.text(26, 26, "ZHENG 2D+3D  FPS: {math.round(stage.fps())}", 2, "#e2e8f0")
+		draw.text(26, 50, "HIT: {hitFlag}  CLICKS: {clickScore}", 2, "#38bdf8")
+
+		var rx:num = stage.width() - 64
+		var ry:num = 64
+		draw.circle(rx, ry, 44, "#0f172a")
+		draw.circleOutline(rx, ry, 44, "#334155")
+		draw.circle(rx, ry, 4, "#38bdf8")
+		draw.circle(rx + ox * 8, ry + oz * 8, 5, "#818cf8")

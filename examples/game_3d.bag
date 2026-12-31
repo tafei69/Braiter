@@ -1,0 +1,47 @@
+<!DOCTYPE app.windows>
+ext game
+
+stage "臻 3D Z-Buffer 展示場（WASD / 方向鍵移動鏡頭，Q/E 升降，ESC 離開）" (820 x 560):
+	var angle:num = 0
+	var camX:num = 0
+	var camY:num = 3.2
+	var camZ:num = -8.5
+	var hitFlag:num = 0
+
+	on start:
+		angle = 0.35
+		camera.fov(60)
+		light.set(0.5, 0.85, -0.45, 0.25)
+
+	on update(dt):
+		angle += dt * 1.15
+		if key.down("A") or key.down("Left"):
+			camX -= 4.5 * dt
+		if key.down("D") or key.down("Right"):
+			camX += 4.5 * dt
+		if key.down("W") or key.down("Up"):
+			camZ += 5.0 * dt
+		if key.down("S") or key.down("Down"):
+			camZ -= 5.0 * dt
+		if key.down("Q"):
+			camY += 3.2 * dt
+		if key.down("E"):
+			camY -= 3.2 * dt
+		camY = math.clamp(camY, 1.0, 9.0)
+		hitFlag = hit.sphere(0, 1.0, 0, 1.1, math.cos(angle) * 2.2, 1.0, 0, 0.9)
+
+	on draw:
+		camera.lookAt(camX, camY, camZ, 0, 0.9, 0.4)
+		draw.clear("#090d1a")
+		draw.plane(0, -0.02, 0, 14, 14, "#111827")
+		draw.grid(7, 1, "#1e293b")
+		draw.line(-6, 0.03, 0, 6, 0.03, 0, "#ef4444")
+		draw.line(0, 0.03, -6, 0, 0.03, 6, "#22c55e")
+		draw.box(0, 1.0, 0, 1.6, 1.8, 1.2, angle * 0.4, angle, 0.15, "#38bdf8")
+		draw.cylinder(-3.2, 0.9, 1.4, 0.75, 1.8, "#10b981")
+		draw.cone(3.2, 0.0, 1.4, 0.95, 2.2, "#fbbf24")
+		draw.sphere(math.cos(angle) * 2.8, 1.2 + math.sin(angle * 2) * 0.35, math.sin(angle) * 2.2, 0.85, "#818cf8")
+		# 2D HUD overlay directly over Z-buffered 3D scene
+		draw.rectOutline(10, 10, stage.width() - 20, stage.height() - 20, "#334155")
+		draw.text(20, 20, "ZHENG 3D Z-BUFFER  FPS: {math.round(stage.fps())}", 2, "#e2e8f0")
+		draw.text(20, 42, "HIT: {hitFlag}  T: {math.round(stage.time() * 10) / 10}S", 2, "#38bdf8")

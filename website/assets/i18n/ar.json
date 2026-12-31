@@ -1,0 +1,980 @@
+{
+  "code": "ar",
+  "htmlLang": "ar",
+  "dir": "rtl",
+  "label": "العربية",
+  "meta": {
+    "siteTitleHome": "Braiter 1.0.0 — الوثائق الرسمية",
+    "siteTitleLessonSuffix": "وثائق Braiter",
+    "siteTitleNotFound": "404 — Braiter",
+    "tagline": "لغة برمجة أصلية شاملة سهلة الاستخدام، بأمان ذاكرة تلقائي دون عبء صياغي، وحساب تفاضل وتكامل وإحصاء مدمجين، ومترجم ذاتي الاستضافة خالٍ من Rust بحجم 272.6 KB."
+  },
+  "ui": {
+    "skipToContent": "تخطّ إلى المحتوى الرئيسي",
+    "navHome": "الرئيسية",
+    "navQuickstart": "البدء السريع",
+    "navSyntax": "بناء الجملة",
+    "navStdlib": "المكتبة القياسية",
+    "navCli": "واجهة CLI",
+    "navGithub": "GitHub",
+    "navAriaLabel": "التنقل الرئيسي",
+    "sidebarAriaLabel": "فهرس الوثائق",
+    "sidebarOverview": "نظرة عامة",
+    "searchLabel": "البحث في الوثائق",
+    "searchPlaceholder": "ابحث في الوثائق (Ctrl+K)",
+    "searchEmpty": "لم يتم العثور على نتائج مطابقة في الوثائق.",
+    "themeLabel": "تبديل مظهر الألوان الفاتح أو الداكن",
+    "themeToLight": "فاتح",
+    "themeToDark": "داكن",
+    "langLabel": "اللغة",
+    "copyBtn": "نسخ",
+    "copyOk": "تم النسخ",
+    "copyFail": "فشل النسخ؛ حدّد النص يدويًا",
+    "chapterGoals": "أبرز نقاط الفصل",
+    "breadcrumbChapterPrefix": "الفصل ",
+    "breadcrumbChapterSuffix": "",
+    "backHome": "العودة إلى الرئيسية »",
+    "pagerAriaLabel": "التنقل بين الفصول",
+    "footerReleases": "الإصدارات والتنزيلات",
+    "footerMeta": "Braiter 1.0.0 — نجاح 100 اختبار وحدة · التحقق من النقطة الثابتة ذاتية الاستضافة من 3 مراحل عبر SHA-256",
+    "notFoundTitle": "404 الصفحة غير موجودة",
+    "notFoundBody": "عنوان URL الذي زرته غير موجود.",
+    "notFoundHome": "العودة إلى الرئيسية",
+    "notFoundStart": "البدء السريع",
+    "codeLabelShell": "PowerShell"
+  },
+  "groups": {
+    "getting_started": "البدء",
+    "advanced_core": "النواة المتقدمة",
+    "fullstack": "التطوير الشامل",
+    "desktop_game": "سطح المكتب والألعاب",
+    "ecosystem": "المنظومة",
+    "reference": "المرجع"
+  },
+  "home": {
+    "heroTitle": "لغة البرمجة Braiter",
+    "heroDesc": "تدعم كتل النقطتين والمسافة البادئة وكتل الأقواس المعقوفة معًا. بدّل السطر الأول <!DOCTYPE ...> لترجمة برامج أصلية أو مواقع ساكنة أو خوادم HTTP/HTTPS أو ألعاب 2D/3D.",
+    "heroLinkQuickstart": "البدء السريع والتثبيت",
+    "heroLinkSyntax": "دليل بناء الجملة",
+    "heroLinkStdlib": "المكتبة القياسية",
+    "heroLinkSource": "مصدر GitHub",
+    "newsTitle": "أحدث الإصدارات",
+    "featuresTitle": "الميزات الرئيسية",
+    "feat1Term": "أداء أصلي",
+    "feat1Def": "تُترجم إلى شيفرة آلة أصلية عبر الواجهة الخلفية C99 ‏(-O3 -march=native -flto) لتنتج ملفات تنفيذية بحجم يقارب ~60 KB. ويبلغ حجم المترجم ذاتي الاستضافة الخالي من Rust ‏braiter_selfhost ‏272.6 KB فقط دون أي توقفات لجامع القمامة (GC).",
+    "feat2Term": "أمان ذاكرة دون عبء صياغي",
+    "feat2Def": "لا حاجة لتعليقات دورة الحياة (lifetimes). تكتشف فحوصات وقت الترجمة الاستخدام بعد التحرير (Use-After-Free) والتحرير المزدوج (Double-Free) وتعارضات البيانات (Data Races) وإبطال المكررات (Iterator Invalidation) ودورات المراجع القوية في ARC؛ ويضيف وقت التشغيل Checked Alloc والتحرير التلقائي RAII متعدد المسارات.",
+    "feat3Term": "حواجز أمان ملائمة للمبتدئين",
+    "feat3Def": "لا تتطلب فواصل منقوطة؛ ويمكنك المزج بحرية بين الإزاحة عبر : والأقواس {}. تقبل المعاملات المسماة كلًا من = و : (مثل input(type: num, bind: x)). تفرض المدخلات الرقمية فحص x.NaN، وتحسب دالة ‎.length() لـ UTF-8 عدد المحارف الحقيقي.",
+    "feat4Term": "تطوير شامل وإضافات علمية",
+    "feat4Def": "دعم مدمج لـ <!DOCTYPE web>، وخادم HTTPS خلفي متعدد الخيوط عبر script، وقاعدة بيانات SQLite، بالإضافة إلى إضافات اختيارية: ext math (المضروب، الإحصاء، التفاضل والتكامل)، وext window، وext game، وext ffi.",
+    "benchTitle": "معايير الأداء",
+    "benchEnvNote": "نفس الجهاز: Intel i7-1165G7 / Windows 11 / خيط واحد؛ تم التحقق من جميع اللغات باستخدام مجاميع اختبارية متطابقة. لم يتم تضمين Go / Java / C# لعدم تثبيتها على الجهاز.",
+    "bench1Title": "1. معيار الحوسبة (غربال الأعداد الأولية + حلقة 10M للفاصلة العائمة + 50K من سلاسل ARC)",
+    "bench1Headers": [
+      "بيئة التشغيل",
+      "الأعداد الأولية (ms)",
+      "الفاصلة العائمة (ms)",
+      "ARC (ms)",
+      "الإجمالي (ms)"
+    ],
+    "bench2Title": "2. فرز 100M رقم (المجموع الاختباري: 30,1073770801,2147483635)",
+    "bench2Headers": [
+      "اللغة / التنفيذ",
+      "ذاكرة المصفوفة",
+      "زمن الفرز"
+    ],
+    "fixedPointLabel": "بصمة SHA-256 للنقطة الثابتة ذاتية الاستضافة من 3 مراحل: ",
+    "manualTitle": "الدليل المرجعي الكامل (12 فصلًا)",
+    "asideAriaLabel": "الإصدار والروابط ذات الصلة",
+    "asideVersionTitle": "الإصدار الحالي",
+    "asideSelfhost": "المترجم ذاتي الاستضافة: 278.6 KB (دون Rust)",
+    "asideTests": "اختبارات الوحدة: نجاح 100 / 100",
+    "asideFuzz": "مصفوفة Fuzz: نجاح 2062 حالة",
+    "asideInstaller": "برنامج التثبيت: BraiterSetup-1.0.0-win-x64.exe",
+    "asideLinksTitle": "روابط سريعة",
+    "asideLinkReleases": "تنزيلات GitHub Releases v1.0.0",
+    "asideLinkWinget": "Winget: winget install braiter",
+    "asideTargetsTitle": "أهداف المستندات الأربعة",
+    "asideTargetWin": "ملفات تنفيذية أصلية لنظام Windows",
+    "asideTargetLinux": "ملفات تنفيذية أصلية لنظام Linux",
+    "asideTargetWeb": "واجهة ويب أمامية (HTML/CSS/JS)",
+    "asideTargetscript": "خادم خلفي HTTP/HTTPS",
+    "asideExtTitle": "الإضافات الرسمية",
+    "asideExtMath": "المضروب، الإحصاء، التفاضل والتكامل، المتجهات",
+    "asideExtWindow": "إطار واجهات سطح مكتب أصلية",
+    "asideExtGame": "محرك ألعاب موحد ثنائي وثلاثي الأبعاد",
+    "asideExtFfi": "استدعاء مباشر لمكتبات C الأصلية"
+  },
+  "releases": [
+    {
+      "summary": "الإصدار الأول الرسمي Braiter v1.0.0 (ملفات .bag و <!DOCTYPE script>): رابط Windows PE64 مدمج + braiter_rt.dll بدون أدوات خارجية، TinyCC مدمج (1.6 MB)، أمان ذاكرة تلقائي، فرز Radix IEEE-754 (100 مليون في 2.79 ثانية)، نقطة ثابتة للاستضافة الذاتية من 3 مراحل، وتوثيق بـ 8 لغات."
+    }
+  ],
+  "benchmarks": [
+    {
+      "runtime": "Braiter 1.0.0 (--fast، متجهات AVX2 آمنة لـ NaN)"
+    },
+    {
+      "runtime": "Braiter 1.0.0 (الوضع القياسي الصارم IEEE)"
+    },
+    {
+      "runtime": "JavaScript (Deno / V8)"
+    },
+    {
+      "runtime": "JavaScript (Bun / JSC)"
+    },
+    {
+      "runtime": "Python 3"
+    }
+  ],
+  "sortBenchmarks": [
+    {
+      "impl": "C++ فرز uint32_t LSD Radix Sort مكتوب يدويًا",
+      "mem": "800 MB",
+      "time": "1.64 s"
+    },
+    {
+      "impl": "Braiter 1.0.0 arr.sort() (فرز IEEE-754 Radix Sort)",
+      "mem": "800 MB",
+      "time": "2.79 s (أسوأ حالة 64-bit float: ‏3.38 s)"
+    },
+    {
+      "impl": "Rust 1.100 Vec<i32>::sort_unstable()",
+      "mem": "400 MB",
+      "time": "2.94 s"
+    },
+    {
+      "impl": "Rust 1.100 Vec<f64>::sort_unstable_by(f64::total_cmp)",
+      "mem": "800 MB",
+      "time": "5.33 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort على int32_t",
+      "mem": "400 MB",
+      "time": "14.67 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort على double",
+      "mem": "800 MB",
+      "time": "18.91 s"
+    }
+  ],
+  "chapters": {
+    "quickstart": {
+      "title": "البدء السريع والتثبيت",
+      "summary": "تثبيت واجهة braiter الكاملة أو المترجم ذاتي الاستضافة الخالي من Rust ‏braiter_selfhost، وتهيئة مشروع braiter.toml، وإعداد إضافة VS Code.",
+      "goals": [
+        "فهم الفرق بين braiter (واجهة Rust الكاملة) وbraiter_selfhost (المترجم الخالي من Rust بحجم 272.6 KB)",
+        "استخدام braiter init / check / run / build / dev لإنشاء المشاريع وتشغيلها",
+        "تثبيت إضافة VS Code ‏tafei69.braiter@1.0.0 (LSP + DAP + تلوين سياقي)"
+      ],
+      "sections": [
+        {
+          "heading": "التثبيت من المصدر أو استخدام الإصدار الخالي من Rust",
+          "body": "لا يتطلب تشغيل برامج ‎.bag العادية وجود Rust: استخدم مثبت Windows ‏(BraiterSetup-1.0.0-win-x64.exe)، أو Winget ‏(winget install braiter)، أو النسخة المحمولة braiter_selfhost.exe مع gcc. أما لتعديل المترجم أو استخدام Cranelift JIT وDAP وواجهة eframe وSQLite المدمج، فثبّت الواجهة الكاملة عبر Cargo."
+        },
+        {
+          "heading": "إنشاء مشروعك الأول وتشغيله",
+          "body": "عند وجود braiter.toml في جذر المشروع، يمكن حذف مسار الملف في أوامر check / run / build لتقرأ حقل entry تلقائيًا."
+        },
+        {
+          "heading": "تهيئة braiter.toml القياسية",
+          "body": "يحدد ملف braiter.toml اسم المشروع وإصداره ونقطة الدخول ونوع المستند المستهدف والإضافات الافتراضية والاعتماديات."
+        },
+        {
+          "heading": "أول برنامج Hello World لك",
+          "body": "يجب أن يبدأ كل ملف ‎.bag بتصريح <!DOCTYPE ...> في السطر الأول. وتُنفّذ الشيفرة على المستوى الأعلى مباشرة دون الحاجة إلى func main() ودون فواصل منقوطة."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "تصريحات أهداف المستندات الأربعة (مطلوبة في السطر الأول)",
+          "headers": [
+            "التصريح",
+            "الهدف",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "ملف تنفيذي أصلي لنظام Windows",
+              "يدعم braiter run ‏(JIT) وbraiter build ‏(MSVC / C99 .exe)"
+            ],
+            [
+              "ملف تنفيذي أصلي لنظام Linux",
+              "يُخرج C99 / Linux ELF أو LLVM 15+ IR (.ll)"
+            ],
+            [
+              "واجهة ويب أمامية",
+              "يُترجم إلى HTML / CSS / JS خالٍ من الأطر مع تهريب XSS تلقائي"
+            ],
+            [
+              "خادم ويب خلفي",
+              "خادم HTTP/HTTPS مدمج متعدد الخيوط، مع توجيه ومخزن دائم"
+            ]
+          ]
+        }
+      ]
+    },
+    "syntax": {
+      "title": "بناء الجملة والأنواع وتدفق التحكم وأمان NaN",
+      "summary": "يغطي التعليقات والمتغيرات والثوابت والأنواع الأولية والمركبة والمعاملات وصياغة الكتل المزدوجة والحلقات والدوال ومعالجة الأخطاء والمعاملات المسماة المرنة وفحوصات NaN الإلزامية.",
+      "goals": [
+        "إتقان var / const وجميع الأنواع المدمجة (num / int / text / bool / any / T? / func / weak)",
+        "استخدام صياغة الكتل المزدوجة (الإزاحة عبر : والأقواس {}) وmatch وصيغ الحلقات الثلاث",
+        "فهم حراس .NaN الإلزاميين للمدخلات وصياغة المعاملات المسماة عبر = / :"
+      ],
+      "sections": [
+        {
+          "heading": "التعليقات والمتغيرات والثوابت واستيفاء السلاسل النصية",
+          "body": "تدعم تعليقات السطر # وتعليقات الكتل /* ... */. يأخذ var غير المصرح بنوعه النوع any افتراضيًا؛ ولا يمكن إعادة إسناد متغيرات const أثناء الفحص. تدعم السلاسل النصية علامتي التنصيص المزدوجة والمفردة، والاستيفاء المضمّن {expr}، وتسلسلات الهروب \\n و\\t و\\r و\\\" و\\' و\\\\."
+        },
+        {
+          "heading": "صياغة الكتل المزدوجة والشروط وmatch",
+          "body": "يمكنك المزج بحرية بين الكتل المعتمدة على النقطتين والإزاحة (:) وكتل الأقواس المعقوفة ({}) في نفس الملف. يدعم match الأرقام والسلاسل النصية ومتغيرات التعداد الجبرية وفروع البدل الشامل else / _."
+        },
+        {
+          "heading": "صيغ الحلقات الثلاث وbreak / continue",
+          "body": "تمثل الصيغة for i in start, end, step نطاقًا شاملًا (يتضمن الطرفين)، وتدعم خطوات موجبة أو سالبة غير صفرية. كما تدعم for item in list وwhile والحلقة اللانهائية loop."
+        },
+        {
+          "heading": "الدوال والمعاملات الافتراضية والدوال السهمية ومعالجة الأخطاء",
+          "body": "تدعم func التصريحات المسبقة ومعاملات وقيم إرجاع text والقيم الافتراضية. يمكن كتابة الدوال ذات التعبير الواحد بالصيغة السهمية x => expr أو (a, b) => expr. استخدم try / catch / finally / throw لمعالجة الأخطاء."
+        },
+        {
+          "heading": "المعاملات المسماة المرنة وحراس NaN الإلزاميون",
+          "body": "تقبل استدعاءات الدوال ومنشئات البنى وسمات web/window كلًا من الفاصلين = و : وتسمح باستخدام كلمات مفتاحية سياقية مثل type وlist وmap وfor كمفاتيح (مثل input(type: num, bind: x) وPoint(x: 3, y: 4)). يجب أن تتضمن المتغيرات الصريحة من النوع :num / :int المسندة عبر input() فحص var.NaN في نفس الكتلة."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "الأنواع المدعومة",
+          "headers": [
+            "النوع",
+            "الدلالة الأساسية / ملاحظات"
+          ],
+          "rows": [
+            [
+              "عدد عشري مزدوج الدقة IEEE-754 (يشمل الأعداد الصحيحة أيضًا؛ وتخفض C99 المتغيرات المحلية الصحيحة الخالصة إلى int64_t)"
+            ],
+            [
+              "عدد صحيح بإشارة من 64 بت (i64 / int64_t)"
+            ],
+            [
+              "سلسلة نصية بترميز UTF-8 (تستخدم C99 تخزين SSO بحجم 24 بايت وSlab من 256 خانة وطول ASCII بزمن O(1))"
+            ],
+            [
+              "قيمة منطقية true / false (تُطبع 1 / 0 أصليًا؛ وتستخدم list<bool> البنية المضغوطة ZgBList بحجم 1 بايت)"
+            ],
+            [
+              "النوع الديناميكي الافتراضي عند عدم تحديد نوع صريح"
+            ],
+            [
+              "القيمة الفارغة والأنواع الاختيارية (تُقرن مع عامل دمج الفارغ ?? مثل opt ?? 0)"
+            ],
+            [
+              "حالة غير معرّف وخاصية اكتشاف NaN ‏(x.NaN)"
+            ],
+            [
+              "حاويات معمّمة ومتداخلة (تُدعم أيضًا الصيغة القديمة list xs:num / map m:num)"
+            ],
+            [
+              "دوال من الدرجة الأولى ودوال مغلقة (closures) تلتقط بيئتها"
+            ],
+            [
+              "نوع المرجع الضعيف لكسر دورات المراجع في ARC"
+            ],
+            [
+              "مهام متزامنة وقنوات آمنة للخيوط وحاويات أقفال متبادلة (mutex)"
+            ]
+          ]
+        },
+        {
+          "caption": "العوامل",
+          "headers": [
+            "الفئة",
+            "العوامل",
+            "ملاحظات"
+          ],
+          "rows": [
+            [
+              "+ - * / % ** n!",
+              "العمليات الحسابية وباقي القسمة والرفع للأس؛ ويتطلب المضروب اللاحق n! إضافة ext math"
+            ],
+            [
+              "= += -= *= /= %=",
+              "الإسناد والإسناد المركب (للمتغيرات وحقول البنى)"
+            ],
+            [
+              "== != < <= > >=",
+              "يقارن == و!= أيضًا قيم text حسب المحتوى"
+            ],
+            [
+              "and or not ?? cond ? a : b",
+              "المنطق البولياني ودمج القيم الفارغة والتعبير الشرطي الثلاثي"
+            ]
+          ]
+        }
+      ]
+    },
+    "containers-text": {
+      "title": "القوائم والخرائط وسلاسل UTF-8 النصية (list / map / text)",
+      "summary": "مرجع شامل لـ list / list:text / list<bool> (مع فرز Radix Sort فائق السرعة وسلاسل المعالجة)، وmap القائم على FNV-1a بزمن O(1)، وجميع توابع text الـ 18.",
+      "goals": [
+        "إتقان القوائم الديناميكية وقوائم النصوص وقوائم القيم المنطقية بحجم 1 بايت وlist.reserve(n) وlist.sort()",
+        "استخدام عمليات جدول التجزئة FNV-1a بزمن O(1) على map",
+        "استخدام توابع سلاسل UTF-8 ودوال التحويل وtypeof(x)"
+      ],
+      "sections": [
+        {
+          "heading": "القوائم والفرز فائق السرعة في v1.0.0",
+          "body": "تدعم list التهيئة الحرفية والفهرسة المحمية بفحص الحدود والحجز المسبق reserve(n) وسلاسل المعالجة عالية المستوى. عند التهيئة من تعبير مثل split()، اكتب var lines: list<text> = src.split(\"\\n\"). تستخدم بيئتا تشغيل C99 وRust خوارزمية فرز هجينة ثلاثية المستويات لدالة list.sort(): فرز الإدراج للمصفوفات الصغيرة، وIntrosort للأحجام المتوسطة أو كبديل عند نفاد الذاكرة، وفرز 8-bit Skip-Pass IEEE-754 LSD Radix Sort عند n >= 2048؛ بينما تستخدم list<bool> فرز العدّ بـ 256 دلوًا عبر memset."
+        },
+        {
+          "heading": "الخرائط",
+          "body": "تُنفّذ الواجهة الخلفية C99 النوع map كجدول تجزئة FNV-1a بـ 64 بت ذي عنونة مفتوحة (سعة من قوى العدد 2، حذف بالشواهد tombstone، وإعادة تجزئة عند معامل امتلاء 70%) بعمليات بحث وتحديث بزمن O(1). استخدم علامات التنصيص المفردة حول مفاتيح الخرائط داخل الاستيفاء ذي علامات التنصيص المزدوجة."
+        },
+        {
+          "heading": "سلاسل UTF-8 النصية (text) ودوال التحويل",
+          "body": "تحسب text.length() عدد محارف UTF-8 الحقيقية بدلًا من البايتات بحيث تتعايش محارف CJK وASCII بدقة. تشمل دوال التحويل toText(n) وtoNum(s) وtypeof(x)."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "جميع توابع list / list<text> / list<bool>",
+          "headers": [
+            "التابع",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "إلحاق عنصر؛ إزالة العنصر الأخير وإرجاعه"
+            ],
+            [
+              "إزالة العنصر الأول وإرجاعه؛ الإدراج في البداية"
+            ],
+            [
+              "قراءة العنصر الأول أو الأخير"
+            ],
+            [
+              "جلب الطول، أو مسح العناصر، أو حجز السعة مسبقًا"
+            ],
+            [
+              "فحص العضوية (bool) أو إرجاع الفهرس (-1 إذا لم يُعثر عليه)"
+            ],
+            [
+              "استخراج قائمة فرعية؛ دمج العناصر باستخدام فاصل نصي"
+            ],
+            [
+              "الفرز في المكان (IEEE-754 Radix/Introsort؛ وCounting Sort لـ bool) وعكس الترتيب"
+            ],
+            [
+              "الدوال العليا map وfilter وreduce (تدعم الدوال السهمية x => ...)"
+            ],
+            [
+              "إيجاد أول عنصر مطابق، أو اختبار مطابقة أي عنصر، أو مطابقة جميع العناصر"
+            ]
+          ]
+        },
+        {
+          "caption": "جميع توابع map",
+          "headers": [
+            "التابع",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "قراءة وكتابة بزمن O(1) (ترجع المفاتيح المفقودة القيمة الافتراضية)"
+            ],
+            [
+              "التحقق من وجود مفتاح؛ إزالة مفتاح محدد"
+            ],
+            [
+              "إرجاع قائمة مفاتيح مرتبة (list<text>)، أو عدد العناصر، أو تفريغ الخريطة"
+            ]
+          ]
+        },
+        {
+          "caption": "جميع توابع text والتحويلات العامة",
+          "headers": [
+            "التابع / الدالة",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "عدد محارف UTF-8؛ استرجاع المحرف ذي الترتيب i"
+            ],
+            [
+              "التحويل إلى أحرف كبيرة أو صغيرة وإزالة المسافات البيضاء من الطرفين"
+            ],
+            [
+              "استخراج سلسلة فرعية؛ التقسيم إلى list<text>"
+            ],
+            [
+              "فهرس أول أو آخر ظهور (-1 إذا لم يُعثر عليه)"
+            ],
+            [
+              "فحوصات الاحتواء والبادئة واللاحقة (ترجع bool)"
+            ],
+            [
+              "استبدال السلاسل الفرعية المطابقة"
+            ],
+            [
+              "تكرار السلسلة والحشو من اليسار أو اليمين"
+            ],
+            [
+              "التحويل بين text/num والاستعلام عن اسم النوع في وقت التشغيل"
+            ]
+          ]
+        }
+      ]
+    },
+    "types-arc": {
+      "title": "البنى والمعمّمات والتعدادات والمغلفات وأمان الذاكرة",
+      "summary": "يغطي type / extend، والمعمّمات ذات التخصيص الأحادي، والتعدادات الجبرية مع match الشاملة، والدوال المغلقة من الدرجة الأولى، وARC / weak، وأمان الذاكرة دون عبء في v1.0.0، وتتبع مكدس وقت التشغيل.",
+      "goals": [
+        "تصميم تعريفات type / extend القابلة للتوسيع والنوع المعمّم Box<T> / func id<T>",
+        "تفكيك التعدادات الجبرية باستخدام match الشاملة",
+        "فهم ARC / weak وضمانات أمان الذاكرة الخمس دون تعليقات إضافية في v1.0.0"
+      ],
+      "sections": [
+        {
+          "heading": "البنى (type) وتوسيع التوابع (extend) والتخصيص الأحادي للمعمّمات",
+          "body": "تدعم type كلًا من التصريح بالأقواس وبالإزاحة؛ وتقبل المنشئات المعاملات المسماة (= أو :) والموضعية. يربط extend التوابع (مع الوصول إلى الحقول عبر this). تُخصّص البنى والدوال المعمّمة أحاديًا في وقت الترجمة دون أي عبء تغليف (boxing)."
+        },
+        {
+          "heading": "التعدادات الجبرية وmatch الشاملة والدوال المغلقة",
+          "body": "يمكن لمتغيرات enum أن تحمل حقولًا مقيّدة بأنواع، وتفرض match الشمولية في وقت الترجمة. وتلتقط الدوال المغلقة من الدرجة الأولى المتغيرات من النطاقات المحيطة."
+        },
+        {
+          "heading": "ARC والمراجع الضعيفة وتتبع مكدس وقت التشغيل",
+          "body": "تدير Braiter ذاكرة الكومة تلقائيًا عبر ARC الخالي من توقفات GC، مع توفير weak(obj) وw.upgrade() لكسر الدورات. وتُبلّغ القسمة أو باقي القسمة على صفر، والفهرسة خارج الحدود، وإلغاء الإشارة الفارغة، وأخطاء throw غير الملتقطة عن ملف ‎.bag الدقيق والسطر والعمود ومكدس الاستدعاءات."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "خمس حمايات تلقائية لأمان الذاكرة دون عبء في v1.0.0 (دون دورات حياة 'a)",
+          "headers": [
+            "الحماية",
+            "الطبقة",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "وقت الترجمة (checker.rs)",
+              "يتتبع arc.release(x) وffi.free(p)؛ يمنع الاستخدام بعد التحرير والتحرير المزدوج وتحرير متغيرات خارجية داخل الحلقات (يُسمح بإعادة الإسناد أو التحرير المحلي داخل الحلقة)"
+            ],
+            [
+              "وقت الترجمة (checker.rs)",
+              "يمنع تعديل المتغيرات الخارجية أو التقاط حاويات قابلة للتعديل غير آمنة للنقل (list/map/البنى) داخل spawn { ... }؛ استخدم const / Mutex<T> / Channel<T>"
+            ],
+            [
+              "وقت الترجمة (checker.rs)",
+              "يمنع add/pop/clear/sort/reverse/shift/unshift/remove أو إعادة إسناد arr أثناء التكرار عبر for x in arr"
+            ],
+            [
+              "وقت الترجمة (checker.rs)",
+              "يصدر خطأً عند الدورات القوية المتقاطعة بين البنى (A <-> B) مطالبًا باستخدام weak؛ ويحذر من الحقول القوية ذاتية الإشارة المباشرة"
+            ],
+            [
+              "وقت التشغيل (الواجهة الخلفية C99)",
+              "فحوصات الفيضان ونفاد الذاكرة في zg_xmalloc/zg_xcalloc/zg_xrealloc_arr؛ وتحرير RAII تلقائي عند الإرجاع المبكر للقوائم/الخرائط غير الهاربة؛ وتفعيل ZG_MULTITHREADED تلقائيًا لـ script/spawn"
+            ]
+          ]
+        },
+        {
+          "caption": "واجهة برمجة التحكم في ARC",
+          "headers": [
+            "واجهة API",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "إنشاء مرجع ضعيف؛ يرجع الكائن إذا كان حيًا وإلا null"
+            ],
+            [
+              "زيادة عداد المراجع أو إنقاصه يدويًا (يُحرّر عند بلوغ الصفر)"
+            ],
+            [
+              "فحص عدد المراجع القوية وعدد المراجع الضعيفة وإجمالي كائنات ARC الحية"
+            ]
+          ]
+        }
+      ]
+    },
+    "stdlib-concurrency": {
+      "title": "التزامن والمكتبة القياسية الإنتاجية",
+      "summary": "يغطي async/await/spawn/Channel/Mutex بالإضافة إلى SQLite المدمج db.* وfs.* (مع البث المتدفق) وbytes.* وcsv.* وtoml.* وzip.* وregex.* وcrypto.* وauth.* وhttp.* وws.* وjson.* وurl.* وpath.* وtime.* وsys.* وprocess.* وlog.*.",
+      "goals": [
+        "كتابة مهام متعددة الخيوط تجتاز الفحص الساكن لتعارض البيانات (Data Race)",
+        "استخدام SQLite المدمج وبث الملفات والمخازن الثنائية وأرشيفات ZIP",
+        "استدعاء عملاء HTTPS/TLS وWebSockets ومصادقة JWT وتجزئة كلمات المرور"
+      ],
+      "sections": [
+        {
+          "heading": "async / await / spawn / Channel / Mutex",
+          "body": "داخل spawn، لا يُسمح إلا بالوصول إلى const وTask وChannel<T> وMutex<T>، مما يقضي على تعارضات البيانات في وقت الترجمة. توفر Channel تمرير رسائل آمنًا للخيوط وتوفر Mutex التحديث الذري update(x => ...)."
+        },
+        {
+          "heading": "SQLite المدمج (db.*) والمعاملات",
+          "body": "لا حاجة لقاعدة بيانات خارجية. افتح db.open(\":memory:\") أو مسار ملف لتنفيذ استعلامات SQL ذات معاملات ومعاملات ACID ‏(begin / commit / rollback). نوع المقبض هو Db."
+        },
+        {
+          "heading": "الملفات والبيانات الثنائية والصيغ المهيكلة والشبكات",
+          "body": "تشمل إدخال/إخراج ملفات UTF-8، والبث المجزأ، ومخازن bytes، ومحللات CSV/TOML/JSON، وأرشيفات ZIP، وطلبات HTTPS/TLS، واتصالات WebSockets ثنائية الاتجاه."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "واجهة برمجة التزامن",
+          "headers": [
+            "الصياغة / التابع",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "تصريح الدوال غير المتزامنة، وإطلاق المهام الخفيفة، وانتظار نتائج Task<R>"
+            ],
+            [
+              "send(v), recv(), tryRecv(), close()"
+            ],
+            [
+              "get(), set(v), update(x => ...)"
+            ]
+          ]
+        },
+        {
+          "caption": "وحدات المكتبة القياسية الإنتاجية الكاملة",
+          "headers": [
+            "الوحدة",
+            "التوابع"
+          ],
+          "rows": [
+            [
+              "open, exec, execParams, query, queryParams, queryScalar / scalar, queryNum, begin, commit, rollback, close"
+            ],
+            [
+              "readText, writeText, appendText, exists, delete, mkdir, listDir, openRead, openWrite, readChunk, writeChunk, close"
+            ],
+            [
+              "new, fromText, toText, toHex, fromHex, readFile, writeFile, len, get, set, push, concat, slice"
+            ],
+            [
+              "json.{get, has, pretty, valid}; csv.{parse, rowCount, readFile}; toml.{get, toJson}"
+            ],
+            [
+              "create, addText, readText, list"
+            ],
+            [
+              "test(pat, s), find(pat, s), replace(pat, s, rep), count(pat, s)"
+            ],
+            [
+              "uuid, sha256, hmac(key, msg), token(bytes), base64Encode, base64Decode"
+            ],
+            [
+              "sign(payload, secret), verify(bearerOrJwt, secret), hashPassword(pw), verifyPassword(pw, hash)"
+            ],
+            [
+              "get, post, put, delete, request(method, url, body, headers), status"
+            ],
+            [
+              "connect(url), send(ws, msg), recv(ws), close(ws), startEchoServer(port)"
+            ],
+            [
+              "url.{encode, decode}; path.{join, ext, name, dir}; log.{info, warn, error}"
+            ],
+            [
+              "now, ms, iso, year, month, day, hour, minute, second, format(\"YYYY/MM/DD HH:mm:ss\")"
+            ],
+            [
+              "sys.{os, cwd, env, sleep, exec, execCode, argc, arg, readLine, readExact, printRaw}; process.{run, pid, exit}"
+            ]
+          ]
+        }
+      ]
+    },
+    "math-science": {
+      "title": "الرياضيات والإحصاء والتفاضل والتكامل والمتجهات (math / ext math)",
+      "summary": "لا تتطلب math.* الأساسية وrandom() أي استيراد. أما المضروب المتقدم n! والتوافقيات واللوغاريتمات والدوال الزائدية والتوزيعات الطبيعية وstat.* وcalc.* وvec.* فتتطلب ext math.",
+      "goals": [
+        "التمييز بين دوال الرياضيات المدمجة والوحدات المتقدمة تحت ext math",
+        "تمرير الدوال المعرّفة من قِبل المستخدم مباشرة إلى calc.diff / calc.integrate / calc.root"
+      ],
+      "sections": [
+        {
+          "heading": "الرياضيات الأساسية ومختبر ext math",
+          "body": "تعمل ext math عبر أهداف app.windows وapp.linux وweb وscript."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "واجهة برمجة الرياضيات والإحصاء والتفاضل والتكامل والمتجهات الكاملة",
+          "headers": [
+            "الوحدة",
+            "يتطلب ext math",
+            "الثوابت والدوال"
+          ],
+          "rows": [
+            [
+              "لا",
+              "random(lo, hi), PI, E, TAU, abs, floor, ceil, round, trunc, sign, sqrt, pow, min, max, hypot, clamp, lerp, sin, cos, tan, atan2, deg, rad"
+            ],
+            [
+              "نعم",
+              "n!, fact, comb, perm, gcd, lcm, asin, acos, atan, sinh, cosh, tanh, cbrt, log, ln, log2, exp, normPdf, normCdf"
+            ],
+            [
+              "نعم",
+              "sum, mean, median, mode, variance, stdev, rms, min, max, range, percentile, cov, corr, linregSlope, linregIntercept, zscore"
+            ],
+            [
+              "نعم",
+              "diff(fn, x), diff2(fn, x), integrate(fn, a, b), simpson(fn, a, b, n), root(fn, guess), bisect(fn, a, b), limit(fn, x)"
+            ],
+            [
+              "نعم",
+              "len2, len3, dot2, dot3, dist2, dist3, angle2"
+            ]
+          ]
+        }
+      ]
+    },
+    "web": {
+      "title": "واجهة الويب الأمامية (<!DOCTYPE web>)",
+      "summary": "لا حاجة لأقواس الزوايا <>. اكتب HTML5 وSVG والحالة التفاعلية و6 أوضاع لـ bind وcomponent/slot وchart وfetch وWebSocket وتوجيه SPA وفحوصات إمكانية الوصول.",
+      "goals": [
+        "بناء مواقع متجاوبة باستخدام الوسوم المزاحة وstyle{} وinclude وcomponent/slot",
+        "استخدام chart وfetch وws وstorage وtheme وموجّه Hash SPA"
+      ],
+      "sections": [
+        {
+          "heading": "الحالة التفاعلية والمكونات والأحداث",
+          "body": "يمنع <!DOCTYPE web> استدعاءات fs وsqlite وffi. ويُترجم إلى HTML/CSS/JS خالٍ من الأطر مع تهريب XSS تلقائي، ويكشف window.__braiter = { render, get, set } للتشغيل البيني مع script{}. يُخرج input(type: num, bind: v) تلقائيًا وسم HTML القياسي type=\"number\"."
+        },
+        {
+          "heading": "الرسوم البيانية والشبكات وتوجيه SPA وفحوصات إمكانية الوصول",
+          "body": "تدعم أداة chart المدمجة بـ SVG أنماط line / bar / area / pie دون أي مكتبات رسوم بيانية خارجية. ويُصدر braiter check تحذيرات إمكانية وصول غير معطّلة عند افتقار <img> إلى alt أو وجود <button> فارغ أو <input> دون تسمية."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "نظرة عامة على بناء جملة <!DOCTYPE web>",
+          "headers": [
+            "الفئة",
+            "الصياغة / واجهة API"
+          ],
+          "rows": [
+            [
+              "lang, title, icon, meta(...), css = \"...\", style{ ... }, include \"comp.bag\""
+            ],
+            [
+              "component Name(p:type = def): ... slot, computed x = expr, watch x -> { ... }, on mount:"
+            ],
+            [
+              "if / else, match, for item in list, for (item, i) in list, for i in a, b, s, raw \"...\""
+            ],
+            [
+              "bind (text/number/range/checkbox/radio/select/textarea), :class, :style, :disabled, aria-*, role"
+            ],
+            [
+              "chart(type/data/labels/height/color/title), fetch.{get/post/put/delete} -> (data, err), ws name \"wss://...\""
+            ],
+            [
+              "storage.{get, set, remove, clear}, net.online, theme.{mode, set, toggle}, router / route / link(to=...) / nav.{path, go}"
+            ],
+            [
+              "script{ ... }, script(type = \"module\"){ ... }, script{\"./file.js\"}, window.__braiter.{render, get, set}"
+            ]
+          ]
+        }
+      ]
+    },
+    "script": {
+      "title": "الخادم الخلفي وHTTPS ‏(<!DOCTYPE script>)",
+      "summary": "أطلق خادم HTTP/HTTPS أصليًا متعدد الخيوط بأقل قدر من الصياغة، مع برمجيات وسيطة مدمجة وتوجيه وتحليل النماذج وJSON وCORS واستضافة الملفات الساكنة ومخزن store دون SQL ومجدولات زمنية.",
+      "goals": [
+        "تهيئة port وcors ونقاط التثبيت الساكنة وHTTPS الأصلي عبر server.tls",
+        "استخدام req.* / res.* / store.* ومجدولات الخلفية after / every"
+      ],
+      "sections": [
+        {
+          "heading": "واجهات REST وCORS والملفات الساكنة ومخزن store الدائم",
+          "body": "يُعالج كل اتصال TCP بالتوازي على خيط؛ وتُفعّل الواجهة الخلفية C99 تلقائيًا #define ZG_MULTITHREADED 1 لعداد المراجع الذري. ويؤدي إرجاع { ... } تلقائيًا إلى التسلسل بصيغة application/json."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "واجهة برمجة خادم script",
+          "headers": [
+            "الفئة",
+            "الصياغة / التابع"
+          ],
+          "rows": [
+            [
+              "port = 3000 (يمكن تجاوزه عبر BRAITER_PORT), cors = true, static \"/web\" -> \"./dist\", server.tls(cert, key)"
+            ],
+            [
+              "before:, get / post / put / patch / delete / any \"/path/:id\": ((req) اختياري), after ms:, every ms:"
+            ],
+            [
+              "param(k), query(k), queryOr(k, def), body(), form(k), json(path), jsonOr(path, def), header(k), cookie(k), method(), path()"
+            ],
+            [
+              "ok(s), html(s), json(v), file(p), redirect(url), error(code, msg), status(n), header(k, v), cookie(k, v)"
+            ],
+            [
+              "set, get, getOr, has, del, inc, dec, push, allJson, count, removeAt, clear, save, load"
+            ]
+          ]
+        }
+      ]
+    },
+    "desktop-game": {
+      "title": "واجهات سطح المكتب وألعاب 2D/3D ‏(ext window / ext game)",
+      "summary": "ابنِ تطبيقات سطح مكتب أصلية عبر ext window (جداول افتراضية، أشرطة قوائم، لوحة رسم، مربعات حوار) وألعاب 2D+3D موحدة عبر ext game (القوام، نماذج OBJ/glTF، الصوت، الظلال).",
+      "goals": [
+        "إتقان تخطيط ext window والنماذج ومربعات حوار الملفات الأصلية وواجهات الحافظة",
+        "إتقان التصيير الموحد ثنائي وثلاثي الأبعاد والإسقاط والتصادم وتحميل الأصول والاختبار دون واجهة رسومية"
+      ],
+      "sections": [
+        {
+          "heading": "نوافذ سطح المكتب: ext window",
+          "body": "مدعوم بـ eframe / egui مع تحميل تلقائي لخطوط CJK للنظام (يمكن تجاوزه عبر BRAITER_FONT). اضبط BRAITER_HEADLESS=1 للاختبار التلقائي دون واجهة رسومية."
+        },
+        {
+          "heading": "محرك الألعاب الموحد 2D + 3D: ext game",
+          "body": "تم توحيد 2D و3D تحت ext game (وتبقى ext game.2d / game.3d وdraw3d.* / hit3d.* كأسماء مستعارة متوافقة مع الإصدارات السابقة)، مع Z-Buffer لكل بكسل، وتسريع OpenGL، وكائنات مصورة بالقوام، ونماذج .obj / .gltf / .glb، وصوت PCM، واستبعاد مجال الرؤية (frustum culling)، وإسقاط الظلال المستوي."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "عناصر ext window وواجهة النظام",
+          "headers": [
+            "الفئة",
+            "العناصر / واجهة API"
+          ],
+          "rows": [
+            [
+              "theme = \"dark|light\", row:, col:, card \"Title\":, scroll(height = H):, tabs(bind = t): + tab \"Name\":, if / else, for"
+            ],
+            [
+              "heading, label, badge, code, spacer(h), separator, input, textarea, checkbox, select, radio, slider, progress, chart, button"
+            ],
+            [
+              "menubar: / menu / item, contextmenu, table(headers, rows, height), canvas(width, height, cmds), shortcut \"Ctrl+S\" -> { ... }"
+            ],
+            [
+              "dialog.{openFile, saveFile, message} (محاكاة headless عبر BRAITER_DIALOG_MOCK), clipboard.{get, set}"
+            ]
+          ]
+        },
+        {
+          "caption": "واجهة برمجة ext game للـ 2D / 3D والأصول",
+          "headers": [
+            "الوحدة",
+            "التوابع"
+          ],
+          "rows": [
+            [
+              "clear, rect, roundRect, rectOutline, circle, circleOutline, ellipse, pixel, line, triangle, text, sprite, spriteRegion"
+            ],
+            [
+              "grid, plane, box, boxTextured, cube, pyramid, cylinder, cone, sphere, line3d, model, modelTextured, billboard, label3d, shadowEnable, shadowPlane"
+            ],
+            [
+              "camera.{set, lookAt, fov, projectX, projectY, projectVisible}; light.set(dx, dy, dz, ambient)"
+            ],
+            [
+              "texture.{load, createChecker, width, height}; model.{load, vertexCount, triangleCount}; audio.{play, playBgm, stop, tone}"
+            ],
+            [
+              "hit.{rect, circle, pointRect, pointCircle, box, sphere}; key.{down, pressed, released}; mouse.{x, y, down, clicked, rightDown}; stage.{width, height, fps, time, culledCount, drawnTriangles}"
+            ]
+          ]
+        }
+      ]
+    },
+    "ffi-pkg": {
+      "title": "الوحدات ومدير الحزم وواجهة C الأصلية FFI",
+      "summary": "نظّم الوحدات متعددة الملفات عبر use / pub، وأدِر الاعتماديات عبر braiter.toml / braiter.lock (المقفلة ببصمة SHA-256)، واستدعِ مكتبات C الأصلية ‎.dll / .so عبر ext ffi.",
+      "goals": [
+        "التحكم في رؤية الوحدات عبر pub واستيراد الأسماء المستعارة",
+        "إدارة الاعتماديات عبر braiter add / remove / install / pkg list",
+        "استدعاء مكتبات النظام الديناميكية باستخدام ext ffi"
+      ],
+      "sections": [
+        {
+          "heading": "استيراد الوحدات وإدارة الحزم",
+          "body": "تكون التصريحات على المستوى الأعلى داخل الوحدة خاصة افتراضيًا؛ ضع pub func / pub type / pub enum / pub const لتصديرها. يدعم braiter.toml مصادر path وgit (مع tag) وurl (مع التحقق عبر sha256)، وتُقفل في braiter.lock."
+        },
+        {
+          "heading": "واجهة C الأصلية FFI ‏(ext ffi)",
+          "body": "يمنع <!DOCTYPE web> استخدام ext ffi. تستطيع الأهداف الأصلية تحميل مكتبات ‎.dll / .so، وحل الرموز، وحجز المخازن، واستدعاء تواقيع C مقيّدة بالأنواع. وبعد ffi.free(p)، يمنع المترجم تلقائيًا الاستخدام بعد التحرير (Use-After-Free)."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "واجهة ext ffi والتواقيع المدعومة",
+          "headers": [
+            "العنصر",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "تحميل مكتبة ديناميكية (ترجع 0 عند الفشل) وإغلاقها"
+            ],
+            [
+              "حل رمز دالة C مصدَّرة"
+            ],
+            [
+              "الاستدعاء حسب توقيع النوع وإرجاع رقم أو سلسلة نصية أو void"
+            ],
+            [
+              "حجز مخازن C، وقراءة/كتابة السلاسل النصية، وتحرير الذاكرة"
+            ],
+            [
+              "->i, ->u, ->d, ->v, ->s, i->i, ii->i, iii->i, iiii->i, d->d, dd->d, s->i, ss->i, p->i, s->s, i->v, s->v, ss->v"
+            ]
+          ]
+        }
+      ]
+    },
+    "selfhost": {
+      "title": "الاستضافة الذاتية الخالية من Rust والواجهات الخلفية والأداء",
+      "summary": "يشرح الواجهة الأمامية للمترجم، وCranelift JIT/AOT، وLLVM 15+ IR، والواجهة الخلفية C99 الخالصة، والتحقق من النقطة الثابتة ذات 3 مراحل في selfhost/، ورايات التحسين الآمنة لـ NaN.",
+      "goals": [
+        "فهم مسار النقطة الثابتة Stage 0 → Stage 1 → Stage 2 → Stage 3",
+        "الاختيار الصحيح بين رايتي المترجم --fast (آمنة لـ NaN) و--portable"
+      ],
+      "sections": [
+        {
+          "heading": "معمارية المستودع",
+          "body": "يتكون المترجم من الواجهة الأمامية بـ Rust ومشغّل الواجهات الخلفية المتعددة (src/)، والمكتبة الساكنة الموحدة لوقت التشغيل (crates/braiter-rt/)، ووقت تشغيل C99 ذي الترويسة الواحدة الخالي من Rust ‏(runtime/)، والمترجم ذاتي الاستضافة المكتوب بنسبة 100% بلغة Braiter ‏(selfhost/)."
+        },
+        {
+          "heading": "ثوابت تحسين C99 والنقطة الثابتة ذات 3 مراحل",
+          "body": "تستخدم الواجهة الخلفية C99 افتراضيًا -O3 -std=c11 -march=native -flto (وMSVC /O2 /GL /arch:AVX2). وتُفعّل --fast التحويل المتجهي AVX2 وفك الحلقات مع حظر -ffast-math / -ffinite-math-only بشكل صارم — وذلك باستخدام -fno-math-errno -fno-trapping-math -fassociative-math -freciprocal-math -fno-signed-zeros -fno-finite-math-only -funroll-loops حتى تبقى فحوصات x.NaN صالحة."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "التحسينات الرئيسية لوقت تشغيل C99 ‏(runtime/braiter_c99_rt.h)",
+          "headers": [
+            "المكون",
+            "التصميم"
+          ],
+          "rows": [
+            [
+              "سلاسل نصية مضمنة SSO بحجم 24 بايت، وتجمع slab من 256 خانة، وZG_FLAG_IMMORTAL / طول ASCII بزمن O(1)، وitoa بجدول بحث ثنائي الأرقام"
+            ],
+            [
+              "تجمع إعادة استخدام العقد/المخازن، وفحص حدود غير موقّع أحادي، وقائمة ZgBList التلقائية بنطاق بايت واحد بحجم 1 بايت مع دمج تعبئة memset، وحلقات BCE __restrict"
+            ],
+            [
+              "فرز هجين ثلاثي المستويات Skip-Pass LSD Radix / Introsort المتوافق مع IEEE-754؛ وفرز العدّ بـ 256 دلوًا لـ ZgBList"
+            ],
+            [
+              "جدول تجزئة FNV-1a بـ 64 بت ذو عنونة مفتوحة (سعة من قوى العدد 2، حذف بالشواهد tombstone، إعادة تجزئة عند 70%)"
+            ],
+            [
+              "فحوصات الفيضان ونفاد الذاكرة في zg_xmalloc/zg_xcalloc/zg_xrealloc_arr؛ مسار سريع دون أقفال في الخيط الواحد، وذري تلقائي عند تعدد الخيوط"
+            ]
+          ]
+        }
+      ]
+    },
+    "cli": {
+      "title": "أوامر CLI ومتغيرات البيئة والأدوات",
+      "summary": "يسرد كل أمر فرعي وراية ومتغير بيئة وتأكيد اختبار وحدة وميزة لإضافة VS Code في braiter وbraiter_selfhost.",
+      "goals": [
+        "البحث السريع عن جميع أوامر CLI وراياته ومتغيرات البيئة",
+        "استخدام braiter test / fmt / doc / lsp / dap للتطوير اليومي وتصحيح الأخطاء"
+      ],
+      "sections": [
+        {
+          "heading": "أوامر سير العمل اليومي",
+          "body": "تأتي جميع أدوات المطورين داخل ملف تنفيذي واحد هو braiter. وفي البيئات الخالية من Rust، يدعم braiter_selfhost أوامر check / emit-c / build / run / fmt / doc / pkg list / lsp."
+        },
+        {
+          "heading": "تأكيدات اختبارات الوحدة المدمجة",
+          "body": "يكتشف braiter test تلقائيًا دوال func test_*() في مجلد أو ملف ويعرض [PASS] / [FAIL] لكل منها."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "جميع الأوامر الفرعية لـ braiter",
+          "headers": [
+            "الأمر",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "إنشاء هيكل مشروع جديد مع braiter.toml وmain.bag وmodules/ وtests/"
+            ],
+            [
+              "إدارة الاعتماديات وصيانة braiter.lock ‏(path / git / url / sha256)"
+            ],
+            [
+              "التحليل المعجمي والنحوي الساكن وفحوصات الأنواع وconst وأمان الذاكرة وNaN وإمكانية الوصول"
+            ],
+            [
+              "التشغيل المباشر عبر Cranelift JIT (دون الحاجة إلى GCC/LLVM)"
+            ],
+            [
+              "بناء ملف .exe أصلي، ومجلد HTML ساكن، و--emit-ir (.ll)، و--emit-c (.c)، و--debug (.pdb)، و--backend c99 [--fast|--portable]"
+            ],
+            [
+              "بدء خادم معاينة محلي بإعادة التحميل التلقائي"
+            ],
+            [
+              "تنفيذ جميع دوال func test_*() باستخدام assert / assertEq / assertNe"
+            ],
+            [
+              "التنسيق التلقائي لملفات المصدر (يتحقق --check دون تعديل)"
+            ],
+            [
+              "استخراج وثائق واجهة API العامة من تعليقات المصدر"
+            ],
+            [
+              "بدء Language Server Protocol وDebug Adapter Protocol ‏(stdio)"
+            ]
+          ]
+        },
+        {
+          "caption": "متغيرات البيئة وإضافة VS Code ‏(tafei69.braiter@1.0.0)",
+          "headers": [
+            "المتغير / العنصر",
+            "الوصف",
+            "القيمة الافتراضية"
+          ],
+          "rows": [
+            [
+              "تجاوز منفذ الاستماع لخادم HTTP في script",
+              "8080"
+            ],
+            [
+              "اضبطه على 1 لتشغيل ext window / ext game دون واجهة رسومية",
+              "غير مضبوط"
+            ],
+            [
+              "مسار ملف خط CJK مخصص (.ttf / .ttc)",
+              "الكشف التلقائي عن خط النظام"
+            ],
+            [
+              "تجاوز مسار braiter_rt.lib للربط أثناء الترجمة المسبقة (AOT)",
+              "بحث تلقائي"
+            ],
+            [
+              "تجاوز مترجم C99 الذي يستدعيه braiter_selfhost",
+              "gcc"
+            ],
+            [
+              "editors/vscode/braiter-1.0.0.vsix (تشخيصات وإكمالات وانتقال وإعادة تسمية LSP، وتصحيح DAP F5، وتلوين سياقي، و24 مقتطف شيفرة)",
+              "مضمّنة"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

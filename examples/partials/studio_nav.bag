@@ -1,0 +1,8 @@
+header.topbar:
+	div.brand:
+		span.brand-dot ""
+		span.brand-name "臻 · Braiter Studio"
+	nav.nav-links:
+		a(href = "#playground") "互動區"
+		a(href = "#todos") "待辦清單"
+		a(href = "#features") "特色"

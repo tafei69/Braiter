@@ -1,0 +1,15 @@
+<!DOCTYPE web>
+
+title = "臻 計數器"
+css = "./style.css"
+
+var count:num = 0
+
+body:
+	div.card:
+		h1 "臻 響應式計數器"
+		p "目前次數：{count}"
+		button.floatbtn(onclick = { count += 1 }) "+1"
+		button.floatbtn(onclick = { count -= 1 }) "-1"
+		button.floatbtn(onclick = { count = 0 }) "歸零"
+		

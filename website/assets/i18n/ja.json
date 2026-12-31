@@ -1,0 +1,980 @@
+{
+  "code": "ja",
+  "htmlLang": "ja",
+  "dir": "ltr",
+  "label": "日本語",
+  "meta": {
+    "siteTitleHome": "Braiter 1.0.0 — 公式ドキュメント",
+    "siteTitleLessonSuffix": "Braiter ドキュメント",
+    "siteTitleNotFound": "404 — Braiter",
+    "tagline": "負担ゼロの自動メモリ安全性、組み込みの微積分・統計機能、272.6 KB の Rust 非依存セルフホストコンパイラを備えた、親しみやすいフルスタック・ネイティブプログラミング言語。"
+  },
+  "ui": {
+    "skipToContent": "メインコンテンツへスキップ",
+    "navHome": "ホーム",
+    "navQuickstart": "クイックスタート",
+    "navSyntax": "構文",
+    "navStdlib": "標準ライブラリ",
+    "navCli": "CLI",
+    "navGithub": "GitHub",
+    "navAriaLabel": "メインナビゲーション",
+    "sidebarAriaLabel": "ドキュメント目次",
+    "sidebarOverview": "概要",
+    "searchLabel": "ドキュメントを検索",
+    "searchPlaceholder": "ドキュメントを検索 (Ctrl+K)",
+    "searchEmpty": "一致するドキュメント項目が見つかりません。",
+    "themeLabel": "ライト / ダークテーマを切り替え",
+    "themeToLight": "ライト",
+    "themeToDark": "ダーク",
+    "langLabel": "言語",
+    "copyBtn": "コピー",
+    "copyOk": "コピーしました",
+    "copyFail": "コピーに失敗しました。手動で選択してください",
+    "chapterGoals": "この章のポイント",
+    "breadcrumbChapterPrefix": "第 ",
+    "breadcrumbChapterSuffix": " 章",
+    "backHome": "ホームに戻る »",
+    "pagerAriaLabel": "章のページネーション",
+    "footerReleases": "リリース & ダウンロード",
+    "footerMeta": "Braiter 1.0.0 — 単体テスト 100 件合格 · 3 段階セルフホスト SHA-256 不動点検証済み",
+    "notFoundTitle": "404 ページが見つかりません",
+    "notFoundBody": "アクセスした URL は存在しません。",
+    "notFoundHome": "ホームに戻る",
+    "notFoundStart": "クイックスタート",
+    "codeLabelShell": "PowerShell"
+  },
+  "groups": {
+    "getting_started": "はじめに",
+    "advanced_core": "コア応用",
+    "fullstack": "フルスタック",
+    "desktop_game": "デスクトップ & ゲーム",
+    "ecosystem": "エコシステム",
+    "reference": "リファレンス"
+  },
+  "home": {
+    "heroTitle": "プログラミング言語 Braiter",
+    "heroDesc": "コロン＋インデント記法と波括弧ブロック記法の両方をサポート。1 行目の <!DOCTYPE ...> を切り替えるだけで、ネイティブプログラム、静的ウェブサイト、HTTP/HTTPS サーバー、2D/3D ゲームをコンパイルできます。",
+    "heroLinkQuickstart": "クイックスタート & インストール",
+    "heroLinkSyntax": "構文マニュアル",
+    "heroLinkStdlib": "標準ライブラリ",
+    "heroLinkSource": "GitHub ソース",
+    "newsTitle": "最新リリース",
+    "featuresTitle": "主な特長",
+    "feat1Term": "ネイティブ性能",
+    "feat1Def": "C99 バックエンド（-O3 -march=native -flto）によりネイティブマシンコードへコンパイルし、約 60 KB のバイナリを生成します。Rust 非依存のセルフホストコンパイラ braiter_selfhost はわずか 272.6 KB で、GC ポーズもゼロです。",
+    "feat2Term": "構文負担ゼロのメモリ安全性",
+    "feat2Def": "ライフタイム注釈は不要です。コンパイル時チェックにより Use-After-Free、Double-Free、データ競合、イテレータ無効化、ARC 強参照循環を検出し、ランタイムでは Checked Alloc とマルチパス RAII 自動解放を提供します。",
+    "feat3Term": "初心者に優しい安全設計",
+    "feat3Def": "セミコロン不要で、: インデントと {} 波括弧を自由に混在できます。名前付き引数は = と : の両方をサポートします（例: input(type: num, bind: x)）。数値入力には x.NaN チェックを強制し、UTF-8 の .length() は正確な文字数を返します。",
+    "feat4Term": "フルスタック & 科学技術拡張",
+    "feat4Def": "組み込みの <!DOCTYPE web>、マルチスレッド script HTTPS バックエンド、SQLite データベースに加え、オプトインの ext math（階乗・統計・微積分）、ext window、ext game、ext ffi を備えています。",
+    "benchTitle": "ベンチマーク",
+    "benchEnvNote": "同一マシン環境: Intel i7-1165G7 / Windows 11 / シングルスレッド。全言語で同一のチェックサムを検証済み。Go / Java / C# は未インストールのため対象外です。",
+    "bench1Title": "1. 演算ベンチマーク（素数ふるい + 1000 万回浮動小数点ループ + 5 万個 ARC 文字列）",
+    "bench1Headers": [
+      "ランタイム",
+      "素数 (ms)",
+      "浮動小数点 (ms)",
+      "ARC (ms)",
+      "合計 (ms)"
+    ],
+    "bench2Title": "2. 1 億個数値ソート（チェックサム: 30,1073770801,2147483635）",
+    "bench2Headers": [
+      "言語 / 実装",
+      "配列メモリ",
+      "ソート時間"
+    ],
+    "fixedPointLabel": "3 段階セルフホスト不動点 SHA-256: ",
+    "manualTitle": "完全リファレンスマニュアル（全 12 章）",
+    "asideAriaLabel": "バージョンおよび関連リンク",
+    "asideVersionTitle": "現在のリリース",
+    "asideSelfhost": "セルフホストコンパイラ: 278.6 KB（Rust 非依存）",
+    "asideTests": "単体テスト: 100 / 100 合格",
+    "asideFuzz": "ファズテスト: 2062 ケース合格",
+    "asideInstaller": "インストーラ: BraiterSetup-1.0.0-win-x64.exe",
+    "asideLinksTitle": "クイックリンク",
+    "asideLinkReleases": "GitHub Releases v1.0.0 ダウンロード",
+    "asideLinkWinget": "Winget: winget install braiter",
+    "asideTargetsTitle": "4 つのドキュメントターゲット",
+    "asideTargetWin": "Windows ネイティブ実行ファイル",
+    "asideTargetLinux": "Linux ネイティブ実行ファイル",
+    "asideTargetWeb": "Web フロントエンド（HTML/CSS/JS）",
+    "asideTargetscript": "HTTP/HTTPS バックエンドサーバー",
+    "asideExtTitle": "公式拡張モジュール",
+    "asideExtMath": "階乗・統計・微積分・ベクトル",
+    "asideExtWindow": "ネイティブデスクトップ GUI フレームワーク",
+    "asideExtGame": "統合 2D + 3D ゲームエンジン",
+    "asideExtFfi": "ネイティブ C ライブラリの直接呼び出し"
+  },
+  "releases": [
+    {
+      "summary": "Braiter v1.0.0 初回リリース（.bag 拡張子、<!DOCTYPE script>）：Visual Studio / MSYS2 / Rust 不要の純 Rust 製 Windows PE64 リンカー + braiter_rt.dll、内蔵 TinyCC（1.6 MB）、ゼロ負担の自動メモリ安全、IEEE-754 Radix ソート（1億件 2.79 秒）、3 段階セルフホスティング不動点、8 言語ドキュメント。"
+    }
+  ],
+  "benchmarks": [
+    {
+      "runtime": "Braiter 1.0.0 (--fast, NaN 安全 AVX2)"
+    },
+    {
+      "runtime": "Braiter 1.0.0 (既定 Strict IEEE)"
+    },
+    {
+      "runtime": "JavaScript (Deno / V8)"
+    },
+    {
+      "runtime": "JavaScript (Bun / JSC)"
+    },
+    {
+      "runtime": "Python 3"
+    }
+  ],
+  "sortBenchmarks": [
+    {
+      "impl": "C++ 手書き uint32_t LSD Radix Sort",
+      "mem": "800 MB",
+      "time": "1.64 s"
+    },
+    {
+      "impl": "Braiter 1.0.0 arr.sort() (IEEE-754 Radix Sort)",
+      "mem": "800 MB",
+      "time": "2.79 s (最悪ケース 64-bit float: 3.38 s)"
+    },
+    {
+      "impl": "Rust 1.100 Vec<i32>::sort_unstable()",
+      "mem": "400 MB",
+      "time": "2.94 s"
+    },
+    {
+      "impl": "Rust 1.100 Vec<f64>::sort_unstable_by(f64::total_cmp)",
+      "mem": "800 MB",
+      "time": "5.33 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort (int32_t)",
+      "mem": "400 MB",
+      "time": "14.67 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort (double)",
+      "mem": "800 MB",
+      "time": "18.91 s"
+    }
+  ],
+  "chapters": {
+    "quickstart": {
+      "title": "クイックスタート & インストール",
+      "summary": "フル機能版 braiter CLI または Rust 非依存のセルフホストコンパイラ braiter_selfhost をインストールし、braiter.toml プロジェクトの作成と VS Code 拡張機能のセットアップを行います。",
+      "goals": [
+        "braiter（フル Rust CLI）と braiter_selfhost（272.6 KB Rust 非依存コンパイラ）の違いを理解する",
+        "braiter init / check / run / build / dev を使ってプロジェクトを作成・実行する",
+        "VS Code 拡張機能 tafei69.braiter@1.0.0（LSP + DAP + コンテキスト構文強調）を導入する"
+      ],
+      "sections": [
+        {
+          "heading": "ソースからのインストールまたは Rust 非依存リリースの利用",
+          "body": "通常の .bag プログラムの実行に Rust は不要です。Windows インストーラ（BraiterSetup-1.0.0-win-x64.exe）、Winget（winget install braiter）、またはポータブル版 braiter_selfhost.exe と gcc をご利用ください。コンパイラ自体の改修や Cranelift JIT、DAP、eframe GUI、組み込み SQLite を利用する場合は Cargo 経由でフル CLI をインストールします。"
+        },
+        {
+          "heading": "最初のプロジェクトの作成と実行",
+          "body": "プロジェクトルートに braiter.toml が存在する場合、check / run / build ではファイルパスを省略でき、entry フィールドを自動的に読み込みます。"
+        },
+        {
+          "heading": "標準的な braiter.toml の設定",
+          "body": "braiter.toml では、プロジェクト名、バージョン、エントリーポイント、ターゲットドキュメント種別、既定の拡張機能、依存関係を定義します。"
+        },
+        {
+          "heading": "最初の Hello World プログラム",
+          "body": "すべての .bag ファイルは 1 行目に <!DOCTYPE ...> 宣言を記述する必要があります。トップレベルコードは func main() やセミコロンなしで直接実行されます。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "4 つのドキュメントターゲット宣言（1 行目に必須）",
+          "headers": [
+            "宣言",
+            "ターゲット",
+            "説明"
+          ],
+          "rows": [
+            [
+              "Windows ネイティブ実行ファイル",
+              "braiter run（JIT）および braiter build（MSVC / C99 .exe）に対応"
+            ],
+            [
+              "Linux ネイティブ実行ファイル",
+              "C99 / Linux ELF または LLVM 15+ IR（.ll）を出力"
+            ],
+            [
+              "Web フロントエンド",
+              "フレームワーク不要の HTML / CSS / JS へコンパイル（自動 XSS エスケープ付き）"
+            ],
+            [
+              "Web バックエンドサーバー",
+              "組み込みのマルチスレッド HTTP/HTTPS サーバー、ルーティング、永続ストア"
+            ]
+          ]
+        }
+      ]
+    },
+    "syntax": {
+      "title": "構文・型・制御フロー・NaN 安全性",
+      "summary": "コメント、変数と定数、プリミティブ型と複合型、演算子、デュアルブロック構文、ループ、関数、エラー処理、柔軟な名前付き引数、必須の NaN チェックを解説します。",
+      "goals": [
+        "var / const と組み込み型（num / int / text / bool / any / T? / func / weak）を習得する",
+        "デュアルブロック構文（: インデントと {} 波括弧）、match、3 種類のループを使いこなす",
+        "入力に対する必須の .NaN ガードと = / : 名前付き引数構文を理解する"
+      ],
+      "sections": [
+        {
+          "heading": "コメント・変数・定数・文字列補間",
+          "body": "# による行コメントと /* ... */ によるブロックコメントに対応しています。型注釈を省略した var は既定で any になり、const 変数は check 時に再代入が禁止されます。文字列は二重引用符・単一引用符の両方、インラインの {expr} 補間、および \\n、\\t、\\r、\\\"、\\'、\\\\ エスケープをサポートします。"
+        },
+        {
+          "heading": "デュアルブロック構文・条件分岐・match",
+          "body": "同一ファイル内でコロン＋インデント（:）と波括弧（{}）ブロックを自由に混在できます。match は数値、文字列、代数的 enum バリアント、および else / _ ワイルドカード分岐をサポートします。"
+        },
+        {
+          "heading": "3 種類のループ構文と break / continue",
+          "body": "for i in start, end, step は両端を含む閉区間レンジで、0 以外の正または負のステップを指定できます。そのほか for item in list、while、無限 loop にも対応しています。"
+        },
+        {
+          "heading": "関数・デフォルト引数・アロー関数・エラー処理",
+          "body": "func は前方宣言、text 型引数・戻り値、デフォルト引数をサポートします。単一式の関数にはアロー構文 x => expr または (a, b) => expr を使用できます。エラー処理には try / catch / finally / throw を使用します。"
+        },
+        {
+          "heading": "柔軟な名前付き引数と必須の NaN ガード",
+          "body": "関数呼び出し、構造体コンストラクタ、web/window 属性では = と : の両方の区切り記号を使用でき、type、list、map、for といったコンテキストキーワードもキー名として記述できます（例: input(type: num, bind: x)、Point(x: 3, y: 4)）。input() を代入する明示的な :num / :int 変数には、同じブロック内に var.NaN チェックが必須です。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "サポートされる型",
+          "headers": [
+            "型",
+            "内部セマンティクス / 備考"
+          ],
+          "rows": [
+            [
+              "IEEE-754 倍精度浮動小数点数（整数も包含。C99 では純粋整数のローカル変数を int64_t へ降格）"
+            ],
+            [
+              "64 ビット符号付き整数（i64 / int64_t）"
+            ],
+            [
+              "UTF-8 文字列（C99 では 24 バイト SSO、256 スロット Slab、O(1) ASCII 長を採用）"
+            ],
+            [
+              "真偽値 true / false（ネイティブ出力は 1 / 0。list<bool> は高密度 1 バイト ZgBList を使用）"
+            ],
+            [
+              "型注釈を省略した場合の既定動的型"
+            ],
+            [
+              "null およびオプショナル型（?? Null 合体演算子と併用、例: opt ?? 0）"
+            ],
+            [
+              "未定義状態および NaN 判定プロパティ（x.NaN）"
+            ],
+            [
+              "ジェネリック・ネスト可能なコンテナ（従来の list xs:num / map m:num 記法もサポート）"
+            ],
+            [
+              "第一級関数および環境をキャプチャするクロージャ"
+            ],
+            [
+              "ARC 循環参照を断ち切るための弱参照型"
+            ],
+            [
+              "並行タスク、スレッドセーフなチャネル、ミューテックスコンテナ"
+            ]
+          ]
+        },
+        {
+          "caption": "演算子",
+          "headers": [
+            "カテゴリ",
+            "演算子",
+            "備考"
+          ],
+          "rows": [
+            [
+              "+ - * / % ** n!",
+              "四則演算、剰余、べき乗。後置階乗 n! には ext math が必要"
+            ],
+            [
+              "= += -= *= /= %=",
+              "代入および複合代入（変数および構造体フィールド）"
+            ],
+            [
+              "== != < <= > >=",
+              "== と != は text 値の内容比較にも対応"
+            ],
+            [
+              "and or not ?? cond ? a : b",
+              "論理演算、Null 合体、三項条件式"
+            ]
+          ]
+        }
+      ]
+    },
+    "containers-text": {
+      "title": "リスト・マップ・UTF-8 文字列（list / map / text）",
+      "summary": "list / list:text / list<bool>（高速 Radix Sort とパイプライン処理）、O(1) FNV-1a map、および全 18 種類の text メソッドを網羅したリファレンスです。",
+      "goals": [
+        "動的リスト、文字列リスト、1 バイト真偽値リスト、list.reserve(n)、list.sort() を習得する",
+        "map の O(1) FNV-1a ハッシュテーブル操作を使いこなす",
+        "UTF-8 文字列メソッド、型変換ヘルパー、typeof(x) を活用する"
+      ],
+      "sections": [
+        {
+          "heading": "リストと v1.0.0 高速ソート",
+          "body": "list はリテラル初期化、境界チェック付きインデックスアクセス、reserve(n) による事前確保、高階パイプラインに対応しています。split() などの式で初期化する場合は var lines: list<text> = src.split(\"\\n\") と記述します。C99・Rust 両ランタイムの list.sort() は 3 層ハイブリッドソートを採用しており、小規模配列には挿入ソート、中規模・OOM フォールバックには Introsort、n >= 2048 には 8-bit Skip-Pass IEEE-754 LSD Radix Sort を使用します。また list<bool> には 256 バケット memset カウンティングソートを用います。"
+        },
+        {
+          "heading": "マップ",
+          "body": "C99 バックエンドの map は 64 ビット FNV-1a オープンアドレス法ハッシュテーブル（2 のべき乗容量、トゥームストーン削除、負荷率 70% でリハッシュ）として実装されており、O(1) の検索と更新が可能です。二重引用符の文字列補間内でマップキーを指定する場合は単一引用符で囲みます。"
+        },
+        {
+          "heading": "UTF-8 文字列（text）と変換ヘルパー",
+          "body": "text.length() はバイト数ではなく正確な UTF-8 文字数を数えるため、日本語などのマルチバイト文字と ASCII が混在しても正確に計算できます。型変換ヘルパーとして toText(n)、toNum(s)、typeof(x) を用意しています。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "list / list<text> / list<bool> の全メソッド",
+          "headers": [
+            "メソッド",
+            "説明"
+          ],
+          "rows": [
+            [
+              "末尾に要素を追加。末尾要素を削除して返す"
+            ],
+            [
+              "先頭要素を削除して返す。先頭に要素を挿入"
+            ],
+            [
+              "先頭または末尾の要素を取得"
+            ],
+            [
+              "要素数の取得、全要素のクリア、または容量の事前確保"
+            ],
+            [
+              "要素の有無を判定（bool）またはインデックスを取得（存在しない場合は -1）"
+            ],
+            [
+              "部分リストを抽出。区切り文字列で要素を結合"
+            ],
+            [
+              "破壊的ソート（IEEE-754 Radix/Introsort、bool はカウンティングソート）と逆順化"
+            ],
+            [
+              "高階関数 map、filter、reduce（アロー関数 x => ... に対応）"
+            ],
+            [
+              "条件に一致する最初の要素を検索、いずれか一致（any）、すべて一致（all）を判定"
+            ]
+          ]
+        },
+        {
+          "caption": "map の全メソッド",
+          "headers": [
+            "メソッド",
+            "説明"
+          ],
+          "rows": [
+            [
+              "O(1) の読み書き（存在しないキーはデフォルト値を返す）"
+            ],
+            [
+              "キーの存在確認。指定したキーを削除"
+            ],
+            [
+              "ソート済みキー一覧（list<text>）の取得、要素数取得、全削除"
+            ]
+          ]
+        },
+        {
+          "caption": "text の全メソッドとグローバル変換関数",
+          "headers": [
+            "メソッド / 関数",
+            "説明"
+          ],
+          "rows": [
+            [
+              "UTF-8 文字数の取得。i 番目の文字を取得"
+            ],
+            [
+              "大文字化、小文字化、前後の空白文字の除去"
+            ],
+            [
+              "部分文字列の抽出。区切り文字で list<text> へ分割"
+            ],
+            [
+              "最初または最後の一致位置を取得（見つからない場合は -1）"
+            ],
+            [
+              "部分文字列の包含、前方一致、後方一致の判定（bool を返す）"
+            ],
+            [
+              "一致する部分文字列の置換"
+            ],
+            [
+              "文字列の繰り返しおよび左右パディング"
+            ],
+            [
+              "text/num 間の変換および実行時型名の取得"
+            ]
+          ]
+        }
+      ]
+    },
+    "types-arc": {
+      "title": "構造体・ジェネリクス・列挙型・クロージャ・メモリ安全性",
+      "summary": "type / extend、単相化ジェネリクス、網羅的 match を備えた代数的列挙型、第一級クロージャ、ARC / weak、v1.0.0 の負担ゼロのメモリ安全性、実行時スタックトレースを解説します。",
+      "goals": [
+        "拡張可能な type / extend 定義とジェネリックな Box<T> / func id<T> を設計する",
+        "網羅的な match を用いて代数的列挙型を分解する",
+        "ARC / weak および v1.0.0 における 5 つの注釈不要メモリ安全性保証を理解する"
+      ],
+      "sections": [
+        {
+          "heading": "構造体（type）・メソッド拡張（extend）・ジェネリック単相化",
+          "body": "type は波括弧宣言とインデント宣言の両方に対応し、コンストラクタは名前付き引数（= または :）と位置引数の両方を受け付けます。extend でメソッドを追加でき、フィールドには this 経由でアクセスします。ジェネリック構造体と関数はコンパイル時に単相化されるため、ボックス化のオーバーヘッドがありません。"
+        },
+        {
+          "heading": "代数的列挙型・網羅的 match・クロージャ",
+          "body": "enum バリアントは型付きフィールドを持つことができ、match はコンパイル時に網羅性を強制します。第一級クロージャは外側のスコープの変数をキャプチャできます。"
+        },
+        {
+          "heading": "ARC・弱参照・実行時スタックトレース",
+          "body": "Braiter は GC ポーズのない ARC によってヒープメモリを自動管理し、循環参照を断ち切るための weak(obj) と w.upgrade() を提供します。ゼロ除算・剰余、配列境界外アクセス、Null 参照、未捕捉の throw では、正確な .bag ファイル名・行・列・コールスタックトレースが報告されます。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "v1.0.0 における 5 つの負担ゼロ自動メモリ安全保護（'a ライフタイム不要）",
+          "headers": [
+            "保護機能",
+            "レイヤー",
+            "説明"
+          ],
+          "rows": [
+            [
+              "コンパイル時 (checker.rs)",
+              "arc.release(x) と ffi.free(p) を追跡し、Use-After-Free、Double-Free、およびループ内での外側変数の解放を阻止（再代入やループ内ローカル解放は許可）"
+            ],
+            [
+              "コンパイル時 (checker.rs)",
+              "spawn { ... } 内での外側変数の変更や非 Send 可変コンテナ（list/map/構造体）のキャプチャを阻止。const / Mutex<T> / Channel<T> を使用"
+            ],
+            [
+              "コンパイル時 (checker.rs)",
+              "for x in arr の反復中に add/pop/clear/sort/reverse/shift/unshift/remove の呼び出しや arr への再代入を阻止"
+            ],
+            [
+              "コンパイル時 (checker.rs)",
+              "構造体間の強い循環参照（A <-> B）をエラーとして weak の使用を要求。自己参照の強参照フィールドには警告を出力"
+            ],
+            [
+              "ランタイム (C99 バックエンド)",
+              "zg_xmalloc/zg_xcalloc/zg_xrealloc_arr によるオーバーフロー・OOM チェック、エスケープしない list/map に対する早期リターン RAII 自動解放、script/spawn 時の自動 ZG_MULTITHREADED"
+            ]
+          ]
+        },
+        {
+          "caption": "ARC 制御 API",
+          "headers": [
+            "API",
+            "説明"
+          ],
+          "rows": [
+            [
+              "弱参照を作成。対象が生存していればオブジェクトを返し、解放済みなら null を返す"
+            ],
+            [
+              "参照カウントを手動で増加または解放（0 に達すると解放）"
+            ],
+            [
+              "強参照数、弱参照数、および生存中の ARC オブジェクト総数を取得"
+            ]
+          ]
+        }
+      ]
+    },
+    "stdlib-concurrency": {
+      "title": "並行処理と本番対応標準ライブラリ",
+      "summary": "async/await/spawn/Channel/Mutex に加え、組み込み SQLite db.*、fs.*（ストリーミング対応）、bytes.*、csv.*、toml.*、zip.*、regex.*、crypto.*、auth.*、http.*、ws.*、json.*、url.*、path.*、time.*、sys.*、process.*、log.* を解説します。",
+      "goals": [
+        "静的データ競合チェックを通過するマルチスレッドタスクを記述する",
+        "組み込み SQLite、ファイルストリーミング、バイナリバッファ、ZIP アーカイブを活用する",
+        "HTTPS/TLS クライアント、WebSocket、JWT 認証、パスワードハッシュ化を呼び出す"
+      ],
+      "sections": [
+        {
+          "heading": "async / await / spawn / Channel / Mutex",
+          "body": "spawn 内部では const、Task、Channel<T>、Mutex<T> のみにアクセスが制限されており、コンパイル時にデータ競合を排除します。Channel はスレッドセーフなメッセージパッシングを提供し、Mutex はアトミックな update(x => ...) を提供します。"
+        },
+        {
+          "heading": "組み込み SQLite（db.*）とトランザクション",
+          "body": "外部データベースは不要です。db.open(\":memory:\") またはファイルパスを指定して開き、パラメータ化 SQL クエリや ACID トランザクション（begin / commit / rollback）を実行できます。ハンドル型は Db です。"
+        },
+        {
+          "heading": "ファイル・バイナリ・構造化データ・ネットワーク",
+          "body": "UTF-8 ファイル I/O、チャンクストリーミング、bytes バッファ、CSV/TOML/JSON パーサ、ZIP アーカイブ、HTTPS/TLS リクエスト、双方向 WebSocket を標準装備しています。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "並行処理 API",
+          "headers": [
+            "構文 / メソッド",
+            "説明"
+          ],
+          "rows": [
+            [
+              "非同期関数の宣言、軽量タスクの生成、Task<R> 結果の待機"
+            ],
+            [
+              "send(v), recv(), tryRecv(), close()"
+            ],
+            [
+              "get(), set(v), update(x => ...)"
+            ]
+          ]
+        },
+        {
+          "caption": "本番対応標準ライブラリモジュール一覧",
+          "headers": [
+            "モジュール",
+            "メソッド"
+          ],
+          "rows": [
+            [
+              "open, exec, execParams, query, queryParams, queryScalar / scalar, queryNum, begin, commit, rollback, close"
+            ],
+            [
+              "readText, writeText, appendText, exists, delete, mkdir, listDir, openRead, openWrite, readChunk, writeChunk, close"
+            ],
+            [
+              "new, fromText, toText, toHex, fromHex, readFile, writeFile, len, get, set, push, concat, slice"
+            ],
+            [
+              "json.{get, has, pretty, valid}; csv.{parse, rowCount, readFile}; toml.{get, toJson}"
+            ],
+            [
+              "create, addText, readText, list"
+            ],
+            [
+              "test(pat, s), find(pat, s), replace(pat, s, rep), count(pat, s)"
+            ],
+            [
+              "uuid, sha256, hmac(key, msg), token(bytes), base64Encode, base64Decode"
+            ],
+            [
+              "sign(payload, secret), verify(bearerOrJwt, secret), hashPassword(pw), verifyPassword(pw, hash)"
+            ],
+            [
+              "get, post, put, delete, request(method, url, body, headers), status"
+            ],
+            [
+              "connect(url), send(ws, msg), recv(ws), close(ws), startEchoServer(port)"
+            ],
+            [
+              "url.{encode, decode}; path.{join, ext, name, dir}; log.{info, warn, error}"
+            ],
+            [
+              "now, ms, iso, year, month, day, hour, minute, second, format(\"YYYY/MM/DD HH:mm:ss\")"
+            ],
+            [
+              "sys.{os, cwd, env, sleep, exec, execCode, argc, arg, readLine, readExact, printRaw}; process.{run, pid, exit}"
+            ]
+          ]
+        }
+      ]
+    },
+    "math-science": {
+      "title": "数学・統計・微積分・ベクトル（math / ext math）",
+      "summary": "基本の math.* と random() はインポート不要です。階乗 n!、組み合わせ、対数、双曲線関数、正規分布、stat.*、calc.*、vec.* などの高度な機能には ext math が必要です。",
+      "goals": [
+        "組み込みの数学ヘルパーと ext math 配下の高度なモジュールを区別する",
+        "ユーザー定義関数を calc.diff / calc.integrate / calc.root に直接渡す"
+      ],
+      "sections": [
+        {
+          "heading": "基本数学と ext math ラボ",
+          "body": "ext math は app.windows、app.linux、web、script の全ターゲットで利用できます。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "数学・統計・微積分・ベクトル API 一覧",
+          "headers": [
+            "モジュール",
+            "ext math 要否",
+            "定数 & 関数"
+          ],
+          "rows": [
+            [
+              "不要",
+              "random(lo, hi), PI, E, TAU, abs, floor, ceil, round, trunc, sign, sqrt, pow, min, max, hypot, clamp, lerp, sin, cos, tan, atan2, deg, rad"
+            ],
+            [
+              "必要",
+              "n!, fact, comb, perm, gcd, lcm, asin, acos, atan, sinh, cosh, tanh, cbrt, log, ln, log2, exp, normPdf, normCdf"
+            ],
+            [
+              "必要",
+              "sum, mean, median, mode, variance, stdev, rms, min, max, range, percentile, cov, corr, linregSlope, linregIntercept, zscore"
+            ],
+            [
+              "必要",
+              "diff(fn, x), diff2(fn, x), integrate(fn, a, b), simpson(fn, a, b, n), root(fn, guess), bisect(fn, a, b), limit(fn, x)"
+            ],
+            [
+              "必要",
+              "len2, len3, dot2, dot3, dist2, dist3, angle2"
+            ]
+          ]
+        }
+      ]
+    },
+    "web": {
+      "title": "Web フロントエンド（<!DOCTYPE web>）",
+      "summary": "<> 山括弧は不要です。HTML5、SVG、リアクティブ状態、6 種類の bind モード、component/slot、chart、fetch、WebSocket、SPA ルーティング、アクセシビリティチェックを記述できます。",
+      "goals": [
+        "インデントされたタグ、style{}、include、component/slot を用いてレスポンシブなウェブサイトを構築する",
+        "chart、fetch、ws、storage、theme、Hash SPA ルーターを活用する"
+      ],
+      "sections": [
+        {
+          "heading": "リアクティブ状態・コンポーネント・イベント",
+          "body": "<!DOCTYPE web> では fs、sqlite、ffi の呼び出しが禁止されています。フレームワーク不要の HTML/CSS/JS へコンパイルされ、自動 XSS エスケープが適用されるほか、script{} との相互運用用に window.__braiter = { render, get, set } を公開します。input(type: num, bind: v) は標準の HTML type=\"number\" を自動出力します。"
+        },
+        {
+          "heading": "チャート・通信・SPA ルーティング・アクセシビリティ検査",
+          "body": "ネイティブ SVG の chart は外部チャートライブラリなしで line / bar / area / pie に対応します。braiter check は alt 属性が欠落した <img>、空の <button>、ラベルのない <input> に対して非ブロッキングのアクセシビリティ警告を出力します。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "<!DOCTYPE web> 構文概要",
+          "headers": [
+            "カテゴリ",
+            "構文 / API"
+          ],
+          "rows": [
+            [
+              "lang, title, icon, meta(...), css = \"...\", style{ ... }, include \"comp.bag\""
+            ],
+            [
+              "component Name(p:type = def): ... slot, computed x = expr, watch x -> { ... }, on mount:"
+            ],
+            [
+              "if / else, match, for item in list, for (item, i) in list, for i in a, b, s, raw \"...\""
+            ],
+            [
+              "bind (text/number/range/checkbox/radio/select/textarea), :class, :style, :disabled, aria-*, role"
+            ],
+            [
+              "chart(type/data/labels/height/color/title), fetch.{get/post/put/delete} -> (data, err), ws name \"wss://...\""
+            ],
+            [
+              "storage.{get, set, remove, clear}, net.online, theme.{mode, set, toggle}, router / route / link(to=...) / nav.{path, go}"
+            ],
+            [
+              "script{ ... }, script(type = \"module\"){ ... }, script{\"./file.js\"}, window.__braiter.{render, get, set}"
+            ]
+          ]
+        }
+      ]
+    },
+    "script": {
+      "title": "バックエンドサーバー & HTTPS（<!DOCTYPE script>）",
+      "summary": "最小限の構文でマルチスレッド・ネイティブ HTTP/HTTPS サーバーを起動し、組み込みミドルウェア、ルーティング、フォーム/JSON パース、CORS、静的配信、SQL 不要ストア、スケジューラを利用できます。",
+      "goals": [
+        "port、cors、静的ファイルマウント、server.tls によるネイティブ HTTPS を構成する",
+        "req.* / res.* / store.* および after / every バックグラウンドスケジューラを使いこなす"
+      ],
+      "sections": [
+        {
+          "heading": "REST API・CORS・静的ファイル・永続 store",
+          "body": "各 TCP 接続はスレッド上で並行処理され、C99 バックエンドはアトミック参照カウントのために #define ZG_MULTITHREADED 1 を自動的に有効化します。{ ... } を返すと自動的に application/json としてシリアライズされます。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "script サーバー API",
+          "headers": [
+            "カテゴリ",
+            "構文 / メソッド"
+          ],
+          "rows": [
+            [
+              "port = 3000 (BRAITER_PORT で上書き可能), cors = true, static \"/web\" -> \"./dist\", server.tls(cert, key)"
+            ],
+            [
+              "before:, get / post / put / patch / delete / any \"/path/:id\": ((req) は省略可), after ms:, every ms:"
+            ],
+            [
+              "param(k), query(k), queryOr(k, def), body(), form(k), json(path), jsonOr(path, def), header(k), cookie(k), method(), path()"
+            ],
+            [
+              "ok(s), html(s), json(v), file(p), redirect(url), error(code, msg), status(n), header(k, v), cookie(k, v)"
+            ],
+            [
+              "set, get, getOr, has, del, inc, dec, push, allJson, count, removeAt, clear, save, load"
+            ]
+          ]
+        }
+      ]
+    },
+    "desktop-game": {
+      "title": "デスクトップ GUI & 2D/3D ゲーム（ext window / ext game）",
+      "summary": "ext window（仮想テーブル、メニューバー、キャンバス、ダイアログ）でネイティブデスクトップアプリを構築し、ext game（テクスチャ、OBJ/glTF モデル、オーディオ、シャドウ）で統合 2D+3D ゲームを開発できます。",
+      "goals": [
+        "ext window のレイアウト、フォーム、ネイティブファイルダイアログ、クリップボード API を習得する",
+        "統合 2D+3D 描画、投影、衝突判定、アセット読み込み、ヘッドレステストを習得する"
+      ],
+      "sections": [
+        {
+          "heading": "デスクトップウィンドウ: ext window",
+          "body": "eframe / egui を基盤とし、システム CJK フォントを自動読み込みします（BRAITER_FONT で上書き可能）。自動テスト時は BRAITER_HEADLESS=1 を設定してヘッドレス実行できます。"
+        },
+        {
+          "heading": "統合 2D + 3D ゲームエンジン: ext game",
+          "body": "2D と 3D は ext game に統合されており（後方互換エイリアスとして ext game.2d / game.3d および draw3d.* / hit3d.* も維持）、ピクセル単位の Z-Buffer、OpenGL アクセラレーション、テクスチャ付きスプライト、.obj / .gltf / .glb モデル、PCM オーディオ、フラスタムカリング、平面シャドウ投影を備えています。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "ext window ウィジェット & システム API",
+          "headers": [
+            "カテゴリ",
+            "ウィジェット / API"
+          ],
+          "rows": [
+            [
+              "theme = \"dark|light\", row:, col:, card \"Title\":, scroll(height = H):, tabs(bind = t): + tab \"Name\":, if / else, for"
+            ],
+            [
+              "heading, label, badge, code, spacer(h), separator, input, textarea, checkbox, select, radio, slider, progress, chart, button"
+            ],
+            [
+              "menubar: / menu / item, contextmenu, table(headers, rows, height), canvas(width, height, cmds), shortcut \"Ctrl+S\" -> { ... }"
+            ],
+            [
+              "dialog.{openFile, saveFile, message} (ヘッドレスモック BRAITER_DIALOG_MOCK), clipboard.{get, set}"
+            ]
+          ]
+        },
+        {
+          "caption": "ext game 2D / 3D / アセット API",
+          "headers": [
+            "モジュール",
+            "メソッド"
+          ],
+          "rows": [
+            [
+              "clear, rect, roundRect, rectOutline, circle, circleOutline, ellipse, pixel, line, triangle, text, sprite, spriteRegion"
+            ],
+            [
+              "grid, plane, box, boxTextured, cube, pyramid, cylinder, cone, sphere, line3d, model, modelTextured, billboard, label3d, shadowEnable, shadowPlane"
+            ],
+            [
+              "camera.{set, lookAt, fov, projectX, projectY, projectVisible}; light.set(dx, dy, dz, ambient)"
+            ],
+            [
+              "texture.{load, createChecker, width, height}; model.{load, vertexCount, triangleCount}; audio.{play, playBgm, stop, tone}"
+            ],
+            [
+              "hit.{rect, circle, pointRect, pointCircle, box, sphere}; key.{down, pressed, released}; mouse.{x, y, down, clicked, rightDown}; stage.{width, height, fps, time, culledCount, drawnTriangles}"
+            ]
+          ]
+        }
+      ]
+    },
+    "ffi-pkg": {
+      "title": "モジュール・パッケージ管理・ネイティブ C FFI",
+      "summary": "use / pub によるマルチファイルモジュール構成、braiter.toml / braiter.lock（SHA-256 ロック）による依存関係管理、ext ffi を用いたネイティブ .dll / .so C ライブラリの呼び出しを解説します。",
+      "goals": [
+        "pub とインポートエイリアスを使ってモジュールの可視性を制御する",
+        "braiter add / remove / install / pkg list で依存関係を管理する",
+        "ext ffi を使ってシステムの動的ライブラリを呼び出す"
+      ],
+      "sections": [
+        {
+          "heading": "モジュールインポートとパッケージ管理",
+          "body": "モジュール内のトップレベル宣言は既定でプライベートであり、エクスポートするには pub func / pub type / pub enum / pub const を付与します。braiter.toml は path、git（tag 指定可）、url（sha256 検証付き）に対応し、braiter.lock に固定されます。"
+        },
+        {
+          "heading": "ネイティブ C FFI（ext ffi）",
+          "body": "<!DOCTYPE web> では ext ffi の利用が禁止されています。ネイティブターゲットでは .dll / .so ライブラリのロード、シンボル解決、バッファ確保、型付き C シグネチャ呼び出しが可能です。ffi.free(p) の実行後は、コンパイラが自動的に Use-After-Free を阻止します。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "ext ffi API とサポートされるシグネチャ",
+          "headers": [
+            "項目",
+            "説明"
+          ],
+          "rows": [
+            [
+              "動的ライブラリを読み込み（失敗時は 0 を返す）およびクローズ"
+            ],
+            [
+              "エクスポートされた C 関数シンボルを解決"
+            ],
+            [
+              "型シグネチャを指定して呼び出し、数値・文字列・void を返す"
+            ],
+            [
+              "C バッファの確保、文字列の読み書き、メモリの解放"
+            ],
+            [
+              "->i, ->u, ->d, ->v, ->s, i->i, ii->i, iii->i, iiii->i, d->d, dd->d, s->i, ss->i, p->i, s->s, i->v, s->v, ss->v"
+            ]
+          ]
+        }
+      ]
+    },
+    "selfhost": {
+      "title": "Rust 非依存セルフホスト・バックエンド・パフォーマンス",
+      "summary": "コンパイラフロントエンド、Cranelift JIT/AOT、LLVM 15+ IR、純粋 C99 バックエンド、3 段階 selfhost/ 不動点検証、および NaN 安全な最適化フラグを解説します。",
+      "goals": [
+        "Stage 0 → Stage 1 → Stage 2 → Stage 3 の不動点パイプラインを理解する",
+        "--fast（NaN 安全）と --portable コンパイラフラグを適切に使い分ける"
+      ],
+      "sections": [
+        {
+          "heading": "リポジトリ構成",
+          "body": "コンパイラは、Rust フロントエンド＆マルチバックエンドドライバ（src/）、統合ランタイム静的ライブラリ（crates/braiter-rt/）、Rust 非依存の単一ヘッダ C99 ランタイム（runtime/）、および 100% Braiter で記述されたセルフホストコンパイラ（selfhost/）で構成されています。"
+        },
+        {
+          "heading": "C99 最適化不変条件と 3 段階不動点",
+          "body": "C99 バックエンドは既定で -O3 -std=c11 -march=native -flto（MSVC では /O2 /GL /arch:AVX2）を使用します。--fast は AVX2 ベクトル化とループ展開を有効化しつつ、-ffast-math / -ffinite-math-only を厳格に禁止し、x.NaN チェックが有効なまま維持されるよう -fno-math-errno -fno-trapping-math -fassociative-math -freciprocal-math -fno-signed-zeros -fno-finite-math-only -funroll-loops を採用しています。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "主な C99 ランタイム最適化（runtime/braiter_c99_rt.h）",
+          "headers": [
+            "コンポーネント",
+            "設計"
+          ],
+          "rows": [
+            [
+              "24 バイト SSO インライン文字列、256 スロット Slab プール、ZG_FLAG_IMMORTAL / ASCII O(1) 長、2 桁ルックアップ itoa"
+            ],
+            [
+              "ノード/バッファ再利用プール、単一符号なし境界チェック、自動バイト範囲 1 バイト ZgBList（memset フィル融合付き）、BCE __restrict ループ"
+            ],
+            [
+              "3 層 IEEE-754 Skip-Pass LSD Radix / Introsort ハイブリッドソート。ZgBList 向け 256 バケットカウンティングソート"
+            ],
+            [
+              "64 ビット FNV-1a オープンアドレス法ハッシュテーブル（2 のべき乗容量、トゥームストーン削除、70% リハッシュ）"
+            ],
+            [
+              "zg_xmalloc/zg_xcalloc/zg_xrealloc_arr によるオーバーフロー・OOM チェック。シングルスレッド時はロックフリー高速パス、マルチスレッド時は自動アトミック化"
+            ]
+          ]
+        }
+      ]
+    },
+    "cli": {
+      "title": "CLI コマンド・環境変数・開発ツール",
+      "summary": "braiter および braiter_selfhost の全サブコマンド、フラグ、環境変数、単体テスト用アサーション、VS Code 拡張機能の機能を一覧でまとめています。",
+      "goals": [
+        "すべての CLI コマンド、フラグ、環境変数を素早く参照する",
+        "日々の開発やデバッグに braiter test / fmt / doc / lsp / dap を活用する"
+      ],
+      "sections": [
+        {
+          "heading": "日常ワークフロー用コマンド",
+          "body": "すべての開発ツールは単一の braiter 実行ファイルに同梱されています。Rust 非依存環境では、braiter_selfhost が check / emit-c / build / run / fmt / doc / pkg list / lsp をサポートします。"
+        },
+        {
+          "heading": "組み込み単体テスト・アサーション",
+          "body": "braiter test はディレクトリまたはファイル内の func test_*() 関数を自動検出し、それぞれの [PASS] / [FAIL] を報告します。"
+        }
+      ],
+      "tables": [
+        {
+          "caption": "braiter 全サブコマンド",
+          "headers": [
+            "コマンド",
+            "説明"
+          ],
+          "rows": [
+            [
+              "braiter.toml、main.bag、modules/、tests/ を含む新規プロジェクトのひな形を生成"
+            ],
+            [
+              "依存関係を管理し braiter.lock を維持（path / git / url / sha256）"
+            ],
+            [
+              "静的字句解析、構文解析、型検査、const、メモリ安全性、NaN、アクセシビリティの検査"
+            ],
+            [
+              "Cranelift JIT で直接実行（GCC/LLVM 不要）"
+            ],
+            [
+              "ネイティブ .exe や静的 HTML ディレクトリをビルド（--emit-ir (.ll)、--emit-c (.c)、--debug (.pdb)、--backend c99 [--fast|--portable]）"
+            ],
+            [
+              "ライブリロード対応のローカルプレビューサーバーを起動"
+            ],
+            [
+              "assert / assertEq / assertNe を使ってすべての func test_*() 関数を実行"
+            ],
+            [
+              "ソースファイルを自動整形（--check は変更せず検証のみ実行）"
+            ],
+            [
+              "ソースコメントから公開 API ドキュメントを抽出"
+            ],
+            [
+              "Language Server Protocol および Debug Adapter Protocol（stdio）を起動"
+            ]
+          ]
+        },
+        {
+          "caption": "環境変数 & VS Code 拡張機能（tafei69.braiter@1.0.0）",
+          "headers": [
+            "変数 / 項目",
+            "説明",
+            "既定値"
+          ],
+          "rows": [
+            [
+              "script HTTP サーバーの待ち受けポートを上書き",
+              "8080"
+            ],
+            [
+              "1 を設定すると ext window / ext game をヘッドレスで実行",
+              "未設定"
+            ],
+            [
+              "カスタム CJK フォントファイル（.ttf / .ttc）へのパス",
+              "システムフォントを自動検出"
+            ],
+            [
+              "AOT リンク用の braiter_rt.lib パスを上書き",
+              "自動検索"
+            ],
+            [
+              "braiter_selfhost が呼び出す C99 コンパイラを上書き",
+              "gcc"
+            ],
+            [
+              "editors/vscode/braiter-1.0.0.vsix（LSP 診断・補完・定義移動・リネーム、DAP F5 デバッグ、コンテキスト構文強調、24 個のスニペット）",
+              "同梱"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE app.windows>
+ext game
+
+# ==========================================================
+# Braiter v0.18.0 (M6) 正式版 2D/3D 引擎示範
+# 含：PNG/程序化紋理、Sprite、中文字體、OBJ/glTF 模型、視錐剔除、陰影、音效
+# ==========================================================
+
+stage "臻・Braiter M6 2D+3D 引擎展示" (720 x 480):
+    var angle: num = 0
+    var tex: num = 0
+    var tris: num = 0
+    var culled: num = 0
+
+    on start:
+        camera.fov(60)
+        light.set(0.45, 0.85, -0.35, 0.25)
+        draw.shadowEnable(1)
+        draw.shadowPlane(0)
+        tex = texture.createChecker(64, 64, "#38bdf8", "#0f172a")
+        audio.tone(523, 80)
+
+    on update(dt):
+        angle += dt * 1.4
+
+    on draw:
+        camera.lookAt(0, 3.0, -7.0, 0, 0.8, 0)
+        draw.clear("#090d1a")
+        draw.plane(0, -0.02, 0, 12, 12, "#111827")
+        draw.grid(6, 1, "#1e293b")
+        # 視界內紋理立方體（含平面投影陰影）
+        draw.boxTextured(tex, 0, 1.0, 0, 1.6, 1.6, 1.6, angle * 0.4, angle, 0.1)
+        # 視界後方立方體（測試視錐剔除）
+        draw.boxTextured(tex, 0, 1.0, -30.0, 1.5, 1.5, 1.5, 0, 0, 0)
+        # 2D Sprite 與中文 HUD
+        draw.sprite(tex, 20, 20, 48, 48)
+        draw.text(80, 26, "臻 Braiter M6 引擎展示", 2, "#e2e8f0")
+        tris = stage.drawnTriangles()
+        culled = stage.culledCount()
+        draw.text(80, 56, "TRIS: {tris}  CULLED: {culled}", 1, "#38bdf8")

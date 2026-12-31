@@ -1,0 +1,11 @@
+[package]
+name = "m4_modules_demo"
+version = "0.1.0"
+entry = "main.bag"
+doctype = "app.windows"
+
+[extensions]
+enable = []
+
+[dependencies]
+geo = "modules/geo.bag"

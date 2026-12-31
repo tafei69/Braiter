@@ -1,0 +1,10 @@
+{
+  "name": "zheng-docs-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun run build.ts",
+    "start": "bun run server.ts",
+    "dev": "bun --watch server.ts"
+  }
+}

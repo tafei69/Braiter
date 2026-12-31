@@ -1,0 +1,138 @@
+<!DOCTYPE app.windows>
+
+# ==========================================================
+# Braiter v0.14.0 (M2) 完整型別系統、泛型、列舉與閉包示範
+# ==========================================================
+
+# 1. 複合結構與任意巢狀容器（試算表 Cell / 矩陣）
+type Cell {
+    formula: text
+    value: num
+}
+
+extend Cell {
+    func summary():text {
+        return "{this.formula} => {this.value}"
+    }
+}
+
+print("=== 1. 巢狀容器與複合結構 ===")
+list<list<num>> matrix = [[1, 2, 3], [4, 5, 6]]
+matrix[0][1] = 99
+print("matrix[0][1] = {matrix[0][1]}")
+print("matrix[1][2] = {matrix[1][2]}")
+
+map<text, Cell> sheet = {
+    "A1": Cell(formula = "=SUM(1..3)", value = 6),
+    "B1": Cell(formula = "=A1*10", value = 60)
+}
+for k in sheet.keys():
+    var c = sheet[k]
+    print("{k}: {c.summary()}")
+
+# 2. 泛型（type Box<T> / extend Box<T> / func identity<T>）
+print("=== 2. 泛型 ===")
+type Box<T> {
+    item: T
+}
+
+extend Box<T> {
+    func get():T {
+        return this.item
+    }
+}
+
+func identity<T>(x: T):T {
+    return x
+}
+
+var numBox: Box<num> = Box<num>(item = 42)
+var txtBox: Box<text> = Box<text>(item = "臻")
+print("numBox.get() = {numBox.get()}")
+print("txtBox.get() = {txtBox.get()}")
+print("identity<num>(7) = {identity<num>(7)}")
+print("identity<text>(\"ok\") = {identity<text>('ok')}")
+
+# 3. 代數列舉 enum + 窮舉式 match 解構
+print("=== 3. enum 與窮舉式 match ===")
+enum Shape {
+    Circle(r: num)
+    Rect(w: num, h: num)
+    Point
+}
+
+func area(s: Shape):num {
+    match s {
+        Shape.Circle(r) -> return 3.14159 * r * r
+        Shape.Rect(w, h) -> return w * h
+        Shape.Point -> return 0
+    }
+}
+
+var s1: Shape = Shape.Circle(10)
+var s2: Shape = Shape.Rect(4, 5)
+var s3: Shape = Shape.Point
+print("circle area = {math.round(area(s1))}")
+print("rect area = {area(s2)}")
+print("point area = {area(s3)}")
+
+enum Result<T, E> {
+    Ok(val: T)
+    Err(msg: E)
+}
+
+var okRes: Result<num, text> = Result.Ok(200)
+var errRes: Result<num, text> = Result.Err("timeout")
+match okRes:
+    Result.Ok(v) ->
+        print("okRes = {v}")
+    Result.Err(m) ->
+        print("errRes = {m}")
+
+match errRes:
+    Result.Ok(v) ->
+        print("errRes ok = {v}")
+    Result.Err(m) ->
+        print("errRes err = {m}")
+
+# 4. 可選型別 T? 與 ?? 空值合併
+print("=== 4. 可選型別與 ?? ===")
+var optNum: num? = null
+var optText: text? = null
+print("optNum ?? 123 = {optNum ?? 123}")
+print("optText ?? default = {optText ?? '預設值'}")
+if optNum == null:
+    print("optNum is null: true")
+
+optNum = 88
+print("optNum ?? 123 (after set) = {optNum ?? 123}")
+
+# 5. 一級函式與真正閉包（環境捕獲）
+print("=== 5. 一級函式與閉包 ===")
+func makeAdder(base: num): func(num): num {
+    return func(x: num): num {
+        return base + x
+    }
+}
+
+func applyTwice(f: func(num): num, x: num): num {
+    return f(f(x))
+}
+
+func double(n: num): num {
+    return n * 2
+}
+
+var add10 = makeAdder(10)
+print("add10(5) = {add10(5)}")
+print("applyTwice(add10, 5) = {applyTwice(add10, 5)}")
+print("applyTwice(double, 3) = {applyTwice(double, 3)}")
+
+var factor: num = 3
+var offset: num = 1
+list<num> nums = [1, 2, 3, 4]
+var mapped = nums.map(x => x * factor + offset)
+print("mapped[0]={mapped[0]}, mapped[3]={mapped[3]}")
+var total = nums.reduce((acc, x) => acc + x * factor, 0)
+print("reduced total = {total}")
+print("=== M2 示範完成 ===")

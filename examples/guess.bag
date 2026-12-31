@@ -1,0 +1,26 @@
+<!DOCTYPE app.windows>
+# 猜數字
+var rnum:num = random(1, 100)
+list guess:num
+var temp:num
+
+loop:
+	input(placeholder = "請輸入數字(1~100)：", bind = temp)
+
+	if temp.NaN {
+		print("你輸入的不是數字，請重新輸入")
+		continue
+	}
+
+	if temp > 100 or temp < 1 {
+		print("你輸入的不在範圍內，請重新輸入")
+		continue
+	}
+
+	guess.add(temp)
+
+	if temp == rnum {
+		break
+	}
+
+print("答案是{rnum}，你猜了{guess.length()}次")

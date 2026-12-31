@@ -1,0 +1,4 @@
+nav.topbar:
+	a.brand(href = "/") "臻（Braiter）Web"
+	a(href = "#features") "功能"
+	a(href = "#form") "表單"

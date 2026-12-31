@@ -1,0 +1,20 @@
+### 內部輔助函式（私有，不可從模組外呼叫）
+func square(x: num): num {
+    return x * x
+}
+
+### 二維點結構體（公開）
+pub type Vec2 {
+    x: num
+    y: num
+}
+
+### 計算兩數平方和（公開）
+pub func distSq(dx: num, dy: num): num {
+    return square(dx) + square(dy)
+}
+
+### 計算向量長度（公開）
+pub func length(v: Vec2): num {
+    return math.sqrt(distSq(v.x, v.y))
+}

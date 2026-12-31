@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+    try {
+        var s = localStorage.getItem("color-scheme");
+        if (s === "light" || s === "dark") {
+            document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+        var lp = new URLSearchParams(window.location.search).get("lang");
+        if (lp) {
+            var norm = lp.trim().toLowerCase().replace(/-/g, "_");
+            if (norm === "ar" || norm.indexOf("ar_") === 0) {
+                document.documentElement.dir = "rtl";
+                document.documentElement.lang = "ar";
+            } else if (norm === "zh_tw" || norm === "zh_hant" || norm === "zh_hk") {
+                document.documentElement.lang = "zh-Hant";
+            } else if (norm === "zh_cn" || norm === "zh_hans" || norm === "zh_sg" || norm === "zh") {
+                document.documentElement.lang = "zh-Hans";
+            } else if (["ja","es","ko","ru","en"].indexOf(norm) >= 0) {
+                document.documentElement.lang = norm;
+            }
+        }
+    } catch (_) {}
+    </script>
+    <title>10. Modules, Package Manager &amp; Native C FFI — Braiter Docs</title>
+    <meta name="description" content="An approachable full-stack native programming language with zero-burden automatic memory safety, built-in calculus/statistics, and a 272.6 KB zero-Rust self-hosted compiler.">
+    <link rel="stylesheet" href="../assets/style.css">
+    <script>window.__BRAITER_BASE__ = "../"; window.__BRAITER_PAGE__ = {"page":"lesson","chapterId":"ffi-pkg","chapterNum":"10"}; window.__BRAITER_CHAPTER_META__ = [{"id":"quickstart","num":"01","groupKey":"getting_started"},{"id":"syntax","num":"02","groupKey":"getting_started"},{"id":"containers-text","num":"03","groupKey":"getting_started"},{"id":"types-arc","num":"04","groupKey":"advanced_core"},{"id":"stdlib-concurrency","num":"05","groupKey":"advanced_core"},{"id":"math-science","num":"06","groupKey":"advanced_core"},{"id":"web","num":"07","groupKey":"fullstack"},{"id":"script","num":"08","groupKey":"fullstack"},{"id":"desktop-game","num":"09","groupKey":"desktop_game"},{"id":"ffi-pkg","num":"10","groupKey":"ecosystem"},{"id":"selfhost","num":"11","groupKey":"ecosystem"},{"id":"cli","num":"12","groupKey":"reference"}]; window.__BRAITER_SEARCH__ = [{"title":"01. Quick Start & Installation","summary":"Install the full braiter CLI or the zero-Rust self-hosted braiter_selfhost compiler, scaffold a braiter.toml project, and set up the VS Code extension.","url":"../lessons/quickstart.html","group":"Getting Started"},{"title":"02. Syntax, Types, Control Flow & NaN Safety","summary":"Covers comments, variables and constants, primitive and composite types, operators, dual block syntax, loops, functions, error handling, flexible named arguments, and mandatory NaN checks.","url":"../lessons/syntax.html","group":"Getting Started"},{"title":"03. Lists, Maps & UTF-8 Strings (list / map / text)","summary":"Complete reference for list / list:text / list\u003cbool> (with high-speed Radix Sort and pipelines), O(1) FNV-1a map, and all 18 text methods.","url":"../lessons/containers-text.html","group":"Getting Started"},{"title":"04. Structs, Generics, Enums, Closures & Memory Safety","summary":"Covers type / extend, monomorphized generics, algebraic enums with exhaustive match, first-class closures, ARC / weak, v1.0.0 zero-burden memory safety, and runtime stack traces.","url":"../lessons/types-arc.html","group":"Advanced Core"},{"title":"05. Concurrency & Production Standard Library","summary":"Covers async/await/spawn/Channel/Mutex plus built-in SQLite db.*, fs.* (with streaming), bytes.*, csv.*, toml.*, zip.*, regex.*, crypto.*, auth.*, http.*, ws.*, json.*, url.*, path.*, time.*, sys.*, process.*, and log.*.","url":"../lessons/stdlib-concurrency.html","group":"Advanced Core"},{"title":"06. Math, Statistics, Calculus & Vectors (math / ext math)","summary":"Core math.* and random() require no import. Advanced factorial n!, combinatorics, logarithms, hyperbolics, normal distributions, stat.*, calc.*, and vec.* require ext math.","url":"../lessons/math-science.html","group":"Advanced Core"},{"title":"07. Web Frontend (\u003c!DOCTYPE web>)","summary":"No \u003c> angle brackets needed. Write HTML5, SVG, reactive state, 6 bind modes, component/slot, chart, fetch, WebSocket, SPA routing, and accessibility checks.","url":"../lessons/web.html","group":"Full-Stack"},{"title":"08. Backend Server & HTTPS (\u003c!DOCTYPE script>)","summary":"Launch a multi-threaded native HTTP/HTTPS server with minimal syntax, built-in middleware, routing, form/JSON parsing, CORS, static hosting, SQL-free store, and schedulers.","url":"../lessons/script.html","group":"Full-Stack"},{"title":"09. Desktop GUI & 2D/3D Games (ext window / ext game)","summary":"Build native desktop apps with ext window (virtual tables, menubars, canvas, dialogs) and unified 2D+3D games with ext game (textures, OBJ/glTF models, audio, shadows).","url":"../lessons/desktop-game.html","group":"Desktop & Games"},{"title":"10. Modules, Package Manager & Native C FFI","summary":"Organize multi-file modules with use / pub, manage dependencies via braiter.toml / braiter.lock (SHA-256 locked), and call native .dll / .so C libraries with ext ffi.","url":"../lessons/ffi-pkg.html","group":"Ecosystem"},{"title":"11. Zero-Rust Self-Hosting, Backends & Performance","summary":"Explains the compiler frontend, Cranelift JIT/AOT, LLVM 15+ IR, pure C99 backend, 3-stage selfhost/ fixed-point verification, and NaN-safe optimization flags.","url":"../lessons/selfhost.html","group":"Ecosystem"},{"title":"12. CLI Commands, Environment Variables & Tooling","summary":"Lists every braiter and braiter_selfhost subcommand, flag, environment variable, unit-test assertion, and VS Code extension feature.","url":"../lessons/cli.html","group":"Reference"}];</script>
+    <script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content" data-i18n="ui.skipToContent">Skip to main content</a>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="site-brand" href="../index.html">
+            <span class="brand-name">braiter</span>
+            <span class="brand-ver">1.0.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria="ui.navAriaLabel">
+            <a href="../index.html" data-i18n="ui.navHome">Home</a>
+            <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a>
+            <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a>
+            <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a>
+            <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a>
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </nav>
+
+        <div class="header-tools">
+            <div class="search-wrap" role="search">
+                <label for="site-search" class="sr-only" data-i18n="ui.searchLabel">Search documentation</label>
+                <input id="site-search" class="search-input" type="search" placeholder="Search docs (Ctrl+K)" data-i18n-placeholder="ui.searchPlaceholder" autocomplete="off" aria-controls="search-dropdown" aria-expanded="false">
+                <ul id="search-dropdown" class="search-dropdown" hidden></ul>
+            </div>
+            <label for="lang-select" class="sr-only" data-i18n="ui.langLabel">Language</label>
+            <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="ui.langLabel">
+                    <option value="en">English</option>
+                    <option value="zh_tw">繁體中文</option>
+                    <option value="zh_cn">简体中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="es">Español</option>
+                    <option value="ar">العربية</option>
+                    <option value="ko">한국어</option>
+                    <option value="ru">Русский</option>
+            </select>
+            <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle light or dark color scheme" data-i18n-aria="ui.themeLabel">Dark</button>
+        </div>
+    </div>
+</header>
+
+<div class="doc-layout">
+<aside class="doc-sidebar" aria-label="Documentation table of contents" data-i18n-aria="ui.sidebarAriaLabel">
+    <section class="toc-group">
+        <h2 data-i18n="ui.sidebarOverview">Overview</h2>
+        <ul>
+            <li><a href="../index.html" data-i18n="ui.navHome">Home</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.getting_started">Getting Started</h2>
+        <ul>
+                <li><a href="../lessons/quickstart.html" data-i18n-prefix="chapters.quickstart.title" data-i18n-prefix-text="01. ">01. Quick Start &amp; Installation</a></li>
+                <li><a href="../lessons/syntax.html" data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="02. ">02. Syntax, Types, Control Flow &amp; NaN Safety</a></li>
+                <li><a href="../lessons/containers-text.html" data-i18n-prefix="chapters.containers-text.title" data-i18n-prefix-text="03. ">03. Lists, Maps &amp; UTF-8 Strings (list / map / text)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.advanced_core">Advanced Core</h2>
+        <ul>
+                <li><a href="../lessons/types-arc.html" data-i18n-prefix="chapters.types-arc.title" data-i18n-prefix-text="04. ">04. Structs, Generics, Enums, Closures &amp; Memory Safety</a></li>
+                <li><a href="../lessons/stdlib-concurrency.html" data-i18n-prefix="chapters.stdlib-concurrency.title" data-i18n-prefix-text="05. ">05. Concurrency &amp; Production Standard Library</a></li>
+                <li><a href="../lessons/math-science.html" data-i18n-prefix="chapters.math-science.title" data-i18n-prefix-text="06. ">06. Math, Statistics, Calculus &amp; Vectors (math / ext math)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.fullstack">Full-Stack</h2>
+        <ul>
+                <li><a href="../lessons/web.html" data-i18n-prefix="chapters.web.title" data-i18n-prefix-text="07. ">07. Web Frontend (&lt;!DOCTYPE web&gt;)</a></li>
+                <li><a href="../lessons/script.html" data-i18n-prefix="chapters.script.title" data-i18n-prefix-text="08. ">08. Backend Server &amp; HTTPS (&lt;!DOCTYPE script&gt;)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.desktop_game">Desktop &amp; Games</h2>
+        <ul>
+                <li><a href="../lessons/desktop-game.html" data-i18n-prefix="chapters.desktop-game.title" data-i18n-prefix-text="09. ">09. Desktop GUI &amp; 2D/3D Games (ext window / ext game)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.ecosystem">Ecosystem</h2>
+        <ul>
+                <li><a href="../lessons/ffi-pkg.html" aria-current="page" data-i18n-prefix="chapters.ffi-pkg.title" data-i18n-prefix-text="10. ">10. Modules, Package Manager &amp; Native C FFI</a></li>
+                <li><a href="../lessons/selfhost.html" data-i18n-prefix="chapters.selfhost.title" data-i18n-prefix-text="11. ">11. Zero-Rust Self-Hosting, Backends &amp; Performance</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.reference">Reference</h2>
+        <ul>
+                <li><a href="../lessons/cli.html" data-i18n-prefix="chapters.cli.title" data-i18n-prefix-text="12. ">12. CLI Commands, Environment Variables &amp; Tooling</a></li>
+        </ul>
+    </section>
+</aside>
+<main id="main-content" class="doc-main">
+<article class="doc-article">
+    <p class="breadcrumb"><a href="../index.html" data-i18n="ui.navHome">Home</a> / <span data-i18n="groups.ecosystem">Ecosystem</span> / <span data-i18n="ui.breadcrumbChapterPrefix">Chapter </span>10<span data-i18n="ui.breadcrumbChapterSuffix"></span></p>
+    <h1 data-i18n-prefix="chapters.ffi-pkg.title" data-i18n-prefix-text="10. ">10. Modules, Package Manager &amp; Native C FFI</h1>
+    <p class="doc-lead" data-i18n="chapters.ffi-pkg.summary">Organize multi-file modules with use / pub, manage dependencies via braiter.toml / braiter.lock (SHA-256 locked), and call native .dll / .so C libraries with ext ffi.</p>
+    <div class="note-box">
+        <p><strong data-i18n="ui.chapterGoals">Chapter Highlights</strong></p>
+        <ul>
+            <li data-i18n="chapters.ffi-pkg.goals.0">Control module visibility with pub and import aliases</li>
+            <li data-i18n="chapters.ffi-pkg.goals.1">Manage dependencies via braiter add / remove / install / pkg list</li>
+            <li data-i18n="chapters.ffi-pkg.goals.2">Call dynamic system libraries using ext ffi</li>
+        </ul>
+    </div>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.ffi-pkg.sections.0.heading">Module Imports &amp; Package Management</h2>
+        <p data-i18n="chapters.ffi-pkg.sections.0.body">Top-level declarations inside a module are private by default; mark pub func / pub type / pub enum / pub const to export them. braiter.toml supports path, git (with tag), and url (with sha256 verification), locked in braiter.lock.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">PowerShell</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-ffi-pkg-0" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-ffi-pkg-0">braiter add geo ./modules/geo.bag
+braiter add math_extra https://github.com/user/math_extra.git --tag v1.0.0
+braiter install
+braiter pkg list
+braiter remove math_extra</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.ffi-pkg.sections.1.heading">Native C FFI (ext ffi)</h2>
+        <p data-i18n="chapters.ffi-pkg.sections.1.body">&lt;!DOCTYPE web&gt; forbids ext ffi. Native targets can load .dll / .so libraries, resolve symbols, allocate buffers, and invoke typed C signatures. After ffi.free(p), the compiler automatically blocks Use-After-Free.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">ffi-pkg_2.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-ffi-pkg-1" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-ffi-pkg-1"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">ext</span> ffi
+<span class="tok-kw">var</span> lib: <span class="tok-ty">num</span> = ffi.open(<span class="tok-str">&quot;kernel32.dll&quot;</span>)
+<span class="tok-kw">var</span> fn_id: <span class="tok-ty">num</span> = ffi.sym(lib, <span class="tok-str">&quot;GetTickCount&quot;</span>)
+<span class="tok-kw">var</span> ticks: <span class="tok-ty">num</span> = ffi.callNum(fn_id, <span class="tok-str">&quot;-&gt;u&quot;</span>)
+print(<span class="tok-str">&quot;ticks = {ticks}&quot;</span>)
+ffi.close(lib)</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <div class="table-wrap">
+            <table class="simple-table">
+                <caption data-i18n="chapters.ffi-pkg.tables.0.caption">ext ffi API &amp; Supported Signatures</caption>
+                <thead>
+                    <tr>
+                    <th data-i18n="chapters.ffi-pkg.tables.0.headers.0">Item</th>
+                    <th data-i18n="chapters.ffi-pkg.tables.0.headers.1">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>ffi.open(path) / ffi.close(libId)</code></td>
+                    <td data-i18n="chapters.ffi-pkg.tables.0.rows.0.0">Load a dynamic library (returns 0 on failure) and close it</td>
+                </tr>
+                <tr>
+                    <td><code>ffi.sym(libId, name)</code></td>
+                    <td data-i18n="chapters.ffi-pkg.tables.0.rows.1.0">Resolve an exported C function symbol</td>
+                </tr>
+                <tr>
+                    <td><code>ffi.callNum / callText / callVoid(fnId, sig, ...args)</code></td>
+                    <td data-i18n="chapters.ffi-pkg.tables.0.rows.2.0">Invoke by type signature and return number, string, or void</td>
+                </tr>
+                <tr>
+                    <td><code>ffi.alloc(bytes) / writeText / readText / free</code></td>
+                    <td data-i18n="chapters.ffi-pkg.tables.0.rows.3.0">Allocate C buffers, read/write strings, and free memory</td>
+                </tr>
+                <tr>
+                    <td><code>支援簽章字串</code></td>
+                    <td data-i18n="chapters.ffi-pkg.tables.0.rows.4.0">-&gt;i, -&gt;u, -&gt;d, -&gt;v, -&gt;s, i-&gt;i, ii-&gt;i, iii-&gt;i, iiii-&gt;i, d-&gt;d, dd-&gt;d, s-&gt;i, ss-&gt;i, p-&gt;i, s-&gt;s, i-&gt;v, s-&gt;v, ss-&gt;v</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <nav class="doc-pager" aria-label="Chapter pagination" data-i18n-aria="ui.pagerAriaLabel">
+        <a href="../lessons/desktop-game.html" data-i18n-prefix="chapters.desktop-game.title" data-i18n-prefix-text="« 09. ">« 09. Desktop GUI &amp; 2D/3D Games (ext window / ext game)</a>
+        <a href="../lessons/selfhost.html" data-i18n-prefix="chapters.selfhost.title" data-i18n-prefix-text="11. " data-i18n-suffix-text=" »">11. Zero-Rust Self-Hosting, Backends &amp; Performance »</a>
+    </nav>
+</article>
+</main>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p class="footer-links">
+            <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a> ·
+            <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a> ·
+            <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a> ·
+            <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a> ·
+            <a href="https://github.com/tafei69/braiter/releases/tag/v1.0.0" data-i18n="ui.footerReleases">Releases &amp; Downloads</a> ·
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </p>
+        <p class="footer-meta" data-i18n="ui.footerMeta">Braiter 1.0.0 — 100 unit tests passing · 3-stage self-hosting SHA-256 fixed point verified</p>
+    </div>
+</footer>
+
+<div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

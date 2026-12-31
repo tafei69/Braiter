@@ -1,0 +1,78 @@
+<!DOCTYPE script>
+
+# 臻（Braiter）Zscript v0.10.0 — JS/Node 全功能級原生後端（自己的直覺風格）
+# 執行方式：zheng run examples/script_pro.bag
+
+port = 3000
+cors = true
+
+const SECRET:text = "zheng-demo-secret-key"
+
+# 預設參數 + 回傳文字型別函式
+func makeGreeting(name:text = "朋友"):text {
+	return "你好，{name}！歡迎使用 Zscript v0.10.0"
+}
+
+# 定期背景排程（每 60 秒記錄一次心跳）
+every 60000:
+	log.info("Zscript 伺服器運作正常（visits={store.getOr('visits', '0')}）")
+
+# 請求紀錄中介層
+before:
+	log.info("[{req.method()}] {req.path()}")
+
+# 1. 首頁
+get "/":
+	return { "ok": true, "greeting": makeGreeting("開發者"), "time": time.iso(), "id": crypto.uuid() }
+
+# 2. 會員註冊（Regex 驗證 + try/catch + 加鹽密碼雜湊）
+post "/api/register":
+	try {
+		var email:text = req.json("email")
+		var pw:text = req.json("password")
+		if not regex.test("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", email) {
+			throw "Email 格式不正確"
+		}
+		if pw.length() < 6 {
+			throw "密碼長度至少需要 6 碼"
+		}
+		var hash:text = auth.hashPassword(pw)
+		store.set("pw:" + email, hash)
+		res.status(201)
+		return { "ok": true, "email": email, "msg": "註冊成功" }
+	} catch err {
+		return res.error(400, err)
+	}
+
+# 3. 登入簽發真實 HS256 JWT
+post "/api/login":
+	var email:text = req.json("email")
+	var pw:text = req.json("password")
+	var saved:text = store.get("pw:" + email)
+	if not auth.verifyPassword(pw, saved) {
+		return res.error(401, "帳號或密碼錯誤")
+	}
+	var token:text = auth.sign({ "sub": email, "role": "member" }, SECRET)
+	return { "ok": true, "token": token }
+
+# 4. 受 JWT 保護的路由
+get "/api/secret":
+	var authHdr:text = req.header("Authorization")
+	var payload:text = auth.verify(authHdr, SECRET)
+	if payload == "" {
+		return res.error(401, "請帶入有效的 Bearer Token")
+	}
+	return { "ok": true, "user": json.get(payload, "sub"), "role": json.get(payload, "role") }
+
+# 5. 高階箭頭函式 + 列表管線 + 加密/時間/型別展示
+get "/api/pipeline":
+	list nums:num = [1, 2, 3, 4, 5, 6]
+	var doubled = nums.map(x => x * 2).filter(x => x >= 6)
+	var sumVal:num = doubled.reduce((acc, x) => acc + x, 0)
+	return { "list": doubled.join(", "), "sum": sumVal, "type": typeof(sumVal), "sha256": crypto.sha256("zheng").slice(0, 12), "date": time.format("YYYY/MM/DD") }
+
+# 6. HTML 表單（application/x-www-form-urlencoded）與字串拆分
+post "/api/contact":
+	var name:text = req.form("name")
+	var tags = req.form("tags").split(",")
+	return { "name": name.padStart(4, " "), "tagCount": tags.length(), "tags": tags.join(" | ") }

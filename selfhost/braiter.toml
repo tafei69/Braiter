@@ -1,0 +1,8 @@
+[package]
+name = "braiter_selfhost"
+version = "1.0.0"
+entry = "main.bag"
+doctype = "app.windows"
+
+[extensions]
+enable = []

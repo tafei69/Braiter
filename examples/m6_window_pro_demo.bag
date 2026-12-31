@@ -1,0 +1,61 @@
+<!DOCTYPE app.windows>
+ext window
+
+# ==========================================================
+# Braiter v0.18.0 (M6) 正式版桌面 GUI 示範
+# 含：menubar / contextmenu / 虛擬捲動 table / for / canvas / shortcut / clipboard / dialog
+# ==========================================================
+
+var status: text = "就緒"
+var saved: num = 0
+list rows: text = ["1|鍵盤|1200", "2|滑鼠|800", "3|螢幕|6500", "4|耳機|2400"]
+list canvasCmds: text = ["rect:16,16,120,60,#38bdf8", "circle:210,56,28,#818cf8", "line:16,110,280,110,#22d3ee", "text:24,122,Braiter M6 Canvas 繪圖,#e2e8f0"]
+list tags: text = ["原生", "虛擬捲動", "中文支援"]
+
+window "臻・Braiter M6 桌面試算表與工具" (760 x 620):
+    theme = "dark"
+    menubar:
+        menu "檔案":
+            item "開啟..." -> {
+                var p: text = dialog.openFile("選擇檔案", "*.bag")
+                status = "開啟：{p}"
+            }
+            item "另存新檔..." -> {
+                var p: text = dialog.saveFile("儲存檔案", "report.csv")
+                status = "儲存：{p}"
+            }
+            separator
+            item "關於" -> {
+                dialog.message("關於 Braiter", "Braiter 桌面 GUI M6 正式版")
+                saved += 1
+            }
+        menu "編輯":
+            item "複製狀態" -> {
+                clipboard.set(status)
+                status = "已複製至剪貼簿"
+            }
+            item "貼上狀態" -> {
+                status = clipboard.get()
+            }
+    shortcut "Ctrl+S" -> {
+        saved += 1
+        status = "已透過 Ctrl+S 存檔（{saved}）"
+        rows.add("{rows.length() + 1}|新增列|100")
+    }
+    heading "M6 正式版桌面 GUI"
+    badge "狀態：{status}｜已儲存：{saved}"
+    row:
+        for t in tags:
+            badge "標籤：{t}"
+    card "虛擬捲動表格（支援萬列以上）":
+        table(headers = ["列", "項目", "金額"], rows = rows, height = 220)
+    card "自訂 Canvas 繪圖":
+        canvas(width = 360, height = 150, cmds = canvasCmds)
+    contextmenu "在此按右鍵開啟選單":
+        item "新增一列" -> {
+            rows.add("99|右鍵新增|500")
+        }
+        separator
+        item "重置表格" -> {
+            rows.clear()
+        }

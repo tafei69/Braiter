@@ -1,0 +1,357 @@
+<!DOCTYPE web>
+
+ext math
+lang = "zh-TW"
+title = "臻 Braiter Hub — 統計 · 連線 · 包容性"
+meta(name = "description", content = "使用 Braiter v0.8.0 單一語言打造的互動網站：內建統計圖表、即時連線與無障礙包容設計")
+
+style{
+	:root, [data-theme="dark"] { --bg: #080d1a; --bg2: #0f172a; --surface: rgba(15, 23, 42, 0.88); --border: rgba(148, 163, 184, 0.18); --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --accent2: #818cf8; --ok: #34d399; --warn: #fbbf24; --danger: #fb7185; --shadow: 0 14px 36px rgba(2, 6, 23, 0.45); }
+	[data-theme="light"] { --bg: #f8fafc; --bg2: #eef2ff; --surface: #ffffff; --border: rgba(15, 23, 42, 0.12); --text: #0f172a; --muted: #475569; --accent: #0284c7; --accent2: #4f46e5; --ok: #059669; --warn: #d97706; --danger: #e11d48; --shadow: 0 10px 28px rgba(15, 23, 42, 0.08); }
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	body { font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; background: radial-gradient(900px 420px at 12% 0%, rgba(56, 189, 248, 0.16), transparent 65%), radial-gradient(760px 380px at 90% 8%, rgba(129, 140, 248, 0.16), transparent 65%), var(--bg); color: var(--text); min-height: 100vh; line-height: 1.65; transition: background 0.25s ease, color 0.25s ease; }
+	a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+	.skip-link { position: absolute; left: -9999px; top: 8px; background: var(--accent); color: #04101f; padding: 8px 14px; border-radius: 8px; font-weight: 700; z-index: 99; }
+	.skip-link:focus { left: 12px; }
+	.shell { max-width: 1120px; margin: 0 auto; padding: 20px 20px 64px; }
+	.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; backdrop-filter: blur(12px); box-shadow: var(--shadow); margin-bottom: 28px; position: sticky; top: 14px; z-index: 20; }
+	.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; }
+	.brand-mark { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-weight: 900; }
+	.nav-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+	.nav-links a { text-decoration: none; color: var(--muted); padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem; transition: all 0.16s ease; }
+	.nav-links a:hover { color: var(--text); background: rgba(148, 163, 184, 0.14); }
+	.nav-links a.active { color: #04101f; background: var(--accent); }
+	.status-row { display: flex; align-items: center; gap: 10px; }
+	.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border); background: var(--bg2); }
+	.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--ok); }
+	.dot.off { background: var(--danger); }
+	.btn { border: 1px solid var(--border); background: var(--bg2); color: var(--text); padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: all 0.16s ease; }
+	.btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+	.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border-color: transparent; }
+	.btn.danger { color: var(--danger); border-color: rgba(251, 113, 133, 0.35); }
+	.hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; margin-bottom: 24px; }
+	@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+	.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 22px; }
+	.hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.2; margin-bottom: 12px; letter-spacing: -0.02em; }
+	.hero p { color: var(--muted); font-size: 1.02rem; margin-bottom: 18px; }
+	.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+	.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+	.chart-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+	.bag-chart { min-height: 220px; }
+	.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+	.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+	.field label { font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+	input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font-family: inherit; font-size: 0.94rem; }
+	textarea { min-height: 82px; resize: vertical; }
+	.chip-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+	.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--border); font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+	.chip button { border: none; background: transparent; color: var(--danger); font-weight: 800; cursor: pointer; font-size: 0.95rem; }
+	.log-box { list-style: none; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+	.log-item { padding: 8px 12px; border-radius: 10px; background: var(--bg2); border: 1px solid var(--border); font-size: 0.88rem; font-family: ui-monospace, Consolas, monospace; word-break: break-word; }
+	.code-pre { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; overflow-x: auto; white-space: pre-wrap; margin-top: 12px; }
+	.muted { color: var(--muted); }
+	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+	.footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 32px; }
+	.inline-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+	.radio-group { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
+	.radio-opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+}
+
+list scores:num = [68, 74, 81, 79, 88, 93, 96]
+list labels:text = ["一月", "二月", "三月", "四月", "五月", "六月", "七月"]
+list xs:num = [1, 2, 3, 4, 5, 6, 7]
+
+var newScore:num = 90
+var newLabel:text = "八月"
+var chartType:text = "line"
+
+computed totalVal = math.round(stat.sum(scores) * 100) / 100
+computed meanVal = math.round(stat.mean(scores) * 100) / 100
+computed medianVal = math.round(stat.median(scores) * 100) / 100
+computed stdevVal = math.round(stat.stdev(scores) * 100) / 100
+computed rangeVal = math.round(stat.range(scores) * 100) / 100
+computed p90Val = math.round(stat.percentile(scores, 90) * 100) / 100
+computed corrVal = math.round(stat.corr(xs, scores) * 1000) / 1000
+computed slopeVal = math.round(stat.linregSlope(xs, scores) * 100) / 100
+
+var apiUrl:text = "https://jsonplaceholder.typicode.com/todos/1"
+var apiLoading:bool = false
+var apiResult:text = "尚未發送請求，點擊下方按鈕即可測試即時 HTTP 連線。"
+var apiError:text = ""
+
+var wsDraft:text = "Hello from Braiter v0.8.0!"
+var wsStatus:text = "等待連線"
+list wsLogs:text = ["WebSocket 初始化完成，若目標伺服器可用將自動連線。"]
+
+var userName:text = "開發者"
+var fontScale:num = 100
+var highContrast:bool = false
+var roleMode:text = "learner"
+var favLang:text = "zheng"
+var feedback:text = "這個網站由 Braiter 單檔編譯成零框架 HTML/CSS/JS。"
+var bridgeMsg:text = "尚未呼叫外部 JS 橋接"
+
+func addPoint():num {
+	if newScore.NaN {
+		return 0
+	}
+	scores.add(newScore)
+	if newLabel.trim().length() > 0 {
+		labels.add(newLabel.trim())
+	} else {
+		labels.add("第" + toText(scores.length()) + "筆")
+	}
+	xs.add(scores.length())
+	newScore = math.clamp(newScore + 2, 0, 100)
+	newLabel = ""
+	return 1
+}
+
+func removePoint(idx:num):num {
+	if scores.length() <= 1 {
+		return 0
+	}
+	scores.splice(idx, 1)
+	labels.splice(idx, 1)
+	xs.splice(xs.length() - 1, 1)
+	return 1
+}
+
+func resetData():num {
+	scores = [68, 74, 81, 79, 88, 93, 96]
+	labels = ["一月", "二月", "三月", "四月", "五月", "六月", "七月"]
+	xs = [1, 2, 3, 4, 5, 6, 7]
+	return 1
+}
+
+func doFetch():num {
+	apiLoading = true
+	apiError = ""
+	fetch.get(apiUrl) -> (data, err) {
+		apiLoading = false
+		if err != null {
+			apiError = err
+			apiResult = ""
+		} else {
+			apiResult = JSON.stringify(data, null, 2)
+		}
+	}
+	return 1
+}
+
+watch scores -> {
+	storage.set("braiter_hub_scores", scores)
+	storage.set("braiter_hub_labels", labels)
+}
+
+watch userName -> {
+	storage.set("braiter_hub_name", userName)
+}
+
+on mount:
+	var savedScores = storage.get("braiter_hub_scores", null)
+	var savedLabels = storage.get("braiter_hub_labels", null)
+	if savedScores != null and savedScores.length() > 0 {
+		scores = savedScores
+		if savedLabels != null and savedLabels.length() == savedScores.length() {
+			labels = savedLabels
+		}
+		xs = []
+		for i in 1, scores.length(), 1 {
+			xs.add(i)
+		}
+	}
+	var savedName = storage.get("braiter_hub_name", null)
+	if savedName != null {
+		userName = savedName
+	}
+
+ws chat "wss://echo.websocket.events":
+	on open:
+		wsStatus = "已連線"
+		wsLogs.add("[OPEN] 已成功建立即時 WebSocket 連線")
+	on message(data):
+		wsLogs.add("[RECV] " + toText(data))
+	on close:
+		wsStatus = "已離線"
+	on error(err):
+		wsStatus = "連線受限 / 離線"
+
+body:
+	include "components/kpi_card.bag"
+	a.skip-link(href = "#main-content") "跳至主要內容"
+	div.shell(:style = { "font-size": fontScale + "%" }):
+		header.topbar(role = "banner"):
+			div.brand:
+				span.brand-mark(aria-hidden = "true") "臻"
+				span "Braiter Hub"
+			nav.nav-links(aria-label = "主要導覽"):
+				link(to = "/") "總覽"
+				link(to = "/stats") "統計圖表"
+				link(to = "/connect") "即時連線"
+				link(to = "/inclusive") "包容性互動"
+			div.status-row:
+				span.pill(aria-live = "polite"):
+					span.dot(:class = { "off": !net.online }, aria-hidden = "true")
+					span "網路：{net.online ? '線上' : '離線'}"
+				button.btn(onclick = { theme.toggle() }, aria-label = "切換深淺主題") "{theme.mode == 'dark' ? '淺色' : '深色'}"
+
+		main(id = "main-content", role = "main"):
+			router:
+				route "/":
+					section.hero:
+						div.panel:
+							h1 "為統計、連線與包容性而生的前端"
+							p "本網站完全使用 Braiter v0.8.0 編譯成零框架 HTML/CSS/JS — 內建統計分析、響應式 SVG 圖表、fetch 與 WebSocket 連線、Hash SPA 路由、元件與無障礙設計。"
+							div.row:
+								button.btn.primary(onclick = { nav.go("/stats") }) "開啟統計面板"
+								button.btn(onclick = { nav.go("/connect") }) "前往連線實驗室"
+								button.btn(onclick = { nav.go("/inclusive") }) "體驗包容性表單"
+						div.panel:
+							h2 "即時系統概覽"
+							p.muted "歡迎你，{userName}！目前位於：{nav.path}"
+							div.row:
+								span.pill "資料筆數：{scores.length()}"
+								span.pill "趨勢相關 r：{corrVal}"
+								span.pill "WebSocket：{wsStatus}"
+								span.pill "主題：{theme.mode}"
+					div.grid-4:
+						KpiCard(label = "平均值 (Mean)", val = meanVal, hint = "自動由 computed 計算")
+						KpiCard(label = "標準差 (Stdev)", val = stdevVal, hint = "母體標準差 σ")
+						KpiCard(label = "P90 百分位", val = p90Val, hint = "前 10% 門檻")
+						KpiCard(label = "線性回歸斜率", val = slopeVal, hint = "趨勢變化速度")
+					section.panel:
+						div.chart-bar:
+							h2 "成長趨勢快覽"
+							div.row:
+								button.btn(:class = { "primary": chartType == "line" }, onclick = { chartType = "line" }) "折線"
+								button.btn(:class = { "primary": chartType == "bar" }, onclick = { chartType = "bar" }) "長條"
+								button.btn(:class = { "primary": chartType == "area" }, onclick = { chartType = "area" }) "面積"
+								button.btn(:class = { "primary": chartType == "pie" }, onclick = { chartType = "pie" }) "圓餅"
+						chart(type = chartType, data = scores, labels = labels, height = 240, color = "#38bdf8", title = "成長趨勢統計圖")
+
+				route "/stats":
+					section.panel:
+						div.chart-bar:
+							h1 "統計分析實驗室"
+							div.row:
+								button.btn(:class = { "primary": chartType == "line" }, onclick = { chartType = "line" }) "折線圖"
+								button.btn(:class = { "primary": chartType == "bar" }, onclick = { chartType = "bar" }) "長條圖"
+								button.btn(:class = { "primary": chartType == "area" }, onclick = { chartType = "area" }) "面積圖"
+								button.btn(:class = { "primary": chartType == "pie" }, onclick = { chartType = "pie" }) "圓餅圖"
+								button.btn.danger(onclick = { resetData() }) "重置範例"
+						chart(type = chartType, data = scores, labels = labels, height = 280, color = "#38bdf8", title = "互動統計數據圖")
+						div.grid-4:
+							KpiCard(label = "總和 (Sum)", val = totalVal, hint = "stat.sum")
+							KpiCard(label = "中位數 (Median)", val = medianVal, hint = "stat.median")
+							KpiCard(label = "全距 (Range)", val = rangeVal, hint = "max - min")
+							KpiCard(label = "相關係數 (r)", val = corrVal, hint = "stat.corr(xs, scores)")
+						div.grid-2:
+							div.field:
+								label(for = "score-num") "新增數值"
+								input(id = "score-num", type = "number", placeholder = "輸入 0~100", bind = newScore)
+							div.field:
+								label(for = "score-lbl") "標籤名稱"
+								input(id = "score-lbl", type = "text", placeholder = "例如：八月", bind = newLabel)
+						button.btn.primary(onclick = { addPoint() }) "新增數據點（自動儲存至 localStorage）"
+						ul.chip-list(aria-label = "目前數據清單"):
+							for (val, idx) in scores:
+								li.chip:
+									span "{labels[idx]}: {val}"
+									button(aria-label = "刪除數據", onclick = { removePoint(idx) }) "×"
+
+				route "/connect":
+					div.grid-2:
+						section.panel:
+							h2 "HTTP Fetch 非同步連線"
+							p.muted "直接以 Braiter 語法發送 GET 並自動解析 JSON / 處理錯誤。"
+							div.field:
+								label(for = "api-url") "目標 API URL"
+								input(id = "api-url", type = "text", placeholder = "https://...", bind = apiUrl)
+							div.row:
+								button.btn.primary(:disabled = apiLoading, onclick = { doFetch() }) "{apiLoading ? '載入中...' : '發送 GET 請求'}"
+							if apiError != "":
+								p(role = "alert", style = "color: var(--danger); margin-top: 10px;") "錯誤：{apiError}"
+							pre.code-pre(aria-live = "polite") "{apiResult}"
+						section.panel:
+							h2 "WebSocket 即時雙向連線"
+							p.muted "目前狀態：{wsStatus} · 網路：{net.online ? '線上' : '離線'}"
+							div.field:
+								label(for = "ws-msg") "訊息內容"
+								input(id = "ws-msg", type = "text", placeholder = "輸入要送出的即時訊息", bind = wsDraft)
+							div.row:
+								button.btn.primary(onclick = { wsLogs.add("[SEND] " + wsDraft); chat.send(wsDraft) }) "送出訊息"
+								button.btn(onclick = { wsLogs = ["紀錄已清除。"] }) "清空紀錄"
+							ul.log-box(aria-live = "polite", aria-label = "WebSocket 訊息紀錄"):
+								for line in wsLogs:
+									li.log-item "{line}"
+
+				route "/inclusive":
+					section.panel:
+						h1 "包容性與完整表單綁定展示"
+						p.muted "涵蓋 text / range / checkbox / radio / select / textarea 六種雙向 bind、模板 match、無障礙屬性與外部 JS 橋接。"
+						div.grid-2:
+							div:
+								div.field:
+									label(for = "u-name") "1. 文字輸入（text bind + localStorage 同步）"
+									input(id = "u-name", type = "text", placeholder = "你的名字", bind = userName)
+								div.field:
+									label(for = "f-scale") "2. 縮放比例（range bind）：{fontScale}%"
+									input(id = "f-scale", type = "range", min = "85", max = "130", aria-label = "文字縮放比例", bind = fontScale)
+								div.field:
+									label.inline-check:
+										input(type = "checkbox", aria-label = "啟用高對比強調", bind = highContrast)
+										span "3. 高對比強調提示（checkbox bind）"
+								div.field:
+									label "4. 學習身分（radio bind）"
+									div.radio-group:
+										label.radio-opt:
+											input(type = "radio", name = "role", value = "learner", aria-label = "初學者", bind = roleMode)
+											span "初學者"
+										label.radio-opt:
+											input(type = "radio", name = "role", value = "pro", aria-label = "進階開發者", bind = roleMode)
+											span "進階開發者"
+										label.radio-opt:
+											input(type = "radio", name = "role", value = "researcher", aria-label = "數據研究者", bind = roleMode)
+											span "數據研究者"
+								div.field:
+									label(for = "fav-lang") "5. 偏好目標（select bind）"
+									select(id = "fav-lang", bind = favLang):
+										option(value = "zheng") "Braiter 網頁 (<!DOCTYPE web>)"
+										option(value = "stats") "統計與圖表視覺化"
+										option(value = "realtime") "即時連線與協作"
+								div.field:
+									label(for = "u-fb") "6. 多行留言（textarea bind）"
+									textarea(id = "u-fb", placeholder = "寫下你的想法...", bind = feedback)
+							div.panel(:style = { "border-color": highContrast ? "var(--accent)" : "var(--border)" }):
+								h2 "即時預覽：{userName}"
+								match roleMode:
+									"learner":
+										p "模式：初學者 — 縮排就能寫出完整互動頁面！"
+									"pro":
+										p "模式：進階開發者 — 元件、計算屬性、路由與 WS 全內建。"
+									else:
+										p "模式：數據研究者 — 直接用 stat.* 與原生 SVG 圖表分析。"
+								p.muted "偏好目標：{favLang}"
+								p "留言預覽：{feedback}"
+								div.row:
+									button.btn(onclick = { theme.toggle() }) "切換深色 / 淺色主題"
+									button.btn(onclick = { window.demoBridge() }) "測試外部 JS 橋接"
+								p.muted "{bridgeMsg}"
+
+				route "*":
+					section.panel:
+						h1 "找不到這個頁面"
+						p.muted "未知路徑：{nav.path}"
+						button.btn.primary(onclick = { nav.go("/") }) "回到總覽"
+
+		footer.footer(role = "contentinfo"):
+			p "Built with Braiter v0.8.0 · 零外部框架 · 原生 HTML5 / SVG / ES6"
+
+	script{
+		window.demoBridge = () => {
+			if (window.__zheng) {
+				window.__zheng.set("bridgeMsg", "已由外部 JS 透過 window.__zheng.set() 即時更新！");
+			}
+		};
+	}

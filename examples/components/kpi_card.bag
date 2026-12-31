@@ -1,0 +1,16 @@
+<!DOCTYPE web>
+
+style{
+	.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow); transition: transform 0.18s ease, border-color 0.18s ease; }
+	.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+	.kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; }
+	.kpi-val { font-size: 1.75rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+	.kpi-hint { font-size: 0.78rem; color: var(--muted); }
+}
+
+component KpiCard(label:text, val:text, hint:text = ""):
+	article.kpi-card(:aria-label = label):
+		span.kpi-label "{label}"
+		strong.kpi-val "{val}"
+		small.kpi-hint "{hint}"
+		slot

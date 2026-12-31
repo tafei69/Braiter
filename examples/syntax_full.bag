@@ -1,0 +1,61 @@
+<!DOCTYPE app.windows>
+/* 臻（Braiter）v0.5.0 完整語法展示
+   涵蓋：多行註解、單引號字串、複合指派、次方、三元、match、struct、map 與延伸方法 */
+
+# 1. 複合指派、次方與三元運算子
+var x:num = 4
+x *= 3
+x /= 2
+x %= 4
+var powVal:num = 2 ** 8
+var sign:text = x > 0 ? '正數' : '非正數'
+print("x={x}, 2**8={powVal}, sign={sign}")
+
+# 2. match 模式匹配（支援數字與文字、大括號與縮排）
+var code:num = 200
+match code {
+	200 {
+		print("狀態：OK")
+	}
+	404 {
+		print("狀態：找不到")
+	}
+	else {
+		print("狀態：其他")
+	}
+}
+
+var grade:text = 'A'
+match grade:
+	'A':
+		print("等第：優秀")
+	else:
+		print("等第：普通")
+
+# 3. 自訂結構體（type）
+type Point {
+	x: num,
+	y: num
+}
+var p:Point = Point(x = 3, y = 4)
+p.x = 10
+p.y += 6
+print("座標：({p.x}, {p.y})")
+
+# 4. 字典（map）
+map ages:num = { "小明": 18, "小華": 20 }
+ages["小美"] = 22
+if ages.has("小華") {
+	ages.remove("小華")
+}
+print("年齡：小明={ages['小明']}, 小美={ages['小美']}, 人數={ages.length()}")
+
+# 5. 延伸列表與文字方法
+list items:num = [1, 2, 3]
+var last:num = items.pop()
+var has2:bool = items.contains(2)
+items.clear()
+var msg:text = "  hello world  ".trim().replace("world", "zheng")
+if msg.startsWith("hello") and msg.endsWith("zheng") {
+	print("last={last}, has2={has2}, len={items.length()}, msg={msg}")
+}

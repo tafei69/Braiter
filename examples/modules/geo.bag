@@ -1,0 +1,21 @@
+# 臻（Braiter）跨檔案模組範例：幾何向量與工具函式
+ext math
+type Vec2 {
+	x:num
+	y:num
+}
+
+extend Vec2:
+	func len():num {
+		return vec.len2(this.x, this.y)
+	}
+	func dot(ox:num, oy:num):num {
+		return vec.dot2(this.x, this.y, ox, oy)
+	}
+	func scaleLen(k:num):num {
+		return vec.len2(this.x * k, this.y * k)
+	}
+
+func clamp01(v:num):num {
+	return math.clamp(v, 0, 1)
+}

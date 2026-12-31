@@ -1,0 +1,167 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Braiter",
+  "scopeName": "source.braiter",
+  "patterns": [
+    { "include": "#doctype" },
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#contextual-attributes" },
+    { "include": "#member-access" },
+    { "include": "#keywords" },
+    { "include": "#types-and-constants" },
+    { "include": "#builtins" },
+    { "include": "#web-tags" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "doctype": {
+      "patterns": [
+        {
+          "name": "meta.preprocessor.braiter",
+          "match": "<!DOCTYPE\\s+(web|script|app\\.windows|app\\.linux)\\s*>",
+          "captures": {
+            "1": { "name": "entity.name.type.doctype.braiter" }
+          }
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.braiter",
+          "match": "#.*$"
+        },
+        {
+          "name": "comment.block.braiter",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.braiter",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.braiter",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.braiter",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.braiter",
+              "match": "\\\\."
+            },
+            {
+              "name": "meta.embedded.expression.braiter",
+              "begin": "\\{",
+              "end": "\\}",
+              "beginCaptures": {
+                "0": { "name": "punctuation.section.interpolation.begin.braiter" }
+              },
+              "endCaptures": {
+                "0": { "name": "punctuation.section.interpolation.end.braiter" }
+              },
+              "patterns": [
+                { "include": "#numbers" },
+                { "include": "#builtins" },
+                { "include": "#types-and-constants" },
+                { "include": "#operators" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.braiter",
+          "match": "\\b\\d+(?:\\.\\d+)?\\b"
+        }
+      ]
+    },
+    "contextual-attributes": {
+      "patterns": [
+        {
+          "name": "entity.other.attribute-name.braiter",
+          "match": "\\b(type|bind|placeholder|value|name|href|src|alt|class|id|content|options|min|max|height|width|headers|rows|cmds|data|labels|color|title|to|for|list|map|onclick|oninput|onchange|onsubmit|onkeydown|required|disabled|checked|readonly)\\b(?=\\s*[:=])"
+        }
+      ]
+    },
+    "member-access": {
+      "patterns": [
+        {
+          "name": "variable.other.property.braiter",
+          "match": "(?<=\\.)\\b(type|name|for|list|map|data|value|title|width|height)\\b(?!\\s*\\()"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.braiter",
+          "match": "\\b(if|else|match|for|in|while|loop|break|continue|return|try|catch|finally|throw|get|post|put|patch|delete|any|router|route|before|after|every)\\b"
+        },
+        {
+          "name": "storage.type.braiter",
+          "match": "\\b(var|const|list|map|func|type|enum|extend|ext|use|pub|as|weak|async|await|spawn|window|stage|on|component|computed|watch|ws|mount|slot|port|cors|static)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.braiter",
+          "match": "\\b(and|or|not)\\b"
+        }
+      ]
+    },
+    "types-and-constants": {
+      "patterns": [
+        {
+          "name": "support.type.braiter",
+          "match": "\\b(num|int|text|bool|any|Task|Channel|Mutex)\\b"
+        },
+        {
+          "name": "constant.language.braiter",
+          "match": "\\b(true|false|null|undefined|NaN|this)\\b"
+        }
+      ]
+    },
+    "builtins": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.braiter",
+          "match": "\\b(print|input|random|json|page|add|pop|clear|length|upper|lower|trim|replace|replaceAll|contains|startsWith|endsWith|has|remove|keys|values|sort|reverse|slice|join|split|indexOf|lastIndexOf|repeat|padStart|padEnd|charAt|shift|unshift|first|last|reduce|find|some|every|filter|toText|toNum|typeof|sqrt|abs|floor|ceil|round|sign|pow|max|min|cbrt|hypot|sinh|cosh|tanh|trunc|fact|comb|perm|gcd|lcm|clamp|lerp|deg|rad|sin|cos|tan|asin|acos|atan|atan2|log|ln|log2|exp|normPdf|normCdf|sum|mean|median|mode|variance|stdev|range|percentile|cov|corr|linregSlope|linregIntercept|zscore|rms|diff|diff2|integrate|simpson|bisect|root|limit|vec|len2|len3|dot2|dot3|dist2|dist3|angle2|readText|writeText|appendText|exists|delete|mkdir|listDir|openRead|openWrite|readChunk|writeChunk|sleep|env|os|cwd|exec|now|ms|iso|year|month|day|hour|minute|second|format|rect|roundRect|rectOutline|circle|circleOutline|pixel|line|line3d|triangle|grid|box|cube|pyramid|cylinder|cone|plane|sphere|billboard|label3d|lookAt|fov|projectX|projectY|projectVisible|light|hit3d|stage|width|height|fps|set|down|pressed|released|clicked|rightDown|pointRect|pointCircle|send|recv|tryRecv|close|toggle|go|fetch|storage|theme|net|nav|req|res|store|param|query|queryOr|jsonOr|header|cookie|form|body|html|file|redirect|error|status|getOr|del|inc|dec|push|allJson|count|removeAt|save|load|regex|test|crypto|uuid|sha256|hmac|token|base64Encode|base64Decode|auth|sign|verify|hashPassword|verifyPassword|http|request|url|encode|decode|path|ext|name|dir|log|info|warn|pretty|valid|arc|retain|release|upgrade|strongCount|weakCount|liveCount|channel|mutex|update|db|open|execParams|queryParams|queryScalar|scalar|queryNum|begin|commit|rollback|bytes|fromText|toHex|fromHex|readFile|writeFile|concat|csv|rowCount|toml|toJson|zip|create|addText|process|run|pid|exit|connect|startEchoServer|assert|assertEq|assertNe|dialog|openFile|saveFile|message|clipboard|texture|createChecker|model|vertexCount|triangleCount|audio|play|playBgm|stop|tone|sprite|spriteRegion|modelTextured|boxTextured|shadowEnable|shadowPlane|culledCount|drawnTriangles)\\b"
+        }
+      ]
+    },
+    "web-tags": {
+      "patterns": [
+        {
+          "name": "entity.name.tag.braiter",
+          "match": "\\b(title|css|lang|icon|meta|header|nav|main|section|article|aside|footer|div|p|h[1-6]|a|button|script|ul|ol|li|span|img|form|input|label|textarea|select|option|radio|table|thead|tbody|tr|th|td|br|hr|style|raw|include|chart|link|svg|path|g|circle|rect|ellipse|polygon|polyline|pre|code|small|strong|theme|col|card|scroll|tabs|tab|badge|spacer|menubar|menu|item|contextmenu|canvas|shortcut)\\b"
+        },
+        {
+          "name": "entity.other.attribute-name.braiter",
+          "match": "\\b(onclick|oninput|onchange|onsubmit|onkeydown|href|placeholder|bind|src|alt|class|id|name|content|required|disabled|checked|readonly|value)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.braiter",
+          "match": "(\\*\\*|=>|->|==|!=|<=|>=|\\+=|-=|\\*=|/=|%=|\\?\\?|=|<|>|\\+|-|\\*|/|%|!|\\?|:)"
+        }
+      ]
+    }
+  }
+}

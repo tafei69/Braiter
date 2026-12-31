@@ -1,0 +1,76 @@
+<!DOCTYPE app.windows>
+# ==========================================================
+# Braiter 1.1.0 Benchmark — Prime Sieve + FP Recurrence + ARC Churn
+# Compiled with ZERO-RUST self-hosted C99 -O2/-O3 backend!
+# ==========================================================
+
+func benchPrimes(limit: num): num {
+    list sieve: num = []
+    for i in 0, limit, 1 {
+        sieve.add(1)
+    }
+    var p: num = 2
+    while p * p <= limit {
+        if sieve[p] == 1 {
+            var m: num = p * p
+            while m <= limit {
+                sieve[m] = 0
+                m += p
+            }
+        }
+        p += 1
+    }
+    var count: num = 0
+    for j in 2, limit, 1 {
+        if sieve[j] == 1 {
+            count += 1
+        }
+    }
+    return count
+}
+
+func benchFloat(iters: num): num {
+    var acc: num = 0
+    var x: num = 0.0001
+    var step: num = 0.0000001
+    var i: num = 0
+    while i < iters {
+        acc += (x * x + 1.0) / (x + 1.0)
+        x += step
+        i += 1
+    }
+    return math.floor(acc)
+}
+
+func benchArcChurn(iters: num): num {
+    var total: num = 0
+    var i: num = 0
+    while i < iters {
+        var s: text = "item_" + toText(i)
+        total += s.length()
+        arc.release(s)
+        i += 1
+    }
+    return total
+}
+
+var t0: num = time.ms()
+var p1: num = benchPrimes(200000)
+var p2: num = benchPrimes(200000)
+var p3: num = benchPrimes(200000)
+var p4: num = benchPrimes(200000)
+var p5: num = benchPrimes(200000)
+var t1: num = time.ms()
+
+var fsum: num = benchFloat(10000000)
+var t2: num = time.ms()
+
+var alen: num = benchArcChurn(50000)
+var t3: num = time.ms()
+
+var check: num = p1 + p2 + p3 + p4 + p5
+print("LANG=Braiter-C99-SelfHosted")
+print("PRIMES_CHECKSUM={check} TIME_MS={math.floor(t1 - t0)}")
+print("FLOAT_CHECKSUM={fsum} TIME_MS={math.floor(t2 - t1)}")
+print("ARC_CHECKSUM={alen} TIME_MS={math.floor(t3 - t2)}")
+print("TOTAL_MS={math.floor(t3 - t0)}")

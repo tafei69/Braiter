@@ -1,0 +1,54 @@
+<!DOCTYPE app.windows>
+
+# ==========================================================
+# Braiter v0.15.0 (M3) 完整 ARC（weak）與精準 Stack Trace 示範
+# ==========================================================
+
+print("=== 1. ARC 參考計數與 weak 弱參考 ===")
+type Node {
+    val: num
+    parent: weak Node
+}
+
+var root: Node = Node(val = 42, parent = null)
+var w: weak Node = weak(root)
+print("strongCount(root) = {arc.strongCount(root)}")
+print("weakCount(root) = {arc.weakCount(root)}")
+var alive_before = w.upgrade()
+print("strongCount after upgrade = {arc.strongCount(root)}")
+if alive_before != null {
+    print("upgrade before release: alive")
+}
+arc.release(root)
+print("strongCount after releasing root (held by alive_before) = {arc.strongCount(alive_before)}")
+arc.release(alive_before)
+var alive_after = w.upgrade()
+if alive_after == null {
+    print("upgrade after all strong refs released: null (no cycle leak!)")
+}
+
+print("=== 2. 精準執行期 Stack Trace（div / 越界攔截） ===")
+func inner(d: num):num {
+    return 10 / d
+}
+
+func outer(d: num):num {
+    return inner(d)
+}
+
+try {
+    var boom: num = outer(0)
+} catch err {
+    print("Caught error:")
+    print(err)
+}
+
+list nums: num = [10, 20, 30]
+try {
+    var bad: num = nums[99]
+} catch err {
+    print("Caught index error:")
+    print(err)
+}
+
+print("=== M3 示範完成 ===")

@@ -1,0 +1,289 @@
+<!DOCTYPE app.windows>
+# ==========================================================
+# Braiter Self-Hosted Compiler CLI (v1.0.0)
+# 100% written in Zheng (.bag) — ZERO Rust dependency!
+# Supports: app.windows, app.linux, web, script, ext ffi,
+#           ext window, ext game, fmt, doc, pkg, lsp
+# ==========================================================
+
+use "codegen.bag"
+use "web_gen.bag"
+use "tools.bag"
+
+func printUsage(): num {
+    print("braiter-selfhost 1.0.0 (zero-Rust, pure C99 -O3 / bundled TinyCC)")
+    print("Usage:")
+    print("  braiter_selfhost --version")
+    print("  braiter_selfhost check  <file.bag>")
+    print("  braiter_selfhost emit-c <file.bag> [-o out.c]")
+    print("  braiter_selfhost build  [--fast|--portable] <file.bag> [-o out.exe|out.html]")
+    print("  braiter_selfhost run    [--fast|--portable] <file.bag>")
+    print("  braiter_selfhost fmt    <file.bag> [--check]")
+    print("  braiter_selfhost doc    <file.bag> [-o out.md]")
+    print("  braiter_selfhost pkg    list")
+    print("  braiter_selfhost lsp")
+    return 0
+}
+
+func defaultStem(path: text): text {
+    var slash: num = path.lastIndexOf("/")
+    var bslash: num = path.lastIndexOf("\\")
+    var start: num = slash
+    if bslash > start {
+        start = bslash
+    }
+    var base: text = path.slice(start + 1, path.length())
+    var dot: num = base.lastIndexOf(".")
+    if dot > 0 {
+        return base.slice(0, dot)
+    }
+    return base
+}
+
+func parentDir(path: text): text {
+    var slash: num = path.lastIndexOf("/")
+    var bslash: num = path.lastIndexOf("\\")
+    var idx: num = slash
+    if bslash > idx {
+        idx = bslash
+    }
+    if idx <= 0 {
+        return "."
+    }
+    return path.slice(0, idx)
+}
+
+func findRuntimeDir(): text {
+    var envRt: text = sys.env("BRAITER_RUNTIME_DIR")
+    if envRt != "" and fs.exists(envRt + "/braiter_c99_rt.h") {
+        return envRt
+    }
+    if fs.exists("runtime/braiter_c99_rt.h") {
+        return "runtime"
+    }
+    var exeDir: text = parentDir(sys.arg(0))
+    if fs.exists(exeDir + "/runtime/braiter_c99_rt.h") {
+        return exeDir + "/runtime"
+    }
+    var upDir: text = parentDir(exeDir)
+    if fs.exists(upDir + "/runtime/braiter_c99_rt.h") {
+        return upDir + "/runtime"
+    }
+    return "runtime"
+}
+
+func findBundledTccDir(): text {
+    var exeDir: text = parentDir(sys.arg(0))
+    if fs.exists(exeDir + "/tcc/tcc.exe") {
+        return exeDir + "/tcc"
+    }
+    var upDir: text = parentDir(exeDir)
+    if fs.exists(upDir + "/tcc/tcc.exe") {
+        return upDir + "/tcc"
+    }
+    if fs.exists("tools/tcc/tcc.exe") {
+        return "tools/tcc"
+    }
+    return ""
+}
+
+func compileCFileToExe(cPath: text, exePath: text, optMode: text): num {
+    fs.mkdir("dist")
+    var objPath: text = "dist/__selfhost_tmp.o"
+    var rtDir: text = findRuntimeDir()
+    var cc: text = sys.env("BRAITER_CC")
+    var genSrc: text = fs.readText(cPath)
+    var useTcc: num = 0
+    var tccDir: text = findBundledTccDir()
+
+    if cc == "tcc" {
+        useTcc = 1
+    } else if cc == "" {
+        var probe: num = sys.execCode("gcc --version >nul 2>&1")
+        if probe == 0 {
+            cc = "gcc"
+        } else if tccDir != "" {
+            useTcc = 1
+        } else {
+            cc = "gcc"
+        }
+    }
+
+    if useTcc == 1 {
+        if tccDir == "" {
+            print("[ERROR] Bundled TinyCC (tcc.exe) not found.")
+            return 1
+        }
+        var tccLibs: text = ""
+        if genSrc.contains("braiter_http_rt.h") {
+            tccLibs = tccLibs + " -lws2_32"
+        }
+        if genSrc.contains("braiter_win32_gui.h") or genSrc.contains("braiter_gl_game.h") {
+            tccLibs = tccLibs + " -lgdi32 -luser32 -lopengl32"
+        }
+        var tccDirWin: text = tccDir.replace("/", "\\")
+        var rtDirWin: text = rtDir.replace("/", "\\")
+        var cPathWin: text = cPath.replace("/", "\\")
+        var exePathWin: text = exePath.replace("/", "\\")
+        var tCmd: text = "call \"" + tccDirWin + "\\tcc.exe\" -B\"" + tccDirWin + "\" -I\"" + tccDirWin + "\\include\" -I\"" + tccDirWin + "\\include\\winapi\" -L\"" + tccDirWin + "\\lib\" -I\"" + rtDirWin + "\" \"" + cPathWin + "\" -o \"" + exePathWin + "\"" + tccLibs
+        var rcT: num = sys.execCode(tCmd)
+        if rcT != 0 {
+            print("[ERROR] TinyCC compile failed: " + tCmd)
+            return rcT
+        }
+        return 0
+    }
+
+    var extraLibs: text = " -lm -lshell32"
+    if genSrc.contains("braiter_http_rt.h") {
+        extraLibs = extraLibs + " -lws2_32"
+    }
+    if genSrc.contains("braiter_win32_gui.h") or genSrc.contains("braiter_gl_game.h") {
+        extraLibs = extraLibs + " -lgdi32 -luser32 -lopengl32"
+    }
+    var cFlags: text = "-O3 -std=c11 -march=native -flto"
+    var lFlags: text = "-O3 -flto"
+    if optMode == "portable" {
+        cFlags = "-O3 -std=c11"
+        lFlags = "-O3"
+    } else if optMode == "fast" {
+        # NaN-safe fast floating-point vectorization (explicitly keeps -fno-finite-math-only!)
+        cFlags = "-O3 -std=c11 -march=native -flto -fno-math-errno -fno-trapping-math -fassociative-math -freciprocal-math -fno-signed-zeros -fno-finite-math-only -funroll-loops"
+        lFlags = "-O3 -flto -fno-math-errno -fno-trapping-math -fassociative-math -freciprocal-math -fno-signed-zeros -fno-finite-math-only -funroll-loops"
+    }
+    # Two-step MSYS2 gcc compile & link (safe for CJK TEMP paths on Windows)
+    var cCmd: text = cc + " " + cFlags + " -I\"" + rtDir + "\" -c \"" + cPath + "\" -o \"" + objPath + "\""
+    var rc1: num = sys.execCode(cCmd)
+    if rc1 != 0 {
+        print("[ERROR] C99 compile failed: " + cCmd)
+        return rc1
+    }
+    var lCmd: text = cc + " " + lFlags + " \"" + objPath + "\" -o \"" + exePath + "\"" + extraLibs
+    var rc2: num = sys.execCode(lCmd)
+    if rc2 != 0 {
+        print("[ERROR] C99 link failed: " + lCmd)
+        return rc2
+    }
+    fs.delete(objPath)
+    return 0
+}
+
+var argc: num = sys.argc()
+if argc < 2 {
+    printUsage()
+} else {
+    var cmd: text = sys.arg(1)
+    if cmd == "--version" or cmd == "-v" {
+        print("braiter-selfhost 1.0.0 (zero-Rust, pure C99 -O3 / bundled TinyCC)")
+    } else if cmd == "check" and argc >= 3 {
+        var cfile: text = sys.arg(2)
+        var _c: text = compileToC99(cfile)
+        if cgErrCount > 0 {
+            print("[ERROR] " + cgLastErr)
+        } else {
+            print("[OK] " + cfile + " passed self-hosted checks.")
+        }
+    } else if cmd == "emit-c" and argc >= 3 {
+        var infile: text = sys.arg(2)
+        var outC: text = "dist/" + defaultStem(infile) + ".c"
+        if argc >= 5 and sys.arg(3) == "-o" {
+            outC = sys.arg(4)
+        }
+        fs.mkdir("dist")
+        var generated: text = compileToC99(infile)
+        if cgErrCount > 0 {
+            print("[ERROR] " + cgLastErr)
+        } else {
+            fs.writeText(outC, generated)
+            print("[OK] Self-hosted emitted C99 -> " + outC)
+        }
+    } else if cmd == "build" and argc >= 3 {
+        var bOpt: text = "default"
+        var bfile: text = ""
+        var outOverride: text = ""
+        var bi: num = 2
+        while bi < argc {
+            var barg: text = sys.arg(bi)
+            if barg == "--fast" {
+                bOpt = "fast"
+            } else if barg == "--portable" {
+                bOpt = "portable"
+            } else if barg == "-o" and bi + 1 < argc {
+                bi += 1
+                outOverride = sys.arg(bi)
+            } else if bfile == "" {
+                bfile = barg
+            }
+            bi += 1
+        }
+        fs.mkdir("dist")
+        if isWebDoctype(bfile) {
+            var outHtml: text = "dist/" + defaultStem(bfile) + ".html"
+            if outOverride != "" {
+                outHtml = outOverride
+            }
+            var html: text = compileWebToHtml(bfile)
+            fs.writeText(outHtml, html)
+            print("[OK] Self-hosted built ZERO-RUST web page -> " + outHtml)
+        } else {
+            var outExe: text = "dist/" + defaultStem(bfile) + ".exe"
+            if outOverride != "" {
+                outExe = outOverride
+            }
+            var tmpC: text = "dist/" + defaultStem(bfile) + ".self.c"
+            var genC: text = compileToC99(bfile)
+            if cgErrCount > 0 {
+                print("[ERROR] " + cgLastErr)
+            } else {
+                fs.writeText(tmpC, genC)
+                var rc: num = compileCFileToExe(tmpC, outExe, bOpt)
+                if rc == 0 {
+                    print("[OK] Self-hosted built ZERO-RUST native executable (" + bOpt + ") -> " + outExe)
+                }
+            }
+        }
+    } else if cmd == "run" and argc >= 3 {
+        var rOpt: text = "default"
+        var rfile: text = ""
+        var ri: num = 2
+        while ri < argc {
+            var rarg: text = sys.arg(ri)
+            if rarg == "--fast" {
+                rOpt = "fast"
+            } else if rarg == "--portable" {
+                rOpt = "portable"
+            } else if rfile == "" {
+                rfile = rarg
+            }
+            ri += 1
+        }
+        fs.mkdir("dist")
+        var rC: text = "dist/__run_tmp.c"
+        var rExe: text = "dist\\__run_tmp.exe"
+        var rGen: text = compileToC99(rfile)
+        if cgErrCount > 0 {
+            print("[ERROR] " + cgLastErr)
+        } else {
+            fs.writeText(rC, rGen)
+            var rrc: num = compileCFileToExe(rC, rExe, rOpt)
+            if rrc == 0 {
+                sys.execCode("\"" + rExe + "\"")
+            }
+        }
+    } else if cmd == "fmt" and argc >= 3 {
+        var checkFlag: bool = argc >= 4 and sys.arg(3) == "--check"
+        toolFmt(sys.arg(2), checkFlag)
+    } else if cmd == "doc" and argc >= 3 {
+        var dOut: text = ""
+        if argc >= 5 and sys.arg(3) == "-o" {
+            dOut = sys.arg(4)
+        }
+        toolDoc(sys.arg(2), dOut)
+    } else if cmd == "pkg" {
+        toolPkgList()
+    } else if cmd == "lsp" {
+        toolLsp()
+    } else {
+        printUsage()
+    }
+}

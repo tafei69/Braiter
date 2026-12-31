@@ -1,0 +1,68 @@
+<!DOCTYPE app.windows>
+ext window
+
+var name:text = "開發者"
+var count:num = 45
+var active:bool = true
+var mode:text = "均衡"
+var tab:text = "儀表板"
+var themeMode:text = "dark"
+var note:text = "歡迎使用 臻（Braiter）v0.11.0 桌面應用！\n點擊「記錄」按鈕可即時更新折線圖。"
+list history:num = [20, 35, 30, 52, 45]
+
+func clampEnergy(v:num):num {
+	return math.clamp(v, 0, 100)
+}
+
+window "臻 · Braiter v0.11.0 桌面控制台" (640 x 560):
+	theme = "dark"
+	row:
+		heading "你好，{name}！"
+		badge "模式：{mode}"
+	spacer(4)
+	tabs(bind = tab):
+		tab "儀表板":
+			card "即時能量監控":
+				label "目前能量：{count}%（已記錄 {history.length()} 筆）"
+				progress count
+				spacer(6)
+				slider "調整能量" (min = 0, max = 100, bind = count)
+				row:
+					button "+10" -> {
+						count = clampEnergy(count + 10)
+						history.add(count)
+					}
+					button "-10" -> {
+						count = clampEnergy(count - 10)
+						history.add(count)
+					}
+					button "記錄" -> {
+						history.add(count)
+					}
+					button "清除圖表" -> {
+						history.clear()
+						history.add(count)
+					}
+			spacer(8)
+			chart "能量變化趨勢" (data = history)
+			spacer(6)
+			if active:
+				code "STATUS: active=true | mode={mode} | energy={count}"
+			else:
+				badge "通知已暫停"
+		tab "設定":
+			card "使用者與介面設定":
+				input(placeholder = "輸入你的名字...", bind = name)
+				checkbox "啟用即時狀態通知" (bind = active)
+				select "運算模式" (options = ["省電", "均衡", "效能"], bind = mode)
+				separator
+				label "偏好風格："
+				row:
+					radio "深色" (value = "dark", bind = themeMode)
+					radio "淺色" (value = "light", bind = themeMode)
+		tab "筆記":
+			card "工作筆記":
+				scroll(height = 240):
+					textarea(placeholder = "在這裡記錄待辦事項或計算公式...", bind = note)
+					spacer(6)
+					label "字數：{note.length()}"

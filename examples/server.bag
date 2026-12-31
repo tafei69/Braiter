@@ -1,0 +1,9 @@
+<!DOCTYPE script>
+
+get "/api/status" (req) {
+	return "ok"
+}
+
+post "/api/notes" (req):
+	print("收到一則筆記")
+	return "created"

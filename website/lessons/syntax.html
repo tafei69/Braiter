@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+    try {
+        var s = localStorage.getItem("color-scheme");
+        if (s === "light" || s === "dark") {
+            document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+        var lp = new URLSearchParams(window.location.search).get("lang");
+        if (lp) {
+            var norm = lp.trim().toLowerCase().replace(/-/g, "_");
+            if (norm === "ar" || norm.indexOf("ar_") === 0) {
+                document.documentElement.dir = "rtl";
+                document.documentElement.lang = "ar";
+            } else if (norm === "zh_tw" || norm === "zh_hant" || norm === "zh_hk") {
+                document.documentElement.lang = "zh-Hant";
+            } else if (norm === "zh_cn" || norm === "zh_hans" || norm === "zh_sg" || norm === "zh") {
+                document.documentElement.lang = "zh-Hans";
+            } else if (["ja","es","ko","ru","en"].indexOf(norm) >= 0) {
+                document.documentElement.lang = norm;
+            }
+        }
+    } catch (_) {}
+    </script>
+    <title>02. Syntax, Types, Control Flow &amp; NaN Safety — Braiter Docs</title>
+    <meta name="description" content="An approachable full-stack native programming language with zero-burden automatic memory safety, built-in calculus/statistics, and a 272.6 KB zero-Rust self-hosted compiler.">
+    <link rel="stylesheet" href="../assets/style.css">
+    <script>window.__BRAITER_BASE__ = "../"; window.__BRAITER_PAGE__ = {"page":"lesson","chapterId":"syntax","chapterNum":"02"}; window.__BRAITER_CHAPTER_META__ = [{"id":"quickstart","num":"01","groupKey":"getting_started"},{"id":"syntax","num":"02","groupKey":"getting_started"},{"id":"containers-text","num":"03","groupKey":"getting_started"},{"id":"types-arc","num":"04","groupKey":"advanced_core"},{"id":"stdlib-concurrency","num":"05","groupKey":"advanced_core"},{"id":"math-science","num":"06","groupKey":"advanced_core"},{"id":"web","num":"07","groupKey":"fullstack"},{"id":"script","num":"08","groupKey":"fullstack"},{"id":"desktop-game","num":"09","groupKey":"desktop_game"},{"id":"ffi-pkg","num":"10","groupKey":"ecosystem"},{"id":"selfhost","num":"11","groupKey":"ecosystem"},{"id":"cli","num":"12","groupKey":"reference"}]; window.__BRAITER_SEARCH__ = [{"title":"01. Quick Start & Installation","summary":"Install the full braiter CLI or the zero-Rust self-hosted braiter_selfhost compiler, scaffold a braiter.toml project, and set up the VS Code extension.","url":"../lessons/quickstart.html","group":"Getting Started"},{"title":"02. Syntax, Types, Control Flow & NaN Safety","summary":"Covers comments, variables and constants, primitive and composite types, operators, dual block syntax, loops, functions, error handling, flexible named arguments, and mandatory NaN checks.","url":"../lessons/syntax.html","group":"Getting Started"},{"title":"03. Lists, Maps & UTF-8 Strings (list / map / text)","summary":"Complete reference for list / list:text / list\u003cbool> (with high-speed Radix Sort and pipelines), O(1) FNV-1a map, and all 18 text methods.","url":"../lessons/containers-text.html","group":"Getting Started"},{"title":"04. Structs, Generics, Enums, Closures & Memory Safety","summary":"Covers type / extend, monomorphized generics, algebraic enums with exhaustive match, first-class closures, ARC / weak, v1.0.0 zero-burden memory safety, and runtime stack traces.","url":"../lessons/types-arc.html","group":"Advanced Core"},{"title":"05. Concurrency & Production Standard Library","summary":"Covers async/await/spawn/Channel/Mutex plus built-in SQLite db.*, fs.* (with streaming), bytes.*, csv.*, toml.*, zip.*, regex.*, crypto.*, auth.*, http.*, ws.*, json.*, url.*, path.*, time.*, sys.*, process.*, and log.*.","url":"../lessons/stdlib-concurrency.html","group":"Advanced Core"},{"title":"06. Math, Statistics, Calculus & Vectors (math / ext math)","summary":"Core math.* and random() require no import. Advanced factorial n!, combinatorics, logarithms, hyperbolics, normal distributions, stat.*, calc.*, and vec.* require ext math.","url":"../lessons/math-science.html","group":"Advanced Core"},{"title":"07. Web Frontend (\u003c!DOCTYPE web>)","summary":"No \u003c> angle brackets needed. Write HTML5, SVG, reactive state, 6 bind modes, component/slot, chart, fetch, WebSocket, SPA routing, and accessibility checks.","url":"../lessons/web.html","group":"Full-Stack"},{"title":"08. Backend Server & HTTPS (\u003c!DOCTYPE script>)","summary":"Launch a multi-threaded native HTTP/HTTPS server with minimal syntax, built-in middleware, routing, form/JSON parsing, CORS, static hosting, SQL-free store, and schedulers.","url":"../lessons/script.html","group":"Full-Stack"},{"title":"09. Desktop GUI & 2D/3D Games (ext window / ext game)","summary":"Build native desktop apps with ext window (virtual tables, menubars, canvas, dialogs) and unified 2D+3D games with ext game (textures, OBJ/glTF models, audio, shadows).","url":"../lessons/desktop-game.html","group":"Desktop & Games"},{"title":"10. Modules, Package Manager & Native C FFI","summary":"Organize multi-file modules with use / pub, manage dependencies via braiter.toml / braiter.lock (SHA-256 locked), and call native .dll / .so C libraries with ext ffi.","url":"../lessons/ffi-pkg.html","group":"Ecosystem"},{"title":"11. Zero-Rust Self-Hosting, Backends & Performance","summary":"Explains the compiler frontend, Cranelift JIT/AOT, LLVM 15+ IR, pure C99 backend, 3-stage selfhost/ fixed-point verification, and NaN-safe optimization flags.","url":"../lessons/selfhost.html","group":"Ecosystem"},{"title":"12. CLI Commands, Environment Variables & Tooling","summary":"Lists every braiter and braiter_selfhost subcommand, flag, environment variable, unit-test assertion, and VS Code extension feature.","url":"../lessons/cli.html","group":"Reference"}];</script>
+    <script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content" data-i18n="ui.skipToContent">Skip to main content</a>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="site-brand" href="../index.html">
+            <span class="brand-name">braiter</span>
+            <span class="brand-ver">1.0.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria="ui.navAriaLabel">
+            <a href="../index.html" data-i18n="ui.navHome">Home</a>
+            <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a>
+            <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a>
+            <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a>
+            <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a>
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </nav>
+
+        <div class="header-tools">
+            <div class="search-wrap" role="search">
+                <label for="site-search" class="sr-only" data-i18n="ui.searchLabel">Search documentation</label>
+                <input id="site-search" class="search-input" type="search" placeholder="Search docs (Ctrl+K)" data-i18n-placeholder="ui.searchPlaceholder" autocomplete="off" aria-controls="search-dropdown" aria-expanded="false">
+                <ul id="search-dropdown" class="search-dropdown" hidden></ul>
+            </div>
+            <label for="lang-select" class="sr-only" data-i18n="ui.langLabel">Language</label>
+            <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="ui.langLabel">
+                    <option value="en">English</option>
+                    <option value="zh_tw">繁體中文</option>
+                    <option value="zh_cn">简体中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="es">Español</option>
+                    <option value="ar">العربية</option>
+                    <option value="ko">한국어</option>
+                    <option value="ru">Русский</option>
+            </select>
+            <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle light or dark color scheme" data-i18n-aria="ui.themeLabel">Dark</button>
+        </div>
+    </div>
+</header>
+
+<div class="doc-layout">
+<aside class="doc-sidebar" aria-label="Documentation table of contents" data-i18n-aria="ui.sidebarAriaLabel">
+    <section class="toc-group">
+        <h2 data-i18n="ui.sidebarOverview">Overview</h2>
+        <ul>
+            <li><a href="../index.html" data-i18n="ui.navHome">Home</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.getting_started">Getting Started</h2>
+        <ul>
+                <li><a href="../lessons/quickstart.html" data-i18n-prefix="chapters.quickstart.title" data-i18n-prefix-text="01. ">01. Quick Start &amp; Installation</a></li>
+                <li><a href="../lessons/syntax.html" aria-current="page" data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="02. ">02. Syntax, Types, Control Flow &amp; NaN Safety</a></li>
+                <li><a href="../lessons/containers-text.html" data-i18n-prefix="chapters.containers-text.title" data-i18n-prefix-text="03. ">03. Lists, Maps &amp; UTF-8 Strings (list / map / text)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.advanced_core">Advanced Core</h2>
+        <ul>
+                <li><a href="../lessons/types-arc.html" data-i18n-prefix="chapters.types-arc.title" data-i18n-prefix-text="04. ">04. Structs, Generics, Enums, Closures &amp; Memory Safety</a></li>
+                <li><a href="../lessons/stdlib-concurrency.html" data-i18n-prefix="chapters.stdlib-concurrency.title" data-i18n-prefix-text="05. ">05. Concurrency &amp; Production Standard Library</a></li>
+                <li><a href="../lessons/math-science.html" data-i18n-prefix="chapters.math-science.title" data-i18n-prefix-text="06. ">06. Math, Statistics, Calculus &amp; Vectors (math / ext math)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.fullstack">Full-Stack</h2>
+        <ul>
+                <li><a href="../lessons/web.html" data-i18n-prefix="chapters.web.title" data-i18n-prefix-text="07. ">07. Web Frontend (&lt;!DOCTYPE web&gt;)</a></li>
+                <li><a href="../lessons/script.html" data-i18n-prefix="chapters.script.title" data-i18n-prefix-text="08. ">08. Backend Server &amp; HTTPS (&lt;!DOCTYPE script&gt;)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.desktop_game">Desktop &amp; Games</h2>
+        <ul>
+                <li><a href="../lessons/desktop-game.html" data-i18n-prefix="chapters.desktop-game.title" data-i18n-prefix-text="09. ">09. Desktop GUI &amp; 2D/3D Games (ext window / ext game)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.ecosystem">Ecosystem</h2>
+        <ul>
+                <li><a href="../lessons/ffi-pkg.html" data-i18n-prefix="chapters.ffi-pkg.title" data-i18n-prefix-text="10. ">10. Modules, Package Manager &amp; Native C FFI</a></li>
+                <li><a href="../lessons/selfhost.html" data-i18n-prefix="chapters.selfhost.title" data-i18n-prefix-text="11. ">11. Zero-Rust Self-Hosting, Backends &amp; Performance</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.reference">Reference</h2>
+        <ul>
+                <li><a href="../lessons/cli.html" data-i18n-prefix="chapters.cli.title" data-i18n-prefix-text="12. ">12. CLI Commands, Environment Variables &amp; Tooling</a></li>
+        </ul>
+    </section>
+</aside>
+<main id="main-content" class="doc-main">
+<article class="doc-article">
+    <p class="breadcrumb"><a href="../index.html" data-i18n="ui.navHome">Home</a> / <span data-i18n="groups.getting_started">Getting Started</span> / <span data-i18n="ui.breadcrumbChapterPrefix">Chapter </span>02<span data-i18n="ui.breadcrumbChapterSuffix"></span></p>
+    <h1 data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="02. ">02. Syntax, Types, Control Flow &amp; NaN Safety</h1>
+    <p class="doc-lead" data-i18n="chapters.syntax.summary">Covers comments, variables and constants, primitive and composite types, operators, dual block syntax, loops, functions, error handling, flexible named arguments, and mandatory NaN checks.</p>
+    <div class="note-box">
+        <p><strong data-i18n="ui.chapterGoals">Chapter Highlights</strong></p>
+        <ul>
+            <li data-i18n="chapters.syntax.goals.0">Master var / const and all built-in types (num / int / text / bool / any / T? / func / weak)</li>
+            <li data-i18n="chapters.syntax.goals.1">Use dual block syntax (: indentation and {} braces), match, and all three loop forms</li>
+            <li data-i18n="chapters.syntax.goals.2">Understand mandatory input .NaN guards and = / : named argument syntax</li>
+        </ul>
+    </div>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.syntax.sections.0.heading">Comments, Variables, Constants &amp; String Interpolation</h2>
+        <p data-i18n="chapters.syntax.sections.0.body">Supports # line comments and /* ... */ block comments. Unannotated var defaults to any; const variables cannot be reassigned during check. Strings support both double and single quotes, inline {expr} interpolation, and \n, \t, \r, \&quot;, \&#039;, \\ escapes.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">syntax_1.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-syntax-0" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-syntax-0"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-cmt"># 單行註解</span>
+/* 多行註解 */
+<span class="tok-kw">const</span> MAX: <span class="tok-ty">num</span> = <span class="tok-num">100</span>
+<span class="tok-kw">var</span> x: <span class="tok-ty">num</span> = <span class="tok-num">10</span>
+<span class="tok-kw">var</span> n: <span class="tok-ty">int</span> = <span class="tok-num">42</span>
+<span class="tok-kw">var</span> name: <span class="tok-ty">text</span> = <span class="tok-str">&quot;臻&quot;</span>
+<span class="tok-kw">var</span> ok: <span class="tok-ty">bool</span> = <span class="tok-kw">true</span>
+<span class="tok-kw">var</span> dyn = <span class="tok-str">&quot;預設為 any，可改放任意型別&quot;</span>
+<span class="tok-kw">var</span> maybe: <span class="tok-ty">num</span>? = <span class="tok-kw">null</span>
+print(<span class="tok-str">&quot;{name} 的分數={x}，備案={maybe ?? 0}，布林={ok}&quot;</span>)</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.syntax.sections.1.heading">Dual Block Syntax, Conditionals &amp; match</h2>
+        <p data-i18n="chapters.syntax.sections.1.body">Freely mix colon-indented (:) and curly-brace ({}) blocks in the same file. match supports numbers, strings, algebraic enum variants, and else / _ wildcard branches.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">syntax_2.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-syntax-1" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-syntax-1"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">var</span> score: <span class="tok-ty">num</span> = <span class="tok-num">85</span>
+<span class="tok-kw">if</span> score &gt;= <span class="tok-num">90</span> {
+    print(<span class="tok-str">&quot;優等&quot;</span>)
+} <span class="tok-kw">else</span> <span class="tok-kw">if</span> score &gt;= <span class="tok-num">60</span>:
+    print(<span class="tok-str">&quot;及格&quot;</span>)
+<span class="tok-kw">else</span>:
+    print(<span class="tok-str">&quot;再加油&quot;</span>)
+
+<span class="tok-kw">var</span> msg: <span class="tok-ty">text</span> = score &gt;= <span class="tok-num">60</span> ? <span class="tok-str">&quot;PASS&quot;</span> : <span class="tok-str">&quot;RETRY&quot;</span>
+<span class="tok-kw">match</span> msg {
+    <span class="tok-str">&quot;PASS&quot;</span> { print(<span class="tok-str">&quot;通過&quot;</span>) }
+    <span class="tok-kw">else</span> { print(<span class="tok-str">&quot;未通過&quot;</span>) }
+}</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.syntax.sections.2.heading">Three Loop Forms &amp; break / continue</h2>
+        <p data-i18n="chapters.syntax.sections.2.body">for i in start, end, step is an inclusive range (both endpoints included), supporting positive or negative non-zero steps. Also supports for item in list, while, and infinite loop.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">syntax_3.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-syntax-2" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-syntax-2"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">var</span> sum: <span class="tok-ty">num</span> = <span class="tok-num">0</span>
+<span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-num">1</span>:
+    sum += i
+print(<span class="tok-str">&quot;1..5 總和 = {sum}&quot;</span>)
+
+<span class="tok-kw">var</span> k: <span class="tok-ty">num</span> = <span class="tok-num">0</span>
+<span class="tok-kw">loop</span> {
+    k += <span class="tok-num">1</span>
+    <span class="tok-kw">if</span> k == <span class="tok-num">2</span> { <span class="tok-kw">continue</span> }
+    <span class="tok-kw">if</span> k == <span class="tok-num">4</span> { <span class="tok-kw">break</span> }
+    print(<span class="tok-str">&quot;k={k}&quot;</span>)
+}</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.syntax.sections.3.heading">Functions, Default Parameters, Arrow Functions &amp; Error Handling</h2>
+        <p data-i18n="chapters.syntax.sections.3.body">func supports forward declarations, text parameters/returns, and default values. Single-expression functions can use arrow syntax x =&gt; expr or (a, b) =&gt; expr. Use try / catch / finally / throw for error handling.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">syntax_4.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-syntax-3" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-syntax-3"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">func</span> greet(name: <span class="tok-ty">text</span> = <span class="tok-str">&quot;訪客&quot;</span>): <span class="tok-ty">text</span> {
+    <span class="tok-kw">return</span> <span class="tok-str">&quot;你好，{name}&quot;</span>
+}
+<span class="tok-kw">var</span> dbl = x =&gt; x * <span class="tok-num">2</span>
+print(<span class="tok-str">&quot;{greet()} | {dbl(7)}&quot;</span>)
+
+<span class="tok-kw">try</span> {
+    <span class="tok-kw">throw</span> <span class="tok-str">&quot;發生測試錯誤&quot;</span>
+} <span class="tok-kw">catch</span> err {
+    print(<span class="tok-str">&quot;攔截：{err}&quot;</span>)
+} <span class="tok-kw">finally</span> {
+    print(<span class="tok-str">&quot;收尾完成&quot;</span>)
+}</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.syntax.sections.4.heading">Flexible Named Arguments &amp; Mandatory NaN Guards</h2>
+        <p data-i18n="chapters.syntax.sections.4.body">Function calls, struct constructors, and web/window attributes accept both = and : separators and allow contextual keywords like type, list, map, and for as keys (e.g. input(type: num, bind: x) and Point(x: 3, y: 4)). Explicit :num / :int variables assigned via input() must have a var.NaN check in the same block.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">syntax_5.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-syntax-4" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-syntax-4"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">var</span> abc: <span class="tok-ty">num</span> = <span class="tok-num">0</span>
+input(<span class="tok-kw">type</span>: <span class="tok-ty">num</span>, bind: abc)
+<span class="tok-kw">if</span> abc.<span class="tok-ty">NaN</span> {
+    print(<span class="tok-str">&quot;非數字輸入，已安全擋下&quot;</span>)
+} <span class="tok-kw">else</span> {
+    print(<span class="tok-str">&quot;收到：{abc}&quot;</span>)
+}</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <div class="table-wrap">
+            <table class="simple-table">
+                <caption data-i18n="chapters.syntax.tables.0.caption">Supported Types</caption>
+                <thead>
+                    <tr>
+                    <th data-i18n="chapters.syntax.tables.0.headers.0">Type</th>
+                    <th data-i18n="chapters.syntax.tables.0.headers.1">Underlying Semantics / Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>num</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.0.0">IEEE-754 double-precision float (covers integers too; C99 lowers pure-integer locals to int64_t)</td>
+                </tr>
+                <tr>
+                    <td><code>int</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.1.0">64-bit signed integer (i64 / int64_t)</td>
+                </tr>
+                <tr>
+                    <td><code>text</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.2.0">UTF-8 string (C99 uses 24-byte SSO, 256-slot Slab, and O(1) ASCII length)</td>
+                </tr>
+                <tr>
+                    <td><code>bool</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.3.0">Boolean true / false (prints 1 / 0 natively; list&lt;bool&gt; uses compact 1-byte ZgBList)</td>
+                </tr>
+                <tr>
+                    <td><code>any</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.4.0">Default dynamic type when no annotation is provided</td>
+                </tr>
+                <tr>
+                    <td><code>null / T?</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.5.0">Null and optional types (paired with ?? null-coalescing, e.g. opt ?? 0)</td>
+                </tr>
+                <tr>
+                    <td><code>undefined / NaN</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.6.0">Undefined state and NaN detection property (x.NaN)</td>
+                </tr>
+                <tr>
+                    <td><code>list&lt;T&gt; / map&lt;K, V&gt;</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.7.0">Generic and nested containers (legacy list xs:num / map m:num also supported)</td>
+                </tr>
+                <tr>
+                    <td><code>func(T1, T2): R</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.8.0">First-class functions and environment-capturing closures</td>
+                </tr>
+                <tr>
+                    <td><code>weak T</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.9.0">Weak reference type for breaking ARC reference cycles</td>
+                </tr>
+                <tr>
+                    <td><code>Task&lt;T&gt; / Channel&lt;T&gt; / Mutex&lt;T&gt;</code></td>
+                    <td data-i18n="chapters.syntax.tables.0.rows.10.0">Concurrent tasks, thread-safe channels, and mutex containers</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <div class="table-wrap">
+            <table class="simple-table">
+                <caption data-i18n="chapters.syntax.tables.1.caption">Operators</caption>
+                <thead>
+                    <tr>
+                    <th data-i18n="chapters.syntax.tables.1.headers.0">Category</th>
+                    <th data-i18n="chapters.syntax.tables.1.headers.1">Operators</th>
+                    <th data-i18n="chapters.syntax.tables.1.headers.2">Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>算術</code></td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.0.0">+ - * / % ** n!</td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.0.1">Arithmetic, modulo, exponentiation; postfix factorial n! requires ext math</td>
+                </tr>
+                <tr>
+                    <td><code>指派</code></td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.1.0">= += -= *= /= %=</td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.1.1">Assignment and compound assignment (variables and struct fields)</td>
+                </tr>
+                <tr>
+                    <td><code>比較</code></td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.2.0">== != &lt; &lt;= &gt; &gt;=</td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.2.1">== and != also compare text values by content</td>
+                </tr>
+                <tr>
+                    <td><code>邏輯 / 空值 / 三元</code></td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.3.0">and or not ?? cond ? a : b</td>
+                    <td data-i18n="chapters.syntax.tables.1.rows.3.1">Boolean logic, null coalescing, and ternary conditional expression</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <nav class="doc-pager" aria-label="Chapter pagination" data-i18n-aria="ui.pagerAriaLabel">
+        <a href="../lessons/quickstart.html" data-i18n-prefix="chapters.quickstart.title" data-i18n-prefix-text="« 01. ">« 01. Quick Start &amp; Installation</a>
+        <a href="../lessons/containers-text.html" data-i18n-prefix="chapters.containers-text.title" data-i18n-prefix-text="03. " data-i18n-suffix-text=" »">03. Lists, Maps &amp; UTF-8 Strings (list / map / text) »</a>
+    </nav>
+</article>
+</main>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p class="footer-links">
+            <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a> ·
+            <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a> ·
+            <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a> ·
+            <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a> ·
+            <a href="https://github.com/tafei69/braiter/releases/tag/v1.0.0" data-i18n="ui.footerReleases">Releases &amp; Downloads</a> ·
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </p>
+        <p class="footer-meta" data-i18n="ui.footerMeta">Braiter 1.0.0 — 100 unit tests passing · 3-stage self-hosting SHA-256 fixed point verified</p>
+    </div>
+</footer>
+
+<div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

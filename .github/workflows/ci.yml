@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build braiter-rt
+        run: cargo build -p braiter-rt --release
+      - name: Test braiter-rt
+        run: cargo test -p braiter-rt --lib
+      - name: Test braiter compiler
+        run: cargo test --lib -- --test-threads=1

@@ -1,0 +1,127 @@
+<!DOCTYPE app.windows>
+# ==========================================================
+# Braiter 1.0.0 Self-Hosted <!DOCTYPE web> HTML/CSS/JS Compiler
+# 100% written in Zheng (.bag) — ZERO Rust dependency!
+# ==========================================================
+
+func webEscapeHtml(s: text): text {
+    var r: text = s.replaceAll("&", "&amp;")
+    r = r.replaceAll("<", "&lt;")
+    r = r.replaceAll(">", "&gt;")
+    r = r.replaceAll("\"", "&quot;")
+    return r
+}
+
+func isWebDoctype(entryPath: text): bool {
+    var src: text = fs.readText(entryPath)
+    var lines: list<text> = src.split("\n")
+    var i: num = 0
+    while i < lines.length() {
+        var tr: text = lines[i].trim()
+        if tr != "" {
+            return tr.startsWith("<!DOCTYPE web")
+        }
+        i += 1
+    }
+    return false
+}
+
+func compileWebToHtml(entryPath: text): text {
+    var src: text = fs.readText(entryPath)
+    var lines: list<text> = src.split("\n")
+    var title: text = "Zheng Web App"
+    var cssHref: text = ""
+    var bodyHtml: text = ""
+    var scripts: text = ""
+    var stateJs: text = ""
+
+    var i: num = 0
+    while i < lines.length() {
+        var tr: text = lines[i].trim()
+        if tr == "" or tr.startsWith("#") or tr.startsWith("<!DOCTYPE") {
+            i += 1
+            continue
+        }
+        if tr.startsWith("title") and tr.contains("=") {
+            var q1: num = tr.indexOf("\"")
+            var q2: num = tr.lastIndexOf("\"")
+            if q1 >= 0 and q2 > q1 {
+                title = webEscapeHtml(tr.slice(q1 + 1, q2))
+            }
+            i += 1
+            continue
+        }
+        if tr.startsWith("css") and tr.contains("=") {
+            var c1: num = tr.indexOf("\"")
+            var c2: num = tr.lastIndexOf("\"")
+            if c1 >= 0 and c2 > c1 {
+                cssHref = tr.slice(c1 + 1, c2)
+            }
+            i += 1
+            continue
+        }
+        if tr.startsWith("var ") and tr.contains("=") {
+            var rest: text = tr.slice(4, tr.length()).trim()
+            stateJs = stateJs + "let " + rest + ";\n"
+            i += 1
+            continue
+        }
+        # Tag lines: tag "text" | tag.cls "text" | tag(attr="v") "text" | header: | body: | footer:
+        var tagEnd: num = tr.length()
+        var spIdx: num = tr.indexOf(" ")
+        var colIdx: num = tr.indexOf(":")
+        var parenIdx: num = tr.indexOf("(")
+        if spIdx > 0 and spIdx < tagEnd { tagEnd = spIdx }
+        if colIdx > 0 and colIdx < tagEnd { tagEnd = colIdx }
+        if parenIdx > 0 and parenIdx < tagEnd { tagEnd = parenIdx }
+        var head: text = tr.slice(0, tagEnd)
+        var tag: text = head
+        var cls: text = ""
+        var dotIdx: num = head.indexOf(".")
+        if dotIdx > 0 {
+            tag = head.slice(0, dotIdx)
+            cls = head.slice(dotIdx + 1, head.length())
+        }
+        if tag == "script" {
+            var s1: num = tr.indexOf("\"")
+            var s2: num = tr.lastIndexOf("\"")
+            if s1 >= 0 and s2 > s1 {
+                scripts = scripts + "<script src=\"" + webEscapeHtml(tr.slice(s1 + 1, s2)) + "\"></script>\n"
+            }
+            i += 1
+            continue
+        }
+        var clsAttr: text = ""
+        if cls != "" {
+            clsAttr = " class=\"" + webEscapeHtml(cls) + "\""
+        }
+        var innerTxt: text = ""
+        var tq1: num = tr.indexOf("\"")
+        var tq2: num = tr.lastIndexOf("\"")
+        if tq1 >= 0 and tq2 > tq1 {
+            innerTxt = webEscapeHtml(tr.slice(tq1 + 1, tq2))
+        }
+        if tag == "header" or tag == "body" or tag == "footer" or tag == "div" or tag == "section" or tag == "nav" or tag == "ul" {
+            bodyHtml = bodyHtml + "  <" + tag + clsAttr + ">" + innerTxt + "</" + tag + ">\n"
+        } else if tag == "h1" or tag == "h2" or tag == "h3" or tag == "h4" or tag == "h5" or tag == "h6" or tag == "p" or tag == "span" or tag == "li" or tag == "button" or tag == "a" {
+            bodyHtml = bodyHtml + "  <" + tag + clsAttr + ">" + innerTxt + "</" + tag + ">\n"
+        }
+        i += 1
+    }
+
+    var html: text = "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n"
+    html = html + "  <meta charset=\"utf-8\">\n"
+    html = html + "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+    html = html + "  <title>" + title + "</title>\n"
+    if cssHref != "" {
+        html = html + "  <link rel=\"stylesheet\" href=\"" + webEscapeHtml(cssHref) + "\">\n"
+    }
+    html = html + "</head>\n<body>\n"
+    html = html + bodyHtml
+    if stateJs != "" {
+        html = html + "<script>\n" + stateJs + "</script>\n"
+    }
+    html = html + scripts
+    html = html + "</body>\n</html>\n"
+    return html
+}

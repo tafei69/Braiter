@@ -1,0 +1,71 @@
+<!DOCTYPE app.windows>
+ext game
+
+stage "臻 2D 方塊閃避（WASD / 方向鍵移動，空白鍵衝刺，ESC 離開）" (680 x 440):
+	var px:num = 320
+	var py:num = 350
+	var ex:num = 160
+	var ey:num = 40
+	var speed:num = 190
+	var score:num = 0
+	var best:num = 0
+	var dashCd:num = 0
+
+	on start:
+		px = 320
+		py = 350
+
+	on update(dt):
+		if dashCd > 0:
+			dashCd -= dt
+		var moveSpeed:num = 270
+		if key.pressed("Space") and dashCd <= 0 {
+			moveSpeed = 900
+			dashCd = 0.6
+		}
+		if key.down("Right") or key.down("D"):
+			px += moveSpeed * dt
+		if key.down("Left") or key.down("A"):
+			px -= moveSpeed * dt
+		if key.down("Up") or key.down("W"):
+			py -= moveSpeed * dt
+		if key.down("Down") or key.down("S"):
+			py += moveSpeed * dt
+		px = math.clamp(px, 12, stage.width() - 44)
+		py = math.clamp(py, 56, stage.height() - 44)
+		ey += speed * dt
+		if ey > stage.height() {
+			ey = -36
+			ex = random(20, stage.width() - 56)
+			score += 1
+			if score > best {
+				best = score
+			}
+			speed += 10
+		}
+		if hit.rect(px, py, 32, 32, ex, ey, 36, 36) == 1 {
+			ey = -36
+			ex = random(20, stage.width() - 56)
+			score = 0
+			speed = 190
+		}
+		if mouse.clicked() and hit.pointCircle(mouse.x(), mouse.y(), px + 16, py + 16, 26) == 1 {
+			score += 1
+			if score > best {
+				best = score
+			}
+		}
+
+	on draw:
+		draw.clear("#0b1020")
+		draw.rect(0, 0, stage.width(), 44, "#111827")
+		draw.line(0, 44, stage.width(), 44, "#334155")
+		draw.text(16, 14, "SCORE: {score}  BEST: {best}  FPS: {math.round(stage.fps())}", 2, "#e2e8f0")
+		draw.rectOutline(8, 52, stage.width() - 16, stage.height() - 60, "#334155")
+		draw.ellipse(px + 16, py + 34, 18, 5, "#0f172a")
+		draw.roundRect(px, py, 32, 32, 7, "#38bdf8")
+		draw.circleOutline(px + 16, py + 16, 24, dashCd <= 0 ? "#38bdf8" : "#64748b")
+		draw.roundRect(ex, ey, 36, 36, 6, "#f43f5e")
+		draw.circle(px + 16, py + 16, 6, "#e0f2fe")
+		draw.triangle(stage.width() - 56, 34, stage.width() - 32, 34, stage.width() - 44, 12, "#fbbf24")
+		draw.pixel(px + 16, py + 16, "#0b1020")

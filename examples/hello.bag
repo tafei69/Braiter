@@ -1,0 +1,12 @@
+<!DOCTYPE app.windows>
+# 臻（Braiter）v0.1.0 原生示範程式
+const MAX_STEP:num = 5
+var temp:num = 0
+
+print("你好，臻（Braiter）！")
+for step in 1, MAX_STEP, 1:
+	print("執行步驟")
+
+if temp.NaN {
+	print("偵測到非數字輸入")
+}

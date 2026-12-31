@@ -1,0 +1,40 @@
+<!DOCTYPE app.windows>
+ext ffi
+
+var libc: num = ffi.open("ucrtbase.dll")
+assert(libc > 0)
+
+var fnStrlen: num = ffi.sym(libc, "strlen")
+assert(fnStrlen > 0)
+var sLen: num = ffi.callNum(fnStrlen, "s->i", "hello zheng")
+assertEq(sLen, 11)
+
+var fnAbs: num = ffi.sym(libc, "abs")
+var aVal: num = ffi.callNum(fnAbs, "i->i", -42)
+assertEq(aVal, 42)
+
+var fnSqrt: num = ffi.sym(libc, "sqrt")
+var rVal: num = ffi.callNum(fnSqrt, "d->d", 81.0)
+assertEq(rVal, 9)
+
+var fnPow: num = ffi.sym(libc, "pow")
+var pVal: num = ffi.callNum(fnPow, "dd->d", 2.0, 10.0)
+assertEq(pVal, 1024)
+
+var buf: num = ffi.alloc(64)
+assert(buf > 0)
+ffi.writeText(buf, "FFI OK")
+var readBack: text = ffi.readText(buf)
+assert(readBack == "FFI OK")
+var bufLen: num = ffi.callNum(fnStrlen, "p->i", buf)
+assertEq(bufLen, 6)
+ffi.free(buf)
+
+var k32: num = ffi.open("kernel32.dll")
+var fnTick: num = ffi.sym(k32, "GetTickCount64")
+var ticks: num = ffi.callNum(fnTick, "->u")
+assert(ticks > 0)
+
+ffi.close(k32)
+ffi.close(libc)
+print("FFI_DEMO_PASS strlen={sLen} abs={aVal} sqrt={rVal} pow={pVal} ticks={ticks}")

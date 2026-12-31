@@ -1,0 +1,20 @@
+[package]
+name = "braiter-rt"
+version = "1.0.0"
+edition = "2021"
+description = "Unified native runtime (JIT & AOT staticlib/cdylib) for Braiter (.bag)"
+
+[lib]
+name = "braiter_rt"
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow"] }
+minifb = "0.29"
+regex = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+native-tls = "0.2"
+tungstenite = { version = "0.24", features = ["native-tls"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+fontdue = "0.9"

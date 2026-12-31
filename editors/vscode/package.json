@@ -1,0 +1,144 @@
+{
+  "name": "braiter",
+  "displayName": "Braiter Language Support (.bag)",
+  "description": "Syntax highlighting, snippets, live diagnostics, and one-click run/build for the Braiter (.bag) programming language.",
+  "version": "1.0.0",
+  "publisher": "tafei69",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tafei69/braiter.git"
+  },
+  "homepage": "https://tafei69.github.io/braiter/",
+  "bugs": {
+    "url": "https://github.com/tafei69/braiter/issues"
+  },
+  "keywords": [
+    "braiter",
+    "bag",
+    "programming-language",
+    "compiler",
+    "c99",
+    "native"
+  ],
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:braiter"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "braiter",
+        "aliases": [
+          "Braiter",
+          "bag"
+        ],
+        "extensions": [
+          ".bag"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "braiter",
+        "scopeName": "source.braiter",
+        "path": "./syntaxes/braiter.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "braiter",
+        "path": "./snippets/braiter.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "braiter.runFile",
+        "title": "Braiter: Run Current File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "braiter.buildFile",
+        "title": "Braiter: Build Current File",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "braiter.checkFile",
+        "title": "Braiter: Check Current File",
+        "icon": "$(check)"
+      },
+      {
+        "command": "braiter.debugFile",
+        "title": "Braiter: Debug Current File",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "braiter.restartLsp",
+        "title": "Braiter: Restart Language Server"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "braiter",
+        "label": "Braiter Debugger (.bag)",
+        "languages": [
+          "braiter"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Path to the .bag source file to debug",
+                "default": "${file}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Stop at the first line of the program",
+                "default": false
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "braiter",
+            "request": "launch",
+            "name": "Debug Braiter File",
+            "program": "${file}",
+            "stopOnEntry": false
+          }
+        ]
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "braiter.runFile",
+          "when": "resourceLangId == braiter",
+          "group": "navigation@1"
+        },
+        {
+          "command": "braiter.buildFile",
+          "when": "resourceLangId == braiter",
+          "group": "navigation@2"
+        }
+      ]
+    }
+  }
+}

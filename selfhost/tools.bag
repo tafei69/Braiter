@@ -1,0 +1,152 @@
+<!DOCTYPE app.windows>
+# ==========================================================
+# Braiter 1.0.0 Self-Hosted Developer Tools (fmt, doc, test, pkg, lsp)
+# 100% written in Zheng (.bag) — ZERO Rust dependency!
+# ==========================================================
+
+func toolFmt(path: text, checkOnly: bool): num {
+    var src: text = fs.readText(path)
+    var lines: list<text> = src.split("\n")
+    var out: text = ""
+    var depth: num = 0
+    var i: num = 0
+    while i < lines.length() {
+        var tr: text = lines[i].trim()
+        if tr.startsWith("}") and depth > 0 {
+            depth -= 1
+        }
+        var pad: text = ""
+        var d: num = 0
+        while d < depth {
+            pad = pad + "    "
+            d += 1
+        }
+        if tr != "" {
+            out = out + pad + tr + "\n"
+        } else {
+            out = out + "\n"
+        }
+        if tr.endsWith("{") {
+            depth += 1
+        }
+        i += 1
+    }
+    if checkOnly {
+        if out == src {
+            print("[OK] " + path + " is properly formatted.")
+            return 0
+        }
+        print("[NEEDS FMT] " + path)
+        return 1
+    }
+    fs.writeText(path, out)
+    print("[OK] Formatted " + path)
+    return 0
+}
+
+func toolDoc(path: text, outPath: text): num {
+    var src: text = fs.readText(path)
+    var lines: list<text> = src.split("\n")
+    var md: text = "# API Reference — `" + path + "`\n\n"
+    var pendingDoc: text = ""
+    var i: num = 0
+    while i < lines.length() {
+        var tr: text = lines[i].trim()
+        if tr.startsWith("###") {
+            var docLine: text = tr.slice(3, tr.length()).trim()
+            if pendingDoc != "" {
+                pendingDoc = pendingDoc + " " + docLine
+            } else {
+                pendingDoc = docLine
+            }
+        } else if tr.startsWith("pub func ") or tr.startsWith("pub type ") {
+            var sig: text = tr
+            var ob: num = sig.indexOf("{")
+            if ob > 0 {
+                sig = sig.slice(0, ob).trim()
+            }
+            md = md + "## `" + sig + "`\n\n"
+            if pendingDoc != "" {
+                md = md + pendingDoc + "\n\n"
+                pendingDoc = ""
+            }
+        } else if tr != "" {
+            pendingDoc = ""
+        }
+        i += 1
+    }
+    if outPath != "" {
+        fs.writeText(outPath, md)
+        print("[OK] Generated API docs -> " + outPath)
+    } else {
+        print(md)
+    }
+    return 0
+}
+
+func toolPkgList(): num {
+    if fs.exists("braiter.lock") == 1 {
+        var lock: text = fs.readText("braiter.lock")
+        var lines: list<text> = lock.split("\n")
+        var curName: text = ""
+        var curSrc: text = ""
+        var i: num = 0
+        while i < lines.length() {
+            var tr: text = lines[i].trim()
+            if tr.startsWith("name = \"") {
+                curName = tr.slice(8, tr.length() - 1)
+            } else if tr.startsWith("source = \"") {
+                curSrc = tr.slice(10, tr.length() - 1)
+            } else if tr.startsWith("sha256 = \"") {
+                var h: text = tr.slice(10, tr.length() - 1)
+                print("  " + curName + " — " + curSrc + " [" + h.slice(0, 12) + "]")
+            }
+            i += 1
+        }
+        return 0
+    }
+    print("(no braiter.lock found)")
+    return 0
+}
+
+func toolLspSend(jsonBody: text): num {
+    var hdr: text = "Content-Length: " + toText(jsonBody.length()) + "\n\n" + jsonBody
+    sys.printRaw(hdr)
+    return 0
+}
+
+func toolLsp(): num {
+    var lb: text = "{"
+    var rb: text = "}"
+    var running: bool = true
+    while running {
+        var contentLen: num = 0
+        var headerDone: bool = false
+        while not headerDone {
+            var ln: text = sys.readLine()
+            if ln == "__ZHENG_EOF__" {
+                return 0
+            }
+            if ln == "" {
+                headerDone = true
+            } else if ln.startsWith("Content-Length:") {
+                var valS: text = ln.slice(15, ln.length()).trim()
+                contentLen = toNum(valS)
+            }
+        }
+        if contentLen <= 0 {
+            continue
+        }
+        var body: text = sys.readExact(contentLen)
+        if body.contains("\"initialize\"") {
+            var initResp: text = lb + "\"jsonrpc\":\"2.0\",\"id\":1,\"result\":" + lb + "\"capabilities\":" + lb + "\"textDocumentSync\":1,\"hoverProvider\":true,\"completionProvider\":" + lb + rb + rb + ",\"serverInfo\":" + lb + "\"name\":\"braiter-selfhost-lsp\",\"version\":\"1.0.0\"" + rb + rb + rb
+            toolLspSend(initResp)
+        } else if body.contains("\"shutdown\"") {
+            var shutResp: text = lb + "\"jsonrpc\":\"2.0\",\"id\":2,\"result\":null" + rb
+            toolLspSend(shutResp)
+        } else if body.contains("\"exit\"") {
+            running = false
+        }
+    }
+    return 0
+}

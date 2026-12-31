@@ -1,0 +1,980 @@
+{
+  "code": "en",
+  "htmlLang": "en",
+  "dir": "ltr",
+  "label": "English",
+  "meta": {
+    "siteTitleHome": "Braiter 1.0.0 — Official Documentation",
+    "siteTitleLessonSuffix": "Braiter Docs",
+    "siteTitleNotFound": "404 — Braiter",
+    "tagline": "An approachable full-stack native programming language with zero-burden automatic memory safety, built-in calculus/statistics, and a 272.6 KB zero-Rust self-hosted compiler."
+  },
+  "ui": {
+    "skipToContent": "Skip to main content",
+    "navHome": "Home",
+    "navQuickstart": "Quick Start",
+    "navSyntax": "Syntax",
+    "navStdlib": "Stdlib",
+    "navCli": "CLI",
+    "navGithub": "GitHub",
+    "navAriaLabel": "Primary navigation",
+    "sidebarAriaLabel": "Documentation table of contents",
+    "sidebarOverview": "Overview",
+    "searchLabel": "Search documentation",
+    "searchPlaceholder": "Search docs (Ctrl+K)",
+    "searchEmpty": "No matching documentation entries found.",
+    "themeLabel": "Toggle light or dark color scheme",
+    "themeToLight": "Light",
+    "themeToDark": "Dark",
+    "langLabel": "Language",
+    "copyBtn": "Copy",
+    "copyOk": "Copied",
+    "copyFail": "Copy failed; select manually",
+    "chapterGoals": "Chapter Highlights",
+    "breadcrumbChapterPrefix": "Chapter ",
+    "breadcrumbChapterSuffix": "",
+    "backHome": "Back to Home »",
+    "pagerAriaLabel": "Chapter pagination",
+    "footerReleases": "Releases & Downloads",
+    "footerMeta": "Braiter 1.0.0 — 100 unit tests passing · 3-stage self-hosting SHA-256 fixed point verified",
+    "notFoundTitle": "404 Page Not Found",
+    "notFoundBody": "The URL you visited does not exist.",
+    "notFoundHome": "Back to Home",
+    "notFoundStart": "Quick Start",
+    "codeLabelShell": "PowerShell"
+  },
+  "groups": {
+    "getting_started": "Getting Started",
+    "advanced_core": "Advanced Core",
+    "fullstack": "Full-Stack",
+    "desktop_game": "Desktop & Games",
+    "ecosystem": "Ecosystem",
+    "reference": "Reference"
+  },
+  "home": {
+    "heroTitle": "The Braiter Programming Language",
+    "heroDesc": "Supports both colon-indented and curly-brace blocks. Switch the first line <!DOCTYPE ...> to compile native programs, static websites, HTTP/HTTPS servers, or 2D/3D games.",
+    "heroLinkQuickstart": "Quick Start & Install",
+    "heroLinkSyntax": "Syntax Manual",
+    "heroLinkStdlib": "Standard Library",
+    "heroLinkSource": "GitHub Source",
+    "newsTitle": "Latest Releases",
+    "featuresTitle": "Key Features",
+    "feat1Term": "Native Performance",
+    "feat1Def": "Compiles to native machine code via the C99 backend (-O3 -march=native -flto) producing ~60 KB binaries. The zero-Rust self-hosted compiler braiter_selfhost is only 272.6 KB with zero GC pauses.",
+    "feat2Term": "Zero-Syntax-Burden Memory Safety",
+    "feat2Def": "No lifetime annotations required. Compile-time checks catch Use-After-Free, Double-Free, Data Races, Iterator Invalidation, and ARC strong reference cycles; runtime adds Checked Alloc and multi-path RAII auto-release.",
+    "feat3Term": "Beginner-Friendly Guardrails",
+    "feat3Def": "No semicolons required; freely mix : indentation and {} braces. Named arguments accept both = and : (e.g. input(type: num, bind: x)). Numeric input enforces x.NaN checks, and UTF-8 .length() counts true characters.",
+    "feat4Term": "Full-Stack & Scientific Extensions",
+    "feat4Def": "Built-in <!DOCTYPE web>, multi-threaded script HTTPS backend, SQLite database, plus opt-in ext math (factorials, stats, calculus), ext window, ext game, and ext ffi.",
+    "benchTitle": "Benchmarks",
+    "benchEnvNote": "Same machine: Intel i7-1165G7 / Windows 11 / single-threaded; all languages verified against identical checksums. Go / Java / C# are not installed and therefore excluded.",
+    "bench1Title": "1. Compute Benchmark (Prime Sieve + 10M Float Loop + 50K ARC Strings)",
+    "bench1Headers": [
+      "Runtime",
+      "Primes (ms)",
+      "Float (ms)",
+      "ARC (ms)",
+      "Total (ms)"
+    ],
+    "bench2Title": "2. 100M Number Sort (Checksum: 30,1073770801,2147483635)",
+    "bench2Headers": [
+      "Language / Implementation",
+      "Array Memory",
+      "Sort Time"
+    ],
+    "fixedPointLabel": "3-Stage Self-Hosting Fixed-Point SHA-256: ",
+    "manualTitle": "Complete Reference Manual (12 Chapters)",
+    "asideAriaLabel": "Version and related links",
+    "asideVersionTitle": "Current Release",
+    "asideSelfhost": "Self-hosted compiler: 278.6 KB (zero Rust)",
+    "asideTests": "Unit tests: 100 / 100 passing",
+    "asideFuzz": "Fuzz matrix: 2062 cases passing",
+    "asideInstaller": "Installer: BraiterSetup-1.0.0-win-x64.exe",
+    "asideLinksTitle": "Quick Links",
+    "asideLinkReleases": "GitHub Releases v1.0.0 Downloads",
+    "asideLinkWinget": "Winget: winget install braiter",
+    "asideTargetsTitle": "Four Document Targets",
+    "asideTargetWin": "Windows native executables",
+    "asideTargetLinux": "Linux native executables",
+    "asideTargetWeb": "Web frontend (HTML/CSS/JS)",
+    "asideTargetscript": "HTTP/HTTPS backend server",
+    "asideExtTitle": "Official Extensions",
+    "asideExtMath": "Factorials, statistics, calculus, vectors",
+    "asideExtWindow": "Native desktop GUI framework",
+    "asideExtGame": "Unified 2D + 3D game engine",
+    "asideExtFfi": "Direct native C library calls"
+  },
+  "releases": [
+    {
+      "summary": "Initial Braiter v1.0.0 release (.bag files, <!DOCTYPE script>): zero-external-toolchain Windows PE64 linker + braiter_rt.dll, bundled TinyCC fallback (1.6 MB), zero-burden automatic memory safety, 3-tier IEEE-754 Radix Sort (100M in 2.79 s), 3-stage self-hosting fixed point, and 8-language documentation."
+    }
+  ],
+  "benchmarks": [
+    {
+      "runtime": "Braiter 1.0.0 (--fast, NaN-safe AVX2)"
+    },
+    {
+      "runtime": "Braiter 1.0.0 (Default Strict IEEE)"
+    },
+    {
+      "runtime": "JavaScript (Deno / V8)"
+    },
+    {
+      "runtime": "JavaScript (Bun / JSC)"
+    },
+    {
+      "runtime": "Python 3"
+    }
+  ],
+  "sortBenchmarks": [
+    {
+      "impl": "C++ hand-written uint32_t LSD Radix Sort",
+      "mem": "800 MB",
+      "time": "1.64 s"
+    },
+    {
+      "impl": "Braiter 1.0.0 arr.sort() (IEEE-754 Radix Sort)",
+      "mem": "800 MB",
+      "time": "2.79 s (worst-case 64-bit float: 3.38 s)"
+    },
+    {
+      "impl": "Rust 1.100 Vec<i32>::sort_unstable()",
+      "mem": "400 MB",
+      "time": "2.94 s"
+    },
+    {
+      "impl": "Rust 1.100 Vec<f64>::sort_unstable_by(f64::total_cmp)",
+      "mem": "800 MB",
+      "time": "5.33 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort on int32_t",
+      "mem": "400 MB",
+      "time": "14.67 s"
+    },
+    {
+      "impl": "C++ (GCC 16) std::sort on double",
+      "mem": "800 MB",
+      "time": "18.91 s"
+    }
+  ],
+  "chapters": {
+    "quickstart": {
+      "title": "Quick Start & Installation",
+      "summary": "Install the full braiter CLI or the zero-Rust self-hosted braiter_selfhost compiler, scaffold a braiter.toml project, and set up the VS Code extension.",
+      "goals": [
+        "Understand the difference between braiter (full Rust CLI) and braiter_selfhost (272.6 KB zero-Rust compiler)",
+        "Use braiter init / check / run / build / dev to create and run projects",
+        "Install the VS Code extension tafei69.braiter@1.0.0 (LSP + DAP + contextual highlighting)"
+      ],
+      "sections": [
+        {
+          "heading": "Install from Source or Use the Zero-Rust Release",
+          "body": "Running regular .bag programs does not require Rust: use the Windows installer (BraiterSetup-1.0.0-win-x64.exe), Winget (winget install braiter), or the portable braiter_selfhost.exe with gcc. To modify the compiler or use Cranelift JIT, DAP, eframe GUI, and built-in SQLite, install the full CLI via Cargo."
+        },
+        {
+          "heading": "Create & Run Your First Project",
+          "body": "When braiter.toml exists in the project root, check / run / build can omit the file path and automatically read the entry field."
+        },
+        {
+          "heading": "Standard braiter.toml Configuration",
+          "body": "braiter.toml defines the project name, version, entry point, target document type, default extensions, and dependencies."
+        },
+        {
+          "heading": "Your First Hello World Program",
+          "body": "Every .bag file must start with a <!DOCTYPE ...> declaration on line 1. Top-level code executes directly with no func main() and no semicolons required."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "Four Document Target Declarations (Required on Line 1)",
+          "headers": [
+            "Declaration",
+            "Target",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Windows native executable",
+              "Supports braiter run (JIT) and braiter build (MSVC / C99 .exe)"
+            ],
+            [
+              "Linux native executable",
+              "Emits C99 / Linux ELF or LLVM 15+ IR (.ll)"
+            ],
+            [
+              "Web frontend",
+              "Compiles to zero-framework HTML / CSS / JS with automatic XSS escaping"
+            ],
+            [
+              "Web backend server",
+              "Built-in multi-threaded HTTP/HTTPS server, routing, and persistent store"
+            ]
+          ]
+        }
+      ]
+    },
+    "syntax": {
+      "title": "Syntax, Types, Control Flow & NaN Safety",
+      "summary": "Covers comments, variables and constants, primitive and composite types, operators, dual block syntax, loops, functions, error handling, flexible named arguments, and mandatory NaN checks.",
+      "goals": [
+        "Master var / const and all built-in types (num / int / text / bool / any / T? / func / weak)",
+        "Use dual block syntax (: indentation and {} braces), match, and all three loop forms",
+        "Understand mandatory input .NaN guards and = / : named argument syntax"
+      ],
+      "sections": [
+        {
+          "heading": "Comments, Variables, Constants & String Interpolation",
+          "body": "Supports # line comments and /* ... */ block comments. Unannotated var defaults to any; const variables cannot be reassigned during check. Strings support both double and single quotes, inline {expr} interpolation, and \\n, \\t, \\r, \\\", \\', \\\\ escapes."
+        },
+        {
+          "heading": "Dual Block Syntax, Conditionals & match",
+          "body": "Freely mix colon-indented (:) and curly-brace ({}) blocks in the same file. match supports numbers, strings, algebraic enum variants, and else / _ wildcard branches."
+        },
+        {
+          "heading": "Three Loop Forms & break / continue",
+          "body": "for i in start, end, step is an inclusive range (both endpoints included), supporting positive or negative non-zero steps. Also supports for item in list, while, and infinite loop."
+        },
+        {
+          "heading": "Functions, Default Parameters, Arrow Functions & Error Handling",
+          "body": "func supports forward declarations, text parameters/returns, and default values. Single-expression functions can use arrow syntax x => expr or (a, b) => expr. Use try / catch / finally / throw for error handling."
+        },
+        {
+          "heading": "Flexible Named Arguments & Mandatory NaN Guards",
+          "body": "Function calls, struct constructors, and web/window attributes accept both = and : separators and allow contextual keywords like type, list, map, and for as keys (e.g. input(type: num, bind: x) and Point(x: 3, y: 4)). Explicit :num / :int variables assigned via input() must have a var.NaN check in the same block."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "Supported Types",
+          "headers": [
+            "Type",
+            "Underlying Semantics / Notes"
+          ],
+          "rows": [
+            [
+              "IEEE-754 double-precision float (covers integers too; C99 lowers pure-integer locals to int64_t)"
+            ],
+            [
+              "64-bit signed integer (i64 / int64_t)"
+            ],
+            [
+              "UTF-8 string (C99 uses 24-byte SSO, 256-slot Slab, and O(1) ASCII length)"
+            ],
+            [
+              "Boolean true / false (prints 1 / 0 natively; list<bool> uses compact 1-byte ZgBList)"
+            ],
+            [
+              "Default dynamic type when no annotation is provided"
+            ],
+            [
+              "Null and optional types (paired with ?? null-coalescing, e.g. opt ?? 0)"
+            ],
+            [
+              "Undefined state and NaN detection property (x.NaN)"
+            ],
+            [
+              "Generic and nested containers (legacy list xs:num / map m:num also supported)"
+            ],
+            [
+              "First-class functions and environment-capturing closures"
+            ],
+            [
+              "Weak reference type for breaking ARC reference cycles"
+            ],
+            [
+              "Concurrent tasks, thread-safe channels, and mutex containers"
+            ]
+          ]
+        },
+        {
+          "caption": "Operators",
+          "headers": [
+            "Category",
+            "Operators",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "+ - * / % ** n!",
+              "Arithmetic, modulo, exponentiation; postfix factorial n! requires ext math"
+            ],
+            [
+              "= += -= *= /= %=",
+              "Assignment and compound assignment (variables and struct fields)"
+            ],
+            [
+              "== != < <= > >=",
+              "== and != also compare text values by content"
+            ],
+            [
+              "and or not ?? cond ? a : b",
+              "Boolean logic, null coalescing, and ternary conditional expression"
+            ]
+          ]
+        }
+      ]
+    },
+    "containers-text": {
+      "title": "Lists, Maps & UTF-8 Strings (list / map / text)",
+      "summary": "Complete reference for list / list:text / list<bool> (with high-speed Radix Sort and pipelines), O(1) FNV-1a map, and all 18 text methods.",
+      "goals": [
+        "Master dynamic lists, string lists, 1-byte boolean lists, list.reserve(n), and list.sort()",
+        "Use O(1) FNV-1a hash-table operations on map",
+        "Use UTF-8 string methods, conversion helpers, and typeof(x)"
+      ],
+      "sections": [
+        {
+          "heading": "Lists & v1.0.0 High-Speed Sorting",
+          "body": "list supports literal initialization, bounds-checked indexing, reserve(n) pre-allocation, and higher-order pipelines. When initializing from an expression such as split(), write var lines: list<text> = src.split(\"\\n\"). Both C99 and Rust runtimes use a 3-tier hybrid sort for list.sort(): Insertion Sort for small arrays, Introsort for medium/OOM fallback, and 8-bit Skip-Pass IEEE-754 LSD Radix Sort for n >= 2048; list<bool> uses a 256-bucket memset Counting Sort."
+        },
+        {
+          "heading": "Maps",
+          "body": "The C99 backend implements map as a 64-bit FNV-1a open-addressing hash table (power-of-two capacity, tombstone deletion, 70% load-factor rehash) with O(1) lookups and updates. Use single quotes around map keys inside double-quoted interpolation."
+        },
+        {
+          "heading": "UTF-8 Strings (text) & Conversion Helpers",
+          "body": "text.length() counts true UTF-8 characters rather than bytes so CJK and ASCII mix accurately. Conversion helpers include toText(n), toNum(s), and typeof(x)."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "All list / list<text> / list<bool> Methods",
+          "headers": [
+            "Method",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Append an element; remove and return the last element"
+            ],
+            [
+              "Remove and return the first element; insert at the beginning"
+            ],
+            [
+              "Read the first or last element"
+            ],
+            [
+              "Get length, clear elements, or pre-allocate capacity"
+            ],
+            [
+              "Check membership (bool) or return index (-1 if missing)"
+            ],
+            [
+              "Extract a sublist; join elements with a separator string"
+            ],
+            [
+              "Sort in place (IEEE-754 Radix/Introsort; Counting Sort for bool) and reverse"
+            ],
+            [
+              "Higher-order map, filter, and reduce (supports arrow functions x => ...)"
+            ],
+            [
+              "Find first matching element, test if any matches, or test if all match"
+            ]
+          ]
+        },
+        {
+          "caption": "All map Methods",
+          "headers": [
+            "Method",
+            "Description"
+          ],
+          "rows": [
+            [
+              "O(1) read and write (missing keys return default value)"
+            ],
+            [
+              "Check if a key exists; remove a specified key"
+            ],
+            [
+              "Return sorted key list (list<text>), entry count, or clear the map"
+            ]
+          ]
+        },
+        {
+          "caption": "All text Methods & Global Conversions",
+          "headers": [
+            "Method / Function",
+            "Description"
+          ],
+          "rows": [
+            [
+              "UTF-8 character count; retrieve the i-th character"
+            ],
+            [
+              "Uppercase, lowercase, and trim leading/trailing whitespace"
+            ],
+            [
+              "Extract substring; split into list<text>"
+            ],
+            [
+              "First or last occurrence index (-1 if not found)"
+            ],
+            [
+              "Contains, prefix, and suffix checks (returns bool)"
+            ],
+            [
+              "Replace matching substrings"
+            ],
+            [
+              "Repeat string and left/right padding"
+            ],
+            [
+              "Convert between text/num and query runtime type name"
+            ]
+          ]
+        }
+      ]
+    },
+    "types-arc": {
+      "title": "Structs, Generics, Enums, Closures & Memory Safety",
+      "summary": "Covers type / extend, monomorphized generics, algebraic enums with exhaustive match, first-class closures, ARC / weak, v1.0.0 zero-burden memory safety, and runtime stack traces.",
+      "goals": [
+        "Design extensible type / extend definitions and generic Box<T> / func id<T>",
+        "Destructure algebraic enums with exhaustive match",
+        "Understand ARC / weak and the 5 zero-annotation memory-safety guarantees in v1.0.0"
+      ],
+      "sections": [
+        {
+          "heading": "Structs (type), Method Extensions (extend) & Generic Monomorphization",
+          "body": "type supports both brace and indented declarations; constructors accept named (= or :) and positional arguments. extend attaches methods (fields accessed via this). Generic structs and functions are monomorphized at compile time with zero boxing overhead."
+        },
+        {
+          "heading": "Algebraic Enums, Exhaustive match & Closures",
+          "body": "enum variants can carry typed fields, and match enforces exhaustiveness at compile time. First-class closures capture variables from enclosing scopes."
+        },
+        {
+          "heading": "ARC, Weak References & Runtime Stack Traces",
+          "body": "Braiter manages heap memory automatically via GC-pause-free ARC, providing weak(obj) and w.upgrade() to break cycles. Division/modulo by zero, out-of-bounds indexing, null dereferences, and uncaught throws report exact .bag file, line, column, and call stack traces."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "Five Zero-Burden Automatic Memory-Safety Protections in v1.0.0 (No 'a Lifetimes)",
+          "headers": [
+            "Protection",
+            "Layer",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Compile-time (checker.rs)",
+              "Tracks arc.release(x) and ffi.free(p); blocks use-after-free, double-free, and releasing outer vars inside loops (re-assignment or loop-local release allowed)"
+            ],
+            [
+              "Compile-time (checker.rs)",
+              "Blocks mutating outer variables or capturing non-Send mutable containers (list/map/structs) inside spawn { ... }; use const / Mutex<T> / Channel<T>"
+            ],
+            [
+              "Compile-time (checker.rs)",
+              "Blocks add/pop/clear/sort/reverse/shift/unshift/remove or reassigning arr while iterating for x in arr"
+            ],
+            [
+              "Compile-time (checker.rs)",
+              "Errors on cross-struct strong cycles (A <-> B) requiring weak; warns on direct self-referential strong fields"
+            ],
+            [
+              "Runtime (C99 backend)",
+              "zg_xmalloc/zg_xcalloc/zg_xrealloc_arr overflow & OOM checks; early-return RAII auto-release for non-escaping list/map; auto ZG_MULTITHREADED for script/spawn"
+            ]
+          ]
+        },
+        {
+          "caption": "ARC Control API",
+          "headers": [
+            "API",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Create a weak reference; returns the object if alive, otherwise null"
+            ],
+            [
+              "Manually retain or release reference count (freed when reaching zero)"
+            ],
+            [
+              "Inspect strong count, weak count, and total live ARC objects"
+            ]
+          ]
+        }
+      ]
+    },
+    "stdlib-concurrency": {
+      "title": "Concurrency & Production Standard Library",
+      "summary": "Covers async/await/spawn/Channel/Mutex plus built-in SQLite db.*, fs.* (with streaming), bytes.*, csv.*, toml.*, zip.*, regex.*, crypto.*, auth.*, http.*, ws.*, json.*, url.*, path.*, time.*, sys.*, process.*, and log.*.",
+      "goals": [
+        "Write multi-threaded tasks that pass static Data Race checking",
+        "Use built-in SQLite, file streaming, binary buffers, and ZIP archives",
+        "Call HTTPS/TLS clients, WebSockets, JWT auth, and password hashing"
+      ],
+      "sections": [
+        {
+          "heading": "async / await / spawn / Channel / Mutex",
+          "body": "Inside spawn, only const, Task, Channel<T>, and Mutex<T> may be accessed, eliminating data races at compile time. Channel provides thread-safe message passing and Mutex provides atomic update(x => ...)."
+        },
+        {
+          "heading": "Built-in SQLite (db.*) & Transactions",
+          "body": "No external database required. Open db.open(\":memory:\") or a file path to run parameterized SQL queries and ACID transactions (begin / commit / rollback). The handle type is Db."
+        },
+        {
+          "heading": "Files, Binary Data, Structured Formats & Networking",
+          "body": "Includes UTF-8 file I/O, chunked streaming, bytes buffers, CSV/TOML/JSON parsers, ZIP archives, HTTPS/TLS requests, and bidirectional WebSockets."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "Concurrency API",
+          "headers": [
+            "Syntax / Method",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Declare async functions, spawn lightweight tasks, and await Task<R> results"
+            ],
+            [
+              "send(v), recv(), tryRecv(), close()"
+            ],
+            [
+              "get(), set(v), update(x => ...)"
+            ]
+          ]
+        },
+        {
+          "caption": "Complete Production Standard Library Modules",
+          "headers": [
+            "Module",
+            "Methods"
+          ],
+          "rows": [
+            [
+              "open, exec, execParams, query, queryParams, queryScalar / scalar, queryNum, begin, commit, rollback, close"
+            ],
+            [
+              "readText, writeText, appendText, exists, delete, mkdir, listDir, openRead, openWrite, readChunk, writeChunk, close"
+            ],
+            [
+              "new, fromText, toText, toHex, fromHex, readFile, writeFile, len, get, set, push, concat, slice"
+            ],
+            [
+              "json.{get, has, pretty, valid}; csv.{parse, rowCount, readFile}; toml.{get, toJson}"
+            ],
+            [
+              "create, addText, readText, list"
+            ],
+            [
+              "test(pat, s), find(pat, s), replace(pat, s, rep), count(pat, s)"
+            ],
+            [
+              "uuid, sha256, hmac(key, msg), token(bytes), base64Encode, base64Decode"
+            ],
+            [
+              "sign(payload, secret), verify(bearerOrJwt, secret), hashPassword(pw), verifyPassword(pw, hash)"
+            ],
+            [
+              "get, post, put, delete, request(method, url, body, headers), status"
+            ],
+            [
+              "connect(url), send(ws, msg), recv(ws), close(ws), startEchoServer(port)"
+            ],
+            [
+              "url.{encode, decode}; path.{join, ext, name, dir}; log.{info, warn, error}"
+            ],
+            [
+              "now, ms, iso, year, month, day, hour, minute, second, format(\"YYYY/MM/DD HH:mm:ss\")"
+            ],
+            [
+              "sys.{os, cwd, env, sleep, exec, execCode, argc, arg, readLine, readExact, printRaw}; process.{run, pid, exit}"
+            ]
+          ]
+        }
+      ]
+    },
+    "math-science": {
+      "title": "Math, Statistics, Calculus & Vectors (math / ext math)",
+      "summary": "Core math.* and random() require no import. Advanced factorial n!, combinatorics, logarithms, hyperbolics, normal distributions, stat.*, calc.*, and vec.* require ext math.",
+      "goals": [
+        "Distinguish built-in math helpers from advanced modules under ext math",
+        "Pass user-defined functions directly to calc.diff / calc.integrate / calc.root"
+      ],
+      "sections": [
+        {
+          "heading": "Core Math & the ext math Lab",
+          "body": "ext math works across app.windows, app.linux, web, and script targets."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "Complete Math, Statistics, Calculus & Vector API",
+          "headers": [
+            "Module",
+            "Requires ext math",
+            "Constants & Functions"
+          ],
+          "rows": [
+            [
+              "No",
+              "random(lo, hi), PI, E, TAU, abs, floor, ceil, round, trunc, sign, sqrt, pow, min, max, hypot, clamp, lerp, sin, cos, tan, atan2, deg, rad"
+            ],
+            [
+              "Yes",
+              "n!, fact, comb, perm, gcd, lcm, asin, acos, atan, sinh, cosh, tanh, cbrt, log, ln, log2, exp, normPdf, normCdf"
+            ],
+            [
+              "Yes",
+              "sum, mean, median, mode, variance, stdev, rms, min, max, range, percentile, cov, corr, linregSlope, linregIntercept, zscore"
+            ],
+            [
+              "Yes",
+              "diff(fn, x), diff2(fn, x), integrate(fn, a, b), simpson(fn, a, b, n), root(fn, guess), bisect(fn, a, b), limit(fn, x)"
+            ],
+            [
+              "Yes",
+              "len2, len3, dot2, dot3, dist2, dist3, angle2"
+            ]
+          ]
+        }
+      ]
+    },
+    "web": {
+      "title": "Web Frontend (<!DOCTYPE web>)",
+      "summary": "No <> angle brackets needed. Write HTML5, SVG, reactive state, 6 bind modes, component/slot, chart, fetch, WebSocket, SPA routing, and accessibility checks.",
+      "goals": [
+        "Build responsive websites using indented tags, style{}, include, and component/slot",
+        "Use chart, fetch, ws, storage, theme, and Hash SPA router"
+      ],
+      "sections": [
+        {
+          "heading": "Reactive State, Components & Events",
+          "body": "<!DOCTYPE web> forbids fs, sqlite, and ffi calls. It compiles to zero-framework HTML/CSS/JS with automatic XSS escaping and exposes window.__braiter = { render, get, set } for script{} interoperability. input(type: num, bind: v) automatically emits standard HTML type=\"number\"."
+        },
+        {
+          "heading": "Charts, Networking, SPA Routing & Accessibility Checks",
+          "body": "Native SVG chart supports line / bar / area / pie with zero third-party chart libraries. braiter check emits non-blocking accessibility warnings for <img> missing alt, empty <button>, and unlabeled <input>."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "<!DOCTYPE web> Syntax Overview",
+          "headers": [
+            "Category",
+            "Syntax / API"
+          ],
+          "rows": [
+            [
+              "lang, title, icon, meta(...), css = \"...\", style{ ... }, include \"comp.bag\""
+            ],
+            [
+              "component Name(p:type = def): ... slot, computed x = expr, watch x -> { ... }, on mount:"
+            ],
+            [
+              "if / else, match, for item in list, for (item, i) in list, for i in a, b, s, raw \"...\""
+            ],
+            [
+              "bind (text/number/range/checkbox/radio/select/textarea), :class, :style, :disabled, aria-*, role"
+            ],
+            [
+              "chart(type/data/labels/height/color/title), fetch.{get/post/put/delete} -> (data, err), ws name \"wss://...\""
+            ],
+            [
+              "storage.{get, set, remove, clear}, net.online, theme.{mode, set, toggle}, router / route / link(to=...) / nav.{path, go}"
+            ],
+            [
+              "script{ ... }, script(type = \"module\"){ ... }, script{\"./file.js\"}, window.__braiter.{render, get, set}"
+            ]
+          ]
+        }
+      ]
+    },
+    "script": {
+      "title": "Backend Server & HTTPS (<!DOCTYPE script>)",
+      "summary": "Launch a multi-threaded native HTTP/HTTPS server with minimal syntax, built-in middleware, routing, form/JSON parsing, CORS, static hosting, SQL-free store, and schedulers.",
+      "goals": [
+        "Configure port, cors, static mounts, and native HTTPS via server.tls",
+        "Use req.* / res.* / store.* and after / every background schedulers"
+      ],
+      "sections": [
+        {
+          "heading": "REST APIs, CORS, Static Files & Persistent store",
+          "body": "Each TCP connection is handled concurrently on a thread; the C99 backend automatically enables #define ZG_MULTITHREADED 1 for atomic reference counting. Returning { ... } automatically serializes as application/json."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "script Server API",
+          "headers": [
+            "Category",
+            "Syntax / Method"
+          ],
+          "rows": [
+            [
+              "port = 3000 (override via BRAITER_PORT), cors = true, static \"/web\" -> \"./dist\", server.tls(cert, key)"
+            ],
+            [
+              "before:, get / post / put / patch / delete / any \"/path/:id\": ((req) optional), after ms:, every ms:"
+            ],
+            [
+              "param(k), query(k), queryOr(k, def), body(), form(k), json(path), jsonOr(path, def), header(k), cookie(k), method(), path()"
+            ],
+            [
+              "ok(s), html(s), json(v), file(p), redirect(url), error(code, msg), status(n), header(k, v), cookie(k, v)"
+            ],
+            [
+              "set, get, getOr, has, del, inc, dec, push, allJson, count, removeAt, clear, save, load"
+            ]
+          ]
+        }
+      ]
+    },
+    "desktop-game": {
+      "title": "Desktop GUI & 2D/3D Games (ext window / ext game)",
+      "summary": "Build native desktop apps with ext window (virtual tables, menubars, canvas, dialogs) and unified 2D+3D games with ext game (textures, OBJ/glTF models, audio, shadows).",
+      "goals": [
+        "Master ext window layout, forms, native file dialogs, and clipboard APIs",
+        "Master unified 2D+3D rendering, projection, collisions, asset loading, and headless testing"
+      ],
+      "sections": [
+        {
+          "heading": "Desktop Windows: ext window",
+          "body": "Powered by eframe / egui with automatic system CJK font loading (override via BRAITER_FONT). Set BRAITER_HEADLESS=1 for automated headless testing."
+        },
+        {
+          "heading": "Unified 2D + 3D Game Engine: ext game",
+          "body": "2D and 3D are unified under ext game (ext game.2d / game.3d and draw3d.* / hit3d.* remain as backwards-compatible aliases), featuring a per-pixel Z-Buffer, OpenGL acceleration, textured sprites, .obj / .gltf / .glb models, PCM audio, frustum culling, and planar shadow projection."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "ext window Widgets & System API",
+          "headers": [
+            "Category",
+            "Widgets / API"
+          ],
+          "rows": [
+            [
+              "theme = \"dark|light\", row:, col:, card \"Title\":, scroll(height = H):, tabs(bind = t): + tab \"Name\":, if / else, for"
+            ],
+            [
+              "heading, label, badge, code, spacer(h), separator, input, textarea, checkbox, select, radio, slider, progress, chart, button"
+            ],
+            [
+              "menubar: / menu / item, contextmenu, table(headers, rows, height), canvas(width, height, cmds), shortcut \"Ctrl+S\" -> { ... }"
+            ],
+            [
+              "dialog.{openFile, saveFile, message} (headless mock BRAITER_DIALOG_MOCK), clipboard.{get, set}"
+            ]
+          ]
+        },
+        {
+          "caption": "ext game 2D / 3D / Asset API",
+          "headers": [
+            "Module",
+            "Methods"
+          ],
+          "rows": [
+            [
+              "clear, rect, roundRect, rectOutline, circle, circleOutline, ellipse, pixel, line, triangle, text, sprite, spriteRegion"
+            ],
+            [
+              "grid, plane, box, boxTextured, cube, pyramid, cylinder, cone, sphere, line3d, model, modelTextured, billboard, label3d, shadowEnable, shadowPlane"
+            ],
+            [
+              "camera.{set, lookAt, fov, projectX, projectY, projectVisible}; light.set(dx, dy, dz, ambient)"
+            ],
+            [
+              "texture.{load, createChecker, width, height}; model.{load, vertexCount, triangleCount}; audio.{play, playBgm, stop, tone}"
+            ],
+            [
+              "hit.{rect, circle, pointRect, pointCircle, box, sphere}; key.{down, pressed, released}; mouse.{x, y, down, clicked, rightDown}; stage.{width, height, fps, time, culledCount, drawnTriangles}"
+            ]
+          ]
+        }
+      ]
+    },
+    "ffi-pkg": {
+      "title": "Modules, Package Manager & Native C FFI",
+      "summary": "Organize multi-file modules with use / pub, manage dependencies via braiter.toml / braiter.lock (SHA-256 locked), and call native .dll / .so C libraries with ext ffi.",
+      "goals": [
+        "Control module visibility with pub and import aliases",
+        "Manage dependencies via braiter add / remove / install / pkg list",
+        "Call dynamic system libraries using ext ffi"
+      ],
+      "sections": [
+        {
+          "heading": "Module Imports & Package Management",
+          "body": "Top-level declarations inside a module are private by default; mark pub func / pub type / pub enum / pub const to export them. braiter.toml supports path, git (with tag), and url (with sha256 verification), locked in braiter.lock."
+        },
+        {
+          "heading": "Native C FFI (ext ffi)",
+          "body": "<!DOCTYPE web> forbids ext ffi. Native targets can load .dll / .so libraries, resolve symbols, allocate buffers, and invoke typed C signatures. After ffi.free(p), the compiler automatically blocks Use-After-Free."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "ext ffi API & Supported Signatures",
+          "headers": [
+            "Item",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Load a dynamic library (returns 0 on failure) and close it"
+            ],
+            [
+              "Resolve an exported C function symbol"
+            ],
+            [
+              "Invoke by type signature and return number, string, or void"
+            ],
+            [
+              "Allocate C buffers, read/write strings, and free memory"
+            ],
+            [
+              "->i, ->u, ->d, ->v, ->s, i->i, ii->i, iii->i, iiii->i, d->d, dd->d, s->i, ss->i, p->i, s->s, i->v, s->v, ss->v"
+            ]
+          ]
+        }
+      ]
+    },
+    "selfhost": {
+      "title": "Zero-Rust Self-Hosting, Backends & Performance",
+      "summary": "Explains the compiler frontend, Cranelift JIT/AOT, LLVM 15+ IR, pure C99 backend, 3-stage selfhost/ fixed-point verification, and NaN-safe optimization flags.",
+      "goals": [
+        "Understand the Stage 0 → Stage 1 → Stage 2 → Stage 3 fixed-point pipeline",
+        "Choose correctly between --fast (NaN-safe) and --portable compiler flags"
+      ],
+      "sections": [
+        {
+          "heading": "Repository Architecture",
+          "body": "The compiler consists of the Rust frontend & multi-backend driver (src/), unified runtime staticlib (crates/braiter-rt/), zero-Rust single-header C99 runtime (runtime/), and the self-hosted compiler written 100% in Braiter (selfhost/)."
+        },
+        {
+          "heading": "C99 Optimization Invariants & 3-Stage Fixed Point",
+          "body": "The C99 backend defaults to -O3 -std=c11 -march=native -flto (MSVC /O2 /GL /arch:AVX2). --fast enables AVX2 vectorization and loop unrolling while strictly forbidding -ffast-math / -ffinite-math-only — using -fno-math-errno -fno-trapping-math -fassociative-math -freciprocal-math -fno-signed-zeros -fno-finite-math-only -funroll-loops so x.NaN checks remain valid."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "Key C99 Runtime Optimizations (runtime/braiter_c99_rt.h)",
+          "headers": [
+            "Component",
+            "Design"
+          ],
+          "rows": [
+            [
+              "24-byte SSO inline strings, 256-slot slab pool, ZG_FLAG_IMMORTAL / ASCII O(1) length, 2-digit lookup itoa"
+            ],
+            [
+              "Node/buffer reuse pool, single unsigned bounds check, auto byte-range 1-byte ZgBList with memset fill fusion, BCE __restrict loops"
+            ],
+            [
+              "3-tier IEEE-754 Skip-Pass LSD Radix / Introsort hybrid sort; 256-bucket Counting Sort for ZgBList"
+            ],
+            [
+              "64-bit FNV-1a open-addressing hash table (power-of-two capacity, tombstone delete, 70% rehash)"
+            ],
+            [
+              "zg_xmalloc/zg_xcalloc/zg_xrealloc_arr overflow & OOM checks; lock-free single-threaded fast path, auto-atomic when multithreaded"
+            ]
+          ]
+        }
+      ]
+    },
+    "cli": {
+      "title": "CLI Commands, Environment Variables & Tooling",
+      "summary": "Lists every braiter and braiter_selfhost subcommand, flag, environment variable, unit-test assertion, and VS Code extension feature.",
+      "goals": [
+        "Quickly look up all CLI commands, flags, and environment variables",
+        "Use braiter test / fmt / doc / lsp / dap for daily development and debugging"
+      ],
+      "sections": [
+        {
+          "heading": "Everyday Workflow Commands",
+          "body": "All developer tools ship inside a single braiter executable. In zero-Rust environments, braiter_selfhost supports check / emit-c / build / run / fmt / doc / pkg list / lsp."
+        },
+        {
+          "heading": "Built-in Unit Test Assertions",
+          "body": "braiter test automatically discovers func test_*() functions in a directory or file and reports [PASS] / [FAIL] for each."
+        }
+      ],
+      "tables": [
+        {
+          "caption": "All braiter Subcommands",
+          "headers": [
+            "Command",
+            "Description"
+          ],
+          "rows": [
+            [
+              "Scaffold a new project with braiter.toml, main.bag, modules/, and tests/"
+            ],
+            [
+              "Manage dependencies and maintain braiter.lock (path / git / url / sha256)"
+            ],
+            [
+              "Static lexing, parsing, typing, const, memory-safety, NaN, and accessibility checks"
+            ],
+            [
+              "Run directly with Cranelift JIT (no GCC/LLVM required)"
+            ],
+            [
+              "Build native .exe, static HTML dir, --emit-ir (.ll), --emit-c (.c), --debug (.pdb), --backend c99 [--fast|--portable]"
+            ],
+            [
+              "Start a local live-reload preview server"
+            ],
+            [
+              "Execute all func test_*() functions with assert / assertEq / assertNe"
+            ],
+            [
+              "Auto-format source files (--check validates without modifying)"
+            ],
+            [
+              "Extract public API documentation from source comments"
+            ],
+            [
+              "Start Language Server Protocol and Debug Adapter Protocol (stdio)"
+            ]
+          ]
+        },
+        {
+          "caption": "Environment Variables & VS Code Extension (tafei69.braiter@1.0.0)",
+          "headers": [
+            "Variable / Item",
+            "Description",
+            "Default"
+          ],
+          "rows": [
+            [
+              "Override the script HTTP server listening port",
+              "8080"
+            ],
+            [
+              "Set to 1 to run ext window / ext game headlessly",
+              "Unset"
+            ],
+            [
+              "Path to a custom CJK font file (.ttf / .ttc)",
+              "Auto-detect system font"
+            ],
+            [
+              "Override braiter_rt.lib path for AOT linking",
+              "Auto-search"
+            ],
+            [
+              "Override the C99 compiler invoked by braiter_selfhost",
+              "gcc"
+            ],
+            [
+              "editors/vscode/braiter-1.0.0.vsix (LSP diagnostics/completions/goto/rename, DAP F5 debugging, contextual highlighting, 24 snippets)",
+              "Included"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

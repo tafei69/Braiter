@@ -1,0 +1,8 @@
+<!DOCTYPE app.windows>
+use "geo" as geo
+
+print("=== Braiter v0.16.0 (M4) 模組命名空間示範 ===")
+var p: geo.Vec2 = geo.Vec2(x = 3, y = 4)
+print("distSq(3, 4) = {geo.distSq(3, 4)}")
+print("length(p) = {geo.length(p)}")
+print("=== M4 示範完成 ===")

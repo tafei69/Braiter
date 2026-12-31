@@ -1,0 +1,277 @@
+<!DOCTYPE web>
+
+lang = "zh-TW"
+title = "臻 · Braiter Studio 互動體驗頁"
+meta(name = "description", content = "完全使用 Braiter (.bag) 語言打造的零框架互動小網站")
+
+style{
+	:root {
+		--bg: #0b1020;
+		--bg-glow-1: rgba(99, 102, 241, 0.28);
+		--bg-glow-2: rgba(56, 189, 248, 0.20);
+		--surface: rgba(17, 24, 48, 0.72);
+		--surface-solid: #131b35;
+		--border: rgba(148, 163, 184, 0.18);
+		--text: #eef2ff;
+		--muted: #9aa6c9;
+		--primary: #818cf8;
+		--primary-strong: #6366f1;
+		--accent: #38bdf8;
+		--ok: #34d399;
+		--warn: #fbbf24;
+		--shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+	}
+	body.light {
+		--bg: #f4f6fc;
+		--bg-glow-1: rgba(99, 102, 241, 0.16);
+		--bg-glow-2: rgba(14, 165, 233, 0.14);
+		--surface: rgba(255, 255, 255, 0.86);
+		--surface-solid: #ffffff;
+		--border: rgba(71, 85, 105, 0.14);
+		--text: #0f172a;
+		--muted: #475569;
+		--primary: #4f46e5;
+		--primary-strong: #4338ca;
+		--accent: #0284c7;
+		--ok: #059669;
+		--warn: #d97706;
+		--shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+	}
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	html { scroll-behavior: smooth; }
+	body {
+		font-family: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+		color: var(--text);
+		background-color: var(--bg);
+		background-image:
+			radial-gradient(640px 380px at 14% 0%, var(--bg-glow-1), transparent 70%),
+			radial-gradient(560px 360px at 88% 8%, var(--bg-glow-2), transparent 70%);
+		min-height: 100vh;
+		line-height: 1.65;
+		transition: background-color 0.25s ease, color 0.25s ease;
+	}
+	.topbar {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 16px 24px;
+		backdrop-filter: blur(14px);
+		background: color-mix(in srgb, var(--bg) 72%, transparent);
+		border-bottom: 1px solid var(--border);
+	}
+	.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.02em; }
+	.brand-dot {
+		width: 12px; height: 12px; border-radius: 999px;
+		background: linear-gradient(135deg, var(--primary), var(--accent));
+		box-shadow: 0 0 16px var(--primary);
+	}
+	.nav-links { display: flex; gap: 20px; }
+	.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.2s; }
+	.nav-links a:hover { color: var(--text); }
+	.container { max-width: 1040px; margin: 0 auto; padding: 36px 24px 64px; }
+	.hero { text-align: center; padding: 48px 16px 40px; }
+	.pill {
+		display: inline-flex; align-items: center; gap: 6px;
+		padding: 6px 14px; border-radius: 999px;
+		font-size: 0.85rem; font-weight: 600;
+		background: var(--surface); border: 1px solid var(--border);
+		color: var(--accent); margin-bottom: 20px;
+	}
+	.hero h1 {
+		font-size: clamp(2rem, 4.6vw, 3.3rem);
+		line-height: 1.2;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		margin-bottom: 14px;
+		background: linear-gradient(120deg, var(--text), var(--primary), var(--accent));
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.hero p.lead {
+		max-width: 620px; margin: 0 auto 28px;
+		color: var(--muted); font-size: 1.08rem;
+	}
+	.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+	.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; margin-top: 28px; }
+	.card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: 20px;
+		padding: 26px;
+		box-shadow: var(--shadow);
+		backdrop-filter: blur(16px);
+		transition: transform 0.2s ease, border-color 0.2s ease;
+	}
+	.card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+	.card h2 { font-size: 1.25rem; margin-bottom: 6px; }
+	.card .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+	.field { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+	input[type="text"] {
+		flex: 1 1 180px;
+		padding: 11px 14px;
+		border-radius: 12px;
+		border: 1px solid var(--border);
+		background: var(--surface-solid);
+		color: var(--text);
+		font-size: 0.96rem;
+		outline: none;
+		transition: border-color 0.2s, box-shadow 0.2s;
+	}
+	input[type="text"]:focus {
+		border-color: var(--primary);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+	}
+	.btn {
+		cursor: pointer;
+		border: 1px solid transparent;
+		border-radius: 12px;
+		padding: 10px 18px;
+		font-size: 0.94rem;
+		font-weight: 600;
+		color: #ffffff;
+		background: linear-gradient(135deg, var(--primary-strong), var(--accent));
+		transition: transform 0.12s ease, filter 0.2s ease;
+	}
+	.btn:hover { filter: brightness(1.08); }
+	.btn:active { transform: scale(0.97); }
+	.btn-ghost {
+		background: var(--surface-solid);
+		color: var(--text);
+		border-color: var(--border);
+	}
+	.btn-ghost:hover { border-color: var(--primary); }
+	.score-box {
+		display: flex; align-items: baseline; justify-content: space-between;
+		padding: 18px 20px; border-radius: 16px;
+		background: var(--surface-solid);
+		border: 1px solid var(--border);
+		margin: 14px 0;
+	}
+	.score-num { font-size: 2.5rem; font-weight: 800; color: var(--primary); line-height: 1; }
+	.badge-ok { color: var(--ok); font-weight: 700; font-size: 0.95rem; }
+	.badge-warn { color: var(--warn); font-weight: 700; font-size: 0.95rem; }
+	.badge-muted { color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+	.todo-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+	.todo-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+	.todo-item {
+		padding: 10px 14px;
+		border-radius: 12px;
+		background: var(--surface-solid);
+		border: 1px solid var(--border);
+		font-size: 0.95rem;
+	}
+	.empty {
+		text-align: center; padding: 18px;
+		border-radius: 12px; border: 1px dashed var(--border);
+		color: var(--muted); font-size: 0.92rem; margin-bottom: 14px;
+	}
+	.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 28px; }
+	.feat {
+		padding: 20px; border-radius: 16px;
+		background: var(--surface); border: 1px solid var(--border);
+	}
+	.feat h3 { font-size: 1.02rem; margin-bottom: 6px; color: var(--accent); }
+	.feat p { font-size: 0.9rem; color: var(--muted); }
+	footer {
+		text-align: center; color: var(--muted);
+		padding: 28px 24px 44px; font-size: 0.88rem;
+		border-top: 1px solid var(--border);
+		max-width: 1040px; margin: 0 auto;
+	}
+}
+
+var userName:text = "開發者"
+var newTodo:text = ""
+var score:num = 3
+var isDark:bool = true
+list todos:text = ["用 Braiter 寫出第一個互動網頁", "體驗無 <> 標籤與雙向 bind", "點點看深淺色主題切換"]
+
+func addTodo() {
+	todos.add(newTodo)
+	newTodo = ""
+}
+
+body:
+	include "partials/studio_nav.bag"
+
+	main.container:
+		section.hero:
+			span.pill "Braiter v0.6.0 · 零框架原生網頁"
+			h1 "歡迎來到臻的世界，{userName}！"
+			p.lead "整個頁面完全使用無 <> 的 .bag 語法撰寫，編譯為極簡 HTML / CSS / 原生 JS，支援雙向綁定、條件渲染、列表迴圈與主題切換。"
+			div.hero-actions:
+				button.btn(onclick = { toggleTheme() }) "切換深／淺色主題"
+				if isDark:
+					span.badge-muted "目前主題：深色星空"
+				else:
+					span.badge-ok "目前主題：清爽淺色"
+
+		div.grid:
+			section.card(id = "playground"):
+				h2 "即時綁定與能量計數"
+				p.sub "修改名字會立即連動上方主標題，數字也會即時切換狀態標籤。"
+				div.field:
+					input(type = "text", placeholder = "輸入你的名字...", bind = userName)
+				div.score-box:
+					span.score-num "{score}"
+					if score >= 5:
+						span.badge-ok "能量爆滿！太強了"
+					else if score > 0:
+						span.badge-warn "暖身中，再加把勁"
+					else:
+						span.badge-muted "已歸零，重新出發"
+				div.hero-actions:
+					button.btn(onclick = { score += 1 }) "+1 能量"
+					button.btn.btn-ghost(onclick = { score -= 1 }) "-1"
+					button.btn.btn-ghost(onclick = { score = 0 }) "歸零"
+
+			section.card(id = "todos"):
+				h2 "即時待辦清單"
+				p.sub "使用 PHP 風格 for-in 與表單 onsubmit 即時新增項目，全部採 textContent 防 XSS。"
+				form.field(onsubmit = { addTodo() }):
+					input(type = "text", placeholder = "新增一項待辦事項...", bind = newTodo, required)
+					button.btn(type = "submit") "新增"
+				div.todo-meta:
+					span "目前共 {todos.length} 項"
+					button.btn.btn-ghost(onclick = { clearTodos() }) "清空清單"
+				if todos.length == 0:
+					p.empty "清單空空的，試著新增一項任務吧！"
+				ul.todo-list:
+					for item in todos:
+						li.todo-item "{item}"
+
+		section.feature-grid(id = "features"):
+			div.feat:
+				h3 "無 <> 極簡語法"
+				p "用冒號與縮排寫出清晰結構，支援 header / nav / main / section / footer。"
+			div.feat:
+				h3 "PHP 風格模板"
+				p "直接混用 if / else、for-in 迴圈與 include 局部元件。"
+			div.feat:
+				h3 "雙向 bind 與防 XSS"
+				p "表單輸入自動同步狀態變數，文字節點全部使用 textContent 安全更新。"
+			div.feat:
+				h3 "原生零框架輸出"
+				p "免裝 npm 或前端打包工具，直接編譯成單一 HTML 檔案。"
+
+	footer:
+		p "Built with 臻（Braiter）.bag · Zero framework, pure HTML5 + CSS + JS"
+		raw "<p style=\"margin-top:6px;opacity:0.75;\">2026 · Braiter Studio Demo</p>"
+
+	script{
+		function toggleTheme() {
+			isDark = !isDark;
+			document.body.classList.toggle("light", !isDark);
+			__zeng_render();
+		}
+		function clearTodos() {
+			todos.length = 0;
+			__zeng_render();
+		}
+	}

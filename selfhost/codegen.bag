@@ -1,0 +1,2450 @@
+<!DOCTYPE app.windows>
+# ==========================================================
+# Zheng Self-Hosted Parser, Type Tracker & C99 Code Generator
+# Written 100% in Zheng (.bag) — targets pure braiter_c99_rt.h!
+# Zero Rust dependency. Deterministic output for fixed-point proof.
+# ==========================================================
+
+use "lexer.bag"
+
+var cgPos: num = 0
+var cgTmpId: num = 0
+var cgIndent: num = 0
+var cgInMain: bool = false
+var cgCurRet: text = "num"
+
+var cgOutHeader: text = ""
+var cgOutStrings: text = ""
+var cgOutTypes: text = ""
+var cgOutGlobals: text = ""
+var cgOutProtos: text = ""
+var cgOutFuncs: text = ""
+var cgOutMain: text = ""
+var cgTarget: num = 0 # 0=funcs, 1=main
+var cgErrCount: num = 0
+var cgLastErr: text = ""
+var cgStrCount: num = 0
+var cgBlockDepth: num = 0
+
+var cgNeedsHttp: bool = false
+var cgNeedsWin: bool = false
+var cgNeedsGame: bool = false
+var cgServerPort: num = 0
+var cgRouteCount: num = 0
+var cgRouteRegs: text = ""
+
+# Type tables: "num" | "text" | "bool" | "nlist" | "slist" | "nmap" | "smap" | "struct:<Name>"
+map cgGlobals: text = {}
+map cgLocals: text = {}
+map cgFuncRet: text = {}
+map cgFuncParams: text = {} # comma-separated types: "text,num"
+map cgStructFields: text = {}
+map cgEnumVals: text = {}
+map cgMethods: text = {}
+map cgStrPool: text = {}
+list cgFuncOrder: text = []
+list cgGlobalOrder: text = []
+list cgLocalDeclared: text = []
+list cgFnLocalNlists: text = []
+list cgFnBlists: text = []
+list cgFnIntVars: text = []
+var cgFastBlist: text = ""
+var cgFastBlistPtr: text = ""
+
+func cgAppend(s: text): num {
+    if cgTarget == 1 {
+        cgOutMain = cgOutMain + s
+    } else {
+        cgOutFuncs = cgOutFuncs + s
+    }
+    return 0
+}
+
+func cgPad(): text {
+    var r: text = ""
+    var i: num = 0
+    while i < cgIndent {
+        r = r + "    "
+        i += 1
+    }
+    return r
+}
+
+func cgLine(s: text): num {
+    cgAppend(cgPad() + s + "\n")
+    return 0
+}
+
+func cgNextTmp(): text {
+    var t: text = "_st" + toText(cgTmpId)
+    cgTmpId += 1
+    return t
+}
+
+func cgKind(): text {
+    if cgPos >= tokKinds.length() {
+        return "EOF"
+    }
+    return tokKinds[cgPos]
+}
+
+func cgVal(): text {
+    if cgPos >= tokVals.length() {
+        return ""
+    }
+    return tokVals[cgPos]
+}
+
+func cgIsOp(op: text): bool {
+    return cgKind() == "OP" and cgVal() == op
+}
+
+func cgLineNo(): num {
+    if cgPos >= tokLines.length() {
+        return 0
+    }
+    return tokLines[cgPos]
+}
+
+func cgPeekKind(off: num): text {
+    var p: num = cgPos + off
+    if p < 0 or p >= tokKinds.length() {
+        return "EOF"
+    }
+    return tokKinds[p]
+}
+
+func cgPeekVal(off: num): text {
+    var p: num = cgPos + off
+    if p < 0 or p >= tokVals.length() {
+        return ""
+    }
+    return tokVals[p]
+}
+
+func cgAdvance(): text {
+    var v: text = cgVal()
+    if cgPos < tokKinds.length() {
+        cgPos += 1
+    }
+    return v
+}
+
+func cgSkipNL(): num {
+    while cgKind() == "NL" or (cgKind() == "OP" and cgVal() == ";") {
+        cgAdvance()
+    }
+    return 0
+}
+
+func cgSkipBraceWS(): num {
+    while cgKind() == "NL" or cgKind() == "INDENT" or cgKind() == "DEDENT" or (cgKind() == "OP" and cgVal() == ";") {
+        cgAdvance()
+    }
+    return 0
+}
+
+func cgExpect(val: text): num {
+    if cgKind() != "STR" and cgVal() == val {
+        cgAdvance()
+        return 1
+    }
+    cgErrCount += 1
+    cgLastErr = "Line " + toText(cgLineNo()) + ": expected '" + val + "' got '" + cgVal() + "'"
+    return 0
+}
+
+func cgMangleVar(name: text): text {
+    return "z_" + name
+}
+
+func cgMangleFn(name: text): text {
+    return "zf_" + name
+}
+
+func cgCType(t: text): text {
+    if t.startsWith("struct:") {
+        return "ZgS_" + t.slice(7, t.length()) + "*"
+    }
+    if t == "text" {
+        return "ZgStr*"
+    }
+    if t == "int" {
+        return "int64_t"
+    }
+    if t == "nlist" {
+        return "ZgList*"
+    }
+    if t == "blist" {
+        return "ZgBList*"
+    }
+    if t == "slist" {
+        return "ZgSList*"
+    }
+    if t == "nmap" {
+        return "ZgMap*"
+    }
+    if t == "smap" {
+        return "ZgSMap*"
+    }
+    return "double"
+}
+
+func cgAsInt(packed: text): text {
+    var ty: text = cgUnpackTy(packed)
+    var code: text = cgUnpackCode(packed)
+    if ty == "int" {
+        return code
+    }
+    if code.endsWith(".0") and code.length() > 2 {
+        var base: text = code.slice(0, code.length() - 2)
+        var okDigits: bool = true
+        var di: num = 0
+        while di < base.length() {
+            var ch: text = base.charAt(di)
+            if not "0123456789".contains(ch) {
+                okDigits = false
+            }
+            di += 1
+        }
+        if okDigits {
+            return base + "LL"
+        }
+    }
+    return "(int64_t)(" + code + ")"
+}
+
+func cgAsBool(packed: text): text {
+    var code: text = cgUnpackCode(packed)
+    if code.startsWith("(") and code.endsWith(" ? 1.0 : 0.0)") {
+        return code.slice(1, code.length() - 13)
+    }
+    if cgUnpackTy(packed) == "int" {
+        return "((" + code + ") != 0)"
+    }
+    return "((" + cgAsNum(packed) + ") != 0.0)"
+}
+
+func cgEscapeC(s: text): text {
+    var out: text = "\""
+    var n: num = s.length()
+    var i: num = 0
+    while i < n {
+        var c: text = s.charAt(i)
+        if c == "\\" {
+            out = out + "\\\\"
+        } else if c == "\"" {
+            out = out + "\\\""
+        } else if c == "\n" {
+            out = out + "\\n"
+        } else if c == "\r" {
+            out = out + "\\r"
+        } else if c == "\t" {
+            out = out + "\\t"
+        } else {
+            out = out + c
+        }
+        i += 1
+    }
+    return out + "\""
+}
+
+func cgLookupType(name: text): text {
+    if not cgInMain and cgLocals.has(name) {
+        return cgLocals[name]
+    }
+    if cgGlobals.has(name) {
+        return cgGlobals[name]
+    }
+    return "num"
+}
+
+func cgIsDeclared(name: text): bool {
+    if cgInMain {
+        return cgGlobals.has(name)
+    }
+    return cgLocalDeclared.contains(name)
+}
+
+func cgDefineVar(name: text, ty: text): num {
+    if cgInMain {
+        if not cgGlobals.has(name) {
+            cgGlobalOrder.add(name)
+        }
+        cgGlobals[name] = ty
+    } else {
+        cgLocals[name] = ty
+        if not cgLocalDeclared.contains(name) {
+            cgLocalDeclared.add(name)
+        }
+    }
+    return 0
+}
+
+# Expression emitter returns packed string "<type>|<c_code>"
+func cgPack(ty: text, code: text): text {
+    return ty + "|" + code
+}
+
+func cgUnpackTy(packed: text): text {
+    var idx: num = packed.indexOf("|")
+    if idx < 0 {
+        return "num"
+    }
+    return packed.slice(0, idx)
+}
+
+func cgUnpackCode(packed: text): text {
+    var idx: num = packed.indexOf("|")
+    if idx < 0 {
+        return packed
+    }
+    return packed.slice(idx + 1, packed.length())
+}
+
+func cgAsText(packed: text): text {
+    var ty: text = cgUnpackTy(packed)
+    var code: text = cgUnpackCode(packed)
+    if ty == "text" {
+        return code
+    }
+    return "zg_num_to_str(" + code + ")"
+}
+
+func cgAsNum(packed: text): text {
+    var ty: text = cgUnpackTy(packed)
+    var code: text = cgUnpackCode(packed)
+    if ty == "text" {
+        return "zg_str_to_num(" + code + ")"
+    }
+    if ty == "int" {
+        return "((double)(" + code + "))"
+    }
+    return code
+}
+
+func cgInternStr(raw: text): text {
+    if cgStrPool.has(raw) {
+        return cgStrPool[raw]
+    }
+    var sym: text = "_zs_" + toText(cgStrCount)
+    cgStrCount += 1
+    var esc: text = cgEscapeC(raw)
+    var lb: text = "{"
+    var rb: text = "}"
+    var def: text = "static ZgStr " + sym + " = " + lb + " " + lb + "1, 1, ZG_KIND_STR, 1, ZG_FLAG_IMMORTAL" + rb + ", sizeof(" + esc + ") - 1, (char*)" + esc + ", " + lb + "0" + rb + " " + rb + ";\n"
+    cgOutStrings = cgOutStrings + def
+    var ref: text = "(&" + sym + ")"
+    cgStrPool[raw] = ref
+    return ref
+}
+
+func cgEmitStrLit(raw: text): text {
+    if not raw.contains("{") {
+        return cgInternStr(raw)
+    }
+    var n: num = raw.length()
+    var i: num = 0
+    var acc: text = ""
+    while i < n {
+        var c: text = raw.charAt(i)
+        if c == "{" {
+            i += 1
+            var exprBuf: text = ""
+            var depth: num = 1
+            while i < n and depth > 0 {
+                var ec: text = raw.charAt(i)
+                if ec == "{" {
+                    depth += 1
+                    exprBuf = exprBuf + ec
+                } else if ec == "}" {
+                    depth -= 1
+                    if depth > 0 {
+                        exprBuf = exprBuf + ec
+                    }
+                } else {
+                    exprBuf = exprBuf + ec
+                }
+                i += 1
+            }
+            if depth > 0 {
+                var uCode: text = cgInternStr("{" + exprBuf)
+                if acc == "" { acc = uCode } else { acc = "zg_str_concat(" + acc + ", " + uCode + ")" }
+            } else if exprBuf.trim() == "" {
+                var eCode: text = cgInternStr("{}")
+                if acc == "" { acc = eCode } else { acc = "zg_str_concat(" + acc + ", " + eCode + ")" }
+            } else {
+                var part: text = cgEvalInterpExpr(exprBuf)
+                if acc != "" and cgUnpackTy(part) == "num" {
+                    acc = "zg_str_concat_num(" + acc + ", " + cgUnpackCode(part) + ")"
+                } else {
+                    var pCode: text = cgAsText(part)
+                    if acc == "" { acc = pCode } else { acc = "zg_str_concat(" + acc + ", " + pCode + ")" }
+                }
+            }
+        } else {
+            var litBuf: text = ""
+            while i < n and raw.charAt(i) != "{" {
+                litBuf = litBuf + raw.charAt(i)
+                i += 1
+            }
+            var lCode: text = cgInternStr(litBuf)
+            if acc == "" {
+                acc = lCode
+            } else {
+                acc = "zg_str_concat(" + acc + ", " + lCode + ")"
+            }
+        }
+    }
+    if acc == "" {
+        return cgInternStr("")
+    }
+    return acc
+}
+
+# Re-tokenize an embedded interpolation expression cleanly using a saved cursor
+func cgEvalInterpExpr(exprSrc: text): text {
+    var savedK: num = tokKinds.length()
+    list oldK: text = []
+    list oldV: text = []
+    list oldL: num = []
+    var ki: num = 0
+    while ki < savedK {
+        oldK.add(tokKinds[ki])
+        oldV.add(tokVals[ki])
+        oldL.add(tokLines[ki])
+        ki += 1
+    }
+    var savedPos: num = cgPos
+    var savedDT: text = lexDocType
+
+    tokenizeSource(exprSrc)
+    cgPos = 0
+    var res: text = cgParseExpr()
+
+    tokKinds.clear()
+    tokVals.clear()
+    tokLines.clear()
+    var ri: num = 0
+    while ri < oldK.length() {
+        tokKinds.add(oldK[ri])
+        tokVals.add(oldV[ri])
+        tokLines.add(oldL[ri])
+        ri += 1
+    }
+    cgPos = savedPos
+    lexDocType = savedDT
+    return res
+}
+
+func cgParseArgList(): num {
+    return 0
+}
+
+func cgParsePrimary(): text {
+    var k: text = cgKind()
+    var v: text = cgVal()
+    if k == "NUM" {
+        cgAdvance()
+        if not v.contains(".") {
+            return cgPack("num", v + ".0")
+        }
+        return cgPack("num", v)
+    }
+    if k == "STR" {
+        cgAdvance()
+        return cgPack("text", cgEmitStrLit(v))
+    }
+    if k == "KW" and v == "true" {
+        cgAdvance()
+        return cgPack("num", "1.0")
+    }
+    if k == "KW" and (v == "false" or v == "null") {
+        cgAdvance()
+        return cgPack("num", "0.0")
+    }
+    if k == "OP" and v == "(" {
+        cgAdvance()
+        var inner: text = cgParseExpr()
+        cgExpect(")")
+        return cgPack(cgUnpackTy(inner), "(" + cgUnpackCode(inner) + ")")
+    }
+    if k == "ID" or (k == "KW" and v == "ext") {
+        cgAdvance()
+        return cgPack(cgLookupType(v), cgMangleVar(v))
+    }
+    if k == "OP" and v == "[" {
+        cgAdvance()
+        var tmp: text = cgNextTmp()
+        cgSkipNL()
+        if cgIsOp("]") {
+            cgAdvance()
+            cgLine("ZgList *" + tmp + " = zg_list_new();")
+            return cgPack("nlist", tmp)
+        }
+        var first: text = cgParseExpr()
+        var fty: text = cgUnpackTy(first)
+        if fty == "text" {
+            cgLine("ZgSList *" + tmp + " = zg_slist_new();")
+            cgLine("zg_slist_add(" + tmp + ", " + cgUnpackCode(first) + ");")
+            while cgIsOp(",") {
+                cgAdvance()
+                cgSkipNL()
+                if cgIsOp("]") {
+                    break
+                }
+                var it: text = cgParseExpr()
+                cgLine("zg_slist_add(" + tmp + ", " + cgAsText(it) + ");")
+            }
+            cgSkipNL()
+            cgExpect("]")
+            return cgPack("slist", tmp)
+        }
+        cgLine("ZgList *" + tmp + " = zg_list_new();")
+        cgLine("zg_list_add(" + tmp + ", " + cgAsNum(first) + ");")
+        while cgIsOp(",") {
+            cgAdvance()
+            cgSkipNL()
+            if cgIsOp("]") {
+                break
+            }
+            var it2: text = cgParseExpr()
+            cgLine("zg_list_add(" + tmp + ", " + cgAsNum(it2) + ");")
+        }
+        cgSkipNL()
+        cgExpect("]")
+        return cgPack("nlist", tmp)
+    }
+    cgAdvance()
+    return cgPack("num", "0.0")
+}
+
+func cgEmitBuiltinCall(modName: text, methName: text, argsCode: text, argsTy: text, argCount: num): text {
+    # Handle module.method calls via split args stored in list
+    return cgPack("num", "0.0")
+}
+
+func cgParsePostfix(): text {
+    # Special check for direct identifier calls: name(...) or mod.method(...)
+    var obj: text = ""
+    if cgKind() == "ID" and cgPeekKind(1) == "OP" and cgPeekVal(1) == "(" {
+        var fname: text = cgAdvance()
+        cgAdvance() # '('
+        list aTy: text = []
+        list aCd: text = []
+        cgSkipNL()
+        while not cgIsOp(")") and cgKind() != "EOF" {
+            if (cgKind() == "ID" or cgVal() == "type" or cgVal() == "list" or cgVal() == "map") and cgPeekKind(1) == "OP" and (cgPeekVal(1) == "=" or cgPeekVal(1) == ":") {
+                cgAdvance()
+                cgAdvance()
+            }
+            var a: text = cgParseExpr()
+            aTy.add(cgUnpackTy(a))
+            aCd.add(cgUnpackCode(a))
+            cgSkipNL()
+            if cgIsOp(",") {
+                cgAdvance()
+                cgSkipNL()
+            }
+        }
+        cgExpect(")")
+        if fname == "toText" {
+            if aCd.length() == 0 {
+                return cgPack("text", "zg_str_lit(\"\")")
+            }
+            return cgPack("text", cgAsText(cgPack(aTy[0], aCd[0])))
+        }
+        if fname == "toNum" {
+            if aCd.length() == 0 {
+                return cgPack("num", "0.0")
+            }
+            return cgPack("num", cgAsNum(cgPack(aTy[0], aCd[0])))
+        }
+        if fname == "random" {
+            var r0: text = "0.0"
+            var r1: text = "1.0"
+            if aCd.length() >= 1 {
+                r0 = aCd[0]
+            }
+            if aCd.length() >= 2 {
+                r1 = aCd[1]
+            }
+            return cgPack("num", "zg_random(" + r0 + ", " + r1 + ")")
+        }
+        if fname == "assert" {
+            return cgPack("num", "(zg_assert(" + aCd[0] + "), 0.0)")
+        }
+        if fname == "assertEq" {
+            return cgPack("num", "(zg_assert_eq(" + aCd[0] + ", " + aCd[1] + "), 0.0)")
+        }
+        if fname == "assertNe" {
+            return cgPack("num", "(zg_assert_ne(" + aCd[0] + ", " + aCd[1] + "), 0.0)")
+        }
+        if fname == "print" {
+            if aCd.length() >= 1 {
+                if aTy[0] == "text" {
+                    cgLine("zg_print_str(" + aCd[0] + ");")
+                } else {
+                    cgLine("zg_print_num(" + aCd[0] + ");")
+                }
+            }
+            return cgPack("num", "zg_println()")
+        }
+        var argStr: text = ""
+        var ai: num = 0
+        while ai < aCd.length() {
+            if ai > 0 {
+                argStr = argStr + ", "
+            }
+            argStr = argStr + aCd[ai]
+            ai += 1
+        }
+        var retTy: text = "num"
+        if cgStructFields.has(fname) {
+            obj = cgPack("struct:" + fname, "zf_new_" + fname + "(" + argStr + ")")
+        } else {
+            if cgFuncRet.has(fname) {
+                retTy = cgFuncRet[fname]
+            }
+            obj = cgPack(retTy, cgMangleFn(fname) + "(" + argStr + ")")
+        }
+    } else if cgKind() == "ID" and cgPeekKind(1) == "OP" and cgPeekVal(1) == "." and cgPeekKind(2) == "ID" and cgPeekKind(3) == "OP" and cgPeekVal(3) == "(" {
+        var modN: text = cgAdvance()
+        cgAdvance() # '.'
+        var methN: text = cgAdvance()
+        cgAdvance() # '('
+        list mTy: text = []
+        list mCd: text = []
+        cgSkipNL()
+        while not cgIsOp(")") and cgKind() != "EOF" {
+            var ma: text = cgParseExpr()
+            mTy.add(cgUnpackTy(ma))
+            mCd.add(cgUnpackCode(ma))
+            cgSkipNL()
+            if cgIsOp(",") {
+                cgAdvance()
+                cgSkipNL()
+            }
+        }
+        cgExpect(")")
+        obj = cgEmitModMethod(modN, methN, mTy, mCd)
+    } else if cgKind() == "ID" and cgPeekKind(1) == "OP" and cgPeekVal(1) == "." and cgPeekKind(2) == "ID" and cgEnumVals.has(cgVal() + "." + cgPeekVal(2)) {
+        var eName: text = cgAdvance()
+        cgAdvance() # '.'
+        var eVar: text = cgAdvance()
+        obj = cgPack("num", cgEnumVals[eName + "." + eVar])
+    } else if cgKind() == "ID" and cgPeekKind(1) == "OP" and cgPeekVal(1) == "." and cgPeekKind(2) == "ID" and (cgVal() == "math") {
+        cgAdvance() # math
+        cgAdvance() # '.'
+        var cname: text = cgAdvance()
+        if cname == "PI" {
+            obj = cgPack("num", "3.14159265358979323846")
+        } else if cname == "E" {
+            obj = cgPack("num", "2.71828182845904523536")
+        } else {
+            obj = cgPack("num", "6.28318530717958647692")
+        }
+    } else {
+        obj = cgParsePrimary()
+    }
+
+    # Chained postfix: [idx] or .method(...)
+    while true {
+        if cgKind() == "OP" and cgVal() == "[" {
+            cgAdvance()
+            var idx: text = cgParseExpr()
+            cgExpect("]")
+            var oty: text = cgUnpackTy(obj)
+            var ocd: text = cgUnpackCode(obj)
+            if oty == "slist" {
+                obj = cgPack("text", "zg_slist_get(" + ocd + ", " + cgAsNum(idx) + ")")
+            } else if oty == "blist" {
+                if cgFastBlist != "" and ocd == cgMangleVar(cgFastBlist) {
+                    obj = cgPack("int", "((int64_t)" + cgFastBlistPtr + "[" + cgAsInt(idx) + "])")
+                } else {
+                    obj = cgPack("int", "zg_blist_get_i(" + ocd + ", " + cgAsInt(idx) + ")")
+                }
+            } else if oty == "nmap" {
+                obj = cgPack("num", "zg_map_get(" + ocd + ", " + cgAsText(idx) + ")")
+            } else if oty == "smap" {
+                obj = cgPack("text", "zg_smap_get(" + ocd + ", " + cgAsText(idx) + ")")
+            } else if cgUnpackTy(idx) == "int" {
+                obj = cgPack("num", "zg_list_get_i(" + ocd + ", " + cgUnpackCode(idx) + ")")
+            } else {
+                obj = cgPack("num", "zg_list_get(" + ocd + ", " + cgAsNum(idx) + ")")
+            }
+        } else if cgKind() == "OP" and cgVal() == "." and cgPeekKind(1) == "ID" and cgPeekKind(2) == "OP" and cgPeekVal(2) == "(" {
+            cgAdvance() # '.'
+            var mn: text = cgAdvance()
+            cgAdvance() # '('
+            list cTy: text = []
+            list cCd: text = []
+            cgSkipNL()
+            while not cgIsOp(")") and cgKind() != "EOF" {
+                var ca: text = cgParseExpr()
+                cTy.add(cgUnpackTy(ca))
+                cCd.add(cgUnpackCode(ca))
+                cgSkipNL()
+                if cgIsOp(",") {
+                    cgAdvance()
+                    cgSkipNL()
+                }
+            }
+            cgExpect(")")
+            obj = cgEmitObjMethod(obj, mn, cTy, cCd)
+        } else if cgIsOp(".") and cgPeekKind(1) == "ID" {
+            cgAdvance() # '.'
+            var fld: text = cgAdvance()
+            var otyF: text = cgUnpackTy(obj)
+            var ocdF: text = cgUnpackCode(obj)
+            if fld == "NaN" {
+                obj = cgPack("num", "(isnan(" + ocdF + ") ? 1.0 : 0.0)")
+            } else if otyF.startsWith("struct:") {
+                obj = cgPack("num", "((" + ocdF + ")->" + cgMangleVar(fld) + ")")
+            }
+        } else {
+            break
+        }
+    }
+    return obj
+}
+
+func cgEmitModMethod(modN: text, methN: text, aTy: list<text>, aCd: list<text>): text {
+    if modN == "sys" {
+        if methN == "argc" {
+            return cgPack("num", "zg_sys_argc()")
+        }
+        if methN == "arg" {
+            return cgPack("text", "zg_sys_arg(" + aCd[0] + ")")
+        }
+        if methN == "os" {
+            return cgPack("text", "zg_sys_os()")
+        }
+        if methN == "cwd" {
+            return cgPack("text", "zg_sys_cwd()")
+        }
+        if methN == "env" {
+            return cgPack("text", "zg_sys_env(" + aCd[0] + ")")
+        }
+        if methN == "exec" {
+            return cgPack("text", "zg_sys_exec(" + aCd[0] + ")")
+        }
+        if methN == "execCode" {
+            return cgPack("num", "zg_sys_exec_code(" + aCd[0] + ")")
+        }
+        if methN == "sleep" {
+            return cgPack("num", "(zg_sys_sleep(" + aCd[0] + "), 0.0)")
+        }
+        if methN == "readLine" {
+            return cgPack("text", "zg_sys_read_line()")
+        }
+        if methN == "readExact" {
+            return cgPack("text", "zg_sys_read_exact(" + aCd[0] + ")")
+        }
+        if methN == "printRaw" {
+            return cgPack("num", "(zg_sys_print_raw(" + aCd[0] + "), 0.0)")
+        }
+    }
+    if modN == "req" {
+        if methN == "method" { return cgPack("text", "zg_req_method()") }
+        if methN == "path" { return cgPack("text", "zg_req_path()") }
+        if methN == "body" { return cgPack("text", "zg_req_body()") }
+        if methN == "query" { return cgPack("text", "zg_req_query(" + aCd[0] + ")") }
+    }
+    if modN == "res" {
+        if methN == "status" { return cgPack("num", "zg_res_status(" + aCd[0] + ")") }
+        if methN == "type" { return cgPack("num", "zg_res_type(" + aCd[0] + ")") }
+    }
+    if modN == "draw3d" {
+        if methN == "clear" { return cgPack("num", "zg_game_clear(" + aCd[0] + ")") }
+        if methN == "cube" {
+            return cgPack("num", "zg_game_cube(" + aCd[0] + ", " + aCd[1] + ", " + aCd[2] + ", " + aCd[3] + ", " + aCd[4] + ", " + aCd[5] + ")")
+        }
+    }
+    if modN == "stage" {
+        if methN == "cmdCount" { return cgPack("num", "zg_game_cmd_count()") }
+    }
+    if modN == "window" {
+        if methN == "widgetCount" { return cgPack("num", "zg_win_widget_count()") }
+    }
+    if modN == "fs" {
+        if methN == "readText" {
+            return cgPack("text", "zg_fs_read_text(" + aCd[0] + ")")
+        }
+        if methN == "writeText" {
+            return cgPack("num", "zg_fs_write_text(" + aCd[0] + ", " + aCd[1] + ")")
+        }
+        if methN == "appendText" {
+            return cgPack("num", "zg_fs_append_text(" + aCd[0] + ", " + aCd[1] + ")")
+        }
+        if methN == "exists" {
+            return cgPack("num", "zg_fs_exists(" + aCd[0] + ")")
+        }
+        if methN == "delete" {
+            return cgPack("num", "zg_fs_delete(" + aCd[0] + ")")
+        }
+        if methN == "mkdir" {
+            return cgPack("num", "zg_fs_mkdir(" + aCd[0] + ")")
+        }
+    }
+    if modN == "ffi" {
+        if methN == "open" {
+            return cgPack("num", "zg_ffi_open(" + aCd[0] + ")")
+        }
+        if methN == "close" {
+            return cgPack("num", "zg_ffi_close(" + aCd[0] + ")")
+        }
+        if methN == "sym" {
+            return cgPack("num", "zg_ffi_sym(" + aCd[0] + ", " + aCd[1] + ")")
+        }
+        if methN == "alloc" {
+            return cgPack("num", "zg_ffi_alloc(" + aCd[0] + ")")
+        }
+        if methN == "free" {
+            return cgPack("num", "zg_ffi_free(" + aCd[0] + ")")
+        }
+        if methN == "writeText" {
+            return cgPack("num", "zg_ffi_write_text(" + aCd[0] + ", " + aCd[1] + ")")
+        }
+        if methN == "readText" {
+            return cgPack("text", "zg_ffi_read_text(" + aCd[0] + ")")
+        }
+        if methN == "callNum" or methN == "callVoid" {
+            var fn0: text = aCd[0]
+            var fg0: text = aCd[1]
+            var na0: text = "0.0"
+            var na1: text = "0.0"
+            var sa0: text = "zg_str_lit(\"\")"
+            var sa1: text = "zg_str_lit(\"\")"
+            var ni: num = 0
+            var si: num = 0
+            var fi: num = 2
+            while fi < aCd.length() {
+                if aTy[fi] == "text" {
+                    if si == 0 { sa0 = aCd[fi] } else if si == 1 { sa1 = aCd[fi] }
+                    si += 1
+                } else {
+                    if ni == 0 { na0 = aCd[fi] } else if ni == 1 { na1 = aCd[fi] }
+                    ni += 1
+                }
+                fi += 1
+            }
+            return cgPack("num", "zg_ffi_call_num(" + fn0 + ", " + fg0 + ", " + na0 + ", " + na1 + ", 0.0, 0.0, " + sa0 + ", " + sa1 + ")")
+        }
+        if methN == "callText" {
+            var fn1: text = aCd[0]
+            var fg1: text = aCd[1]
+            var ts0: text = "zg_str_lit(\"\")"
+            if aCd.length() >= 3 and aTy[2] == "text" {
+                ts0 = aCd[2]
+            }
+            return cgPack("text", "zg_ffi_call_text(" + fn1 + ", " + fg1 + ", 0.0, 0.0, " + ts0 + ", zg_str_lit(\"\"))")
+        }
+    }
+    if modN == "time" {
+        if methN == "ms" {
+            return cgPack("num", "zg_time_ms()")
+        }
+        return cgPack("num", "zg_time_now()")
+    }
+    if modN == "arc" {
+        if methN == "liveCount" {
+            return cgPack("num", "zg_live_count()")
+        }
+        if methN == "release" {
+            return cgPack("num", "(zg_release((void*)(" + aCd[0] + ")), 0.0)")
+        }
+        if methN == "retain" {
+            return cgPack("num", "(zg_retain((void*)(" + aCd[0] + ")), 0.0)")
+        }
+        if methN == "strongCount" {
+            return cgPack("num", "zg_strong_count((void*)(" + aCd[0] + "))")
+        }
+        if methN == "weakCount" {
+            return cgPack("num", "zg_weak_count((void*)(" + aCd[0] + "))")
+        }
+    }
+    if modN == "math" {
+        var x: text = "0.0"
+        if aCd.length() >= 1 {
+            x = aCd[0]
+        }
+        if methN == "sqrt" { return cgPack("num", "sqrt(" + x + ")") }
+        if methN == "abs" { return cgPack("num", "fabs(" + x + ")") }
+        if methN == "floor" { return cgPack("num", "floor(" + x + ")") }
+        if methN == "ceil" { return cgPack("num", "ceil(" + x + ")") }
+        if methN == "round" { return cgPack("num", "round(" + x + ")") }
+        if methN == "sin" { return cgPack("num", "sin(" + x + ")") }
+        if methN == "cos" { return cgPack("num", "cos(" + x + ")") }
+        if methN == "tan" { return cgPack("num", "tan(" + x + ")") }
+        if methN == "ln" { return cgPack("num", "log(" + x + ")") }
+        if methN == "log" { return cgPack("num", "log10(" + x + ")") }
+        if methN == "exp" { return cgPack("num", "exp(" + x + ")") }
+        if methN == "pow" { return cgPack("num", "pow(" + aCd[0] + ", " + aCd[1] + ")") }
+        if methN == "max" { return cgPack("num", "fmax(" + aCd[0] + ", " + aCd[1] + ")") }
+        if methN == "min" { return cgPack("num", "fmin(" + aCd[0] + ", " + aCd[1] + ")") }
+        if methN == "fact" { return cgPack("num", "zg_math_fact(" + x + ")") }
+    }
+    if modN == "stat" {
+        if methN == "sum" { return cgPack("num", "zg_stat_sum(" + aCd[0] + ")") }
+        if methN == "mean" { return cgPack("num", "zg_stat_mean(" + aCd[0] + ")") }
+        if methN == "min" { return cgPack("num", "zg_stat_min(" + aCd[0] + ")") }
+        if methN == "max" { return cgPack("num", "zg_stat_max(" + aCd[0] + ")") }
+    }
+    # Fall back to variable receiver method call!
+    var recvTy: text = cgLookupType(modN)
+    return cgEmitObjMethod(cgPack(recvTy, cgMangleVar(modN)), methN, aTy, aCd)
+}
+
+func cgEmitObjMethod(obj: text, mn: text, aTy: list<text>, aCd: list<text>): text {
+    var ot: text = cgUnpackTy(obj)
+    var o: text = cgUnpackCode(obj)
+    if ot == "text" {
+        if mn == "length" { return cgPack("num", "zg_str_len(" + o + ")") }
+        if mn == "upper" { return cgPack("text", "zg_str_upper(" + o + ")") }
+        if mn == "lower" { return cgPack("text", "zg_str_lower(" + o + ")") }
+        if mn == "trim" { return cgPack("text", "zg_str_trim(" + o + ")") }
+        if mn == "toNum" { return cgPack("num", "zg_str_to_num(" + o + ")") }
+        if mn == "contains" { return cgPack("num", "zg_str_contains(" + o + ", " + aCd[0] + ")") }
+        if mn == "startsWith" { return cgPack("num", "zg_str_starts_with(" + o + ", " + aCd[0] + ")") }
+        if mn == "endsWith" { return cgPack("num", "zg_str_ends_with(" + o + ", " + aCd[0] + ")") }
+        if mn == "indexOf" { return cgPack("num", "zg_str_index_of(" + o + ", " + aCd[0] + ")") }
+        if mn == "lastIndexOf" { return cgPack("num", "zg_str_last_index_of(" + o + ", " + aCd[0] + ")") }
+        if mn == "charAt" { return cgPack("text", "zg_str_char_at(" + o + ", " + aCd[0] + ")") }
+        if mn == "slice" { return cgPack("text", "zg_str_slice(" + o + ", " + aCd[0] + ", " + aCd[1] + ")") }
+        if mn == "replace" or mn == "replaceAll" { return cgPack("text", "zg_str_replace(" + o + ", " + aCd[0] + ", " + aCd[1] + ")") }
+        if mn == "repeat" { return cgPack("text", "zg_str_repeat(" + o + ", " + aCd[0] + ")") }
+        if mn == "split" { return cgPack("slist", "zg_str_split(" + o + ", " + aCd[0] + ")") }
+    }
+    if ot == "blist" {
+        if mn == "length" { return cgPack("num", "zg_blist_len(" + o + ")") }
+        if mn == "add" { return cgPack("num", "(zg_blist_add(" + o + ", " + cgAsInt(cgPack(aTy[0], aCd[0])) + "), 0.0)") }
+        if mn == "reserve" { return cgPack("num", "(zg_blist_reserve(" + o + ", " + aCd[0] + "), 0.0)") }
+        if mn == "pop" { return cgPack("num", "((double)zg_blist_pop(" + o + "))") }
+        if mn == "clear" { return cgPack("num", "(zg_blist_clear(" + o + "), 0.0)") }
+        if mn == "sort" { return cgPack("num", "(zg_blist_sort(" + o + "), 0.0)") }
+    }
+    if ot == "nlist" {
+        if mn == "length" { return cgPack("num", "zg_list_len(" + o + ")") }
+        if mn == "add" { return cgPack("num", "(zg_list_add(" + o + ", " + aCd[0] + "), 0.0)") }
+        if mn == "reserve" { return cgPack("num", "(zg_list_reserve(" + o + ", " + aCd[0] + "), 0.0)") }
+        if mn == "pop" { return cgPack("num", "zg_list_pop(" + o + ")") }
+        if mn == "clear" { return cgPack("num", "(zg_list_clear(" + o + "), 0.0)") }
+        if mn == "contains" { return cgPack("num", "zg_list_contains(" + o + ", " + aCd[0] + ")") }
+        if mn == "indexOf" { return cgPack("num", "zg_list_index_of(" + o + ", " + aCd[0] + ")") }
+        if mn == "sort" { return cgPack("num", "(zg_list_sort(" + o + "), 0.0)") }
+        if mn == "reverse" { return cgPack("num", "(zg_list_reverse(" + o + "), 0.0)") }
+    }
+    if ot == "slist" {
+        if mn == "length" { return cgPack("num", "zg_slist_len(" + o + ")") }
+        if mn == "add" { return cgPack("num", "(zg_slist_add(" + o + ", " + aCd[0] + "), 0.0)") }
+        if mn == "pop" { return cgPack("text", "zg_slist_pop(" + o + ")") }
+        if mn == "clear" { return cgPack("num", "(zg_slist_clear(" + o + "), 0.0)") }
+        if mn == "contains" { return cgPack("num", "zg_slist_contains(" + o + ", " + aCd[0] + ")") }
+        if mn == "indexOf" { return cgPack("num", "zg_slist_index_of(" + o + ", " + aCd[0] + ")") }
+        if mn == "join" { return cgPack("text", "zg_slist_join(" + o + ", " + aCd[0] + ")") }
+    }
+    if ot == "nmap" {
+        if mn == "length" { return cgPack("num", "zg_map_len(" + o + ")") }
+        if mn == "has" { return cgPack("num", "zg_map_has(" + o + ", " + aCd[0] + ")") }
+        if mn == "remove" { return cgPack("num", "(zg_map_remove(" + o + ", " + aCd[0] + "), 0.0)") }
+        if mn == "clear" { return cgPack("num", "(zg_map_clear(" + o + "), 0.0)") }
+        if mn == "keys" { return cgPack("slist", "zg_map_keys(" + o + ")") }
+    }
+    if ot == "smap" {
+        if mn == "length" { return cgPack("num", "zg_smap_len(" + o + ")") }
+        if mn == "has" { return cgPack("num", "zg_smap_has(" + o + ", " + aCd[0] + ")") }
+        if mn == "remove" { return cgPack("num", "(zg_smap_remove(" + o + ", " + aCd[0] + "), 0.0)") }
+        if mn == "clear" { return cgPack("num", "(zg_smap_clear(" + o + "), 0.0)") }
+        if mn == "keys" { return cgPack("slist", "zg_smap_keys(" + o + ")") }
+    }
+    return cgPack("num", "0.0")
+}
+
+func cgParseUnary(): text {
+    if cgKind() == "OP" and cgVal() == "-" {
+        cgAdvance()
+        var op: text = cgParseUnary()
+        return cgPack("num", "(-(" + cgAsNum(op) + "))")
+    }
+    if (cgKind() == "KW" and cgVal() == "not") or (cgKind() == "OP" and cgVal() == "!") {
+        cgAdvance()
+        var op2: text = cgParseUnary()
+        return cgPack("num", "((" + cgAsNum(op2) + ") == 0.0 ? 1.0 : 0.0)")
+    }
+    return cgParsePostfix()
+}
+
+func cgParsePow(): text {
+    var left: text = cgParseUnary()
+    if cgKind() == "OP" and cgVal() == "**" {
+        cgAdvance()
+        var right: text = cgParsePow()
+        return cgPack("num", "pow(" + cgAsNum(left) + ", " + cgAsNum(right) + ")")
+    }
+    return left
+}
+
+func cgParseMul(): text {
+    var left: text = cgParsePow()
+    while cgKind() == "OP" and (cgVal() == "*" or cgVal() == "/" or cgVal() == "%") {
+        var op: text = cgAdvance()
+        var right: text = cgParsePow()
+        if op == "*" {
+            if cgUnpackTy(left) == "int" and cgUnpackTy(right) == "int" {
+                left = cgPack("int", "((" + cgUnpackCode(left) + ") * (" + cgUnpackCode(right) + "))")
+            } else {
+                left = cgPack("num", "((" + cgAsNum(left) + ") * (" + cgAsNum(right) + "))")
+            }
+        } else if op == "/" {
+            left = cgPack("num", "((" + cgAsNum(left) + ") / (" + cgAsNum(right) + "))")
+        } else {
+            left = cgPack("num", "fmod(" + cgAsNum(left) + ", " + cgAsNum(right) + ")")
+        }
+    }
+    return left
+}
+
+func cgParseAdd(): text {
+    var left: text = cgParseMul()
+    while cgKind() == "OP" and (cgVal() == "+" or cgVal() == "-") {
+        var op: text = cgAdvance()
+        var right: text = cgParseMul()
+        if op == "+" {
+            var lTyA: text = cgUnpackTy(left)
+            var rTyA: text = cgUnpackTy(right)
+            if lTyA == "text" and rTyA == "int" {
+                left = cgPack("text", "zg_str_concat_i64(" + cgUnpackCode(left) + ", " + cgUnpackCode(right) + ")")
+            } else if lTyA == "text" and rTyA == "num" {
+                left = cgPack("text", "zg_str_concat_num(" + cgUnpackCode(left) + ", " + cgUnpackCode(right) + ")")
+            } else if lTyA == "text" and cgUnpackCode(right).startsWith("zg_num_to_str(") and cgUnpackCode(right).endsWith(")") {
+                var rNumCode: text = cgUnpackCode(right)
+                var innerNum: text = rNumCode.slice(14, rNumCode.length() - 1)
+                left = cgPack("text", "zg_str_concat_num(" + cgUnpackCode(left) + ", " + innerNum + ")")
+            } else if lTyA == "text" or rTyA == "text" {
+                left = cgPack("text", "zg_str_concat(" + cgAsText(left) + ", " + cgAsText(right) + ")")
+            } else if lTyA == "int" and rTyA == "int" {
+                left = cgPack("int", "((" + cgUnpackCode(left) + ") + (" + cgUnpackCode(right) + "))")
+            } else {
+                left = cgPack("num", "((" + cgAsNum(left) + ") + (" + cgAsNum(right) + "))")
+            }
+        } else {
+            if cgUnpackTy(left) == "int" and cgUnpackTy(right) == "int" {
+                left = cgPack("int", "((" + cgUnpackCode(left) + ") - (" + cgUnpackCode(right) + "))")
+            } else {
+                left = cgPack("num", "((" + cgAsNum(left) + ") - (" + cgAsNum(right) + "))")
+            }
+        }
+    }
+    return left
+}
+
+func cgParseCmp(): text {
+    var left: text = cgParseAdd()
+    while cgKind() == "OP" and (cgVal() == "<" or cgVal() == "<=" or cgVal() == ">" or cgVal() == ">=") {
+        var op: text = cgAdvance()
+        var right: text = cgParseAdd()
+        left = cgPack("num", "((" + cgAsNum(left) + ") " + op + " (" + cgAsNum(right) + ") ? 1.0 : 0.0)")
+    }
+    return left
+}
+
+func cgParseEq(): text {
+    var left: text = cgParseCmp()
+    while cgKind() == "OP" and (cgVal() == "==" or cgVal() == "!=") {
+        var op: text = cgAdvance()
+        var right: text = cgParseCmp()
+        if cgUnpackTy(left) == "text" or cgUnpackTy(right) == "text" {
+            var eq: text = "zg_str_eq(" + cgAsText(left) + ", " + cgAsText(right) + ")"
+            if op == "==" {
+                left = cgPack("num", eq)
+            } else {
+                left = cgPack("num", "(" + eq + " == 0.0 ? 1.0 : 0.0)")
+            }
+        } else {
+            left = cgPack("num", "((" + cgAsNum(left) + ") " + op + " (" + cgAsNum(right) + ") ? 1.0 : 0.0)")
+        }
+    }
+    return left
+}
+
+func cgParseAnd(): text {
+    var left: text = cgParseEq()
+    while cgKind() == "KW" and cgVal() == "and" {
+        cgAdvance()
+        var right: text = cgParseEq()
+        left = cgPack("num", "(((" + cgAsNum(left) + ") != 0.0 && (" + cgAsNum(right) + ") != 0.0) ? 1.0 : 0.0)")
+    }
+    return left
+}
+
+func cgParseOr(): text {
+    var left: text = cgParseAnd()
+    while cgKind() == "KW" and cgVal() == "or" {
+        cgAdvance()
+        var right: text = cgParseAnd()
+        left = cgPack("num", "(((" + cgAsNum(left) + ") != 0.0 || (" + cgAsNum(right) + ") != 0.0) ? 1.0 : 0.0)")
+    }
+    return left
+}
+
+func cgParseExpr(): text {
+    var cond: text = cgParseOr()
+    if cgKind() == "OP" and cgVal() == "?" {
+        cgAdvance()
+        var te: text = cgParseExpr()
+        cgExpect(":")
+        var fe: text = cgParseExpr()
+        if cgUnpackTy(te) == "text" or cgUnpackTy(fe) == "text" {
+            return cgPack("text", "((" + cgAsNum(cond) + ") != 0.0 ? (" + cgAsText(te) + ") : (" + cgAsText(fe) + "))")
+        }
+        return cgPack("num", "((" + cgAsNum(cond) + ") != 0.0 ? (" + cgAsNum(te) + ") : (" + cgAsNum(fe) + "))")
+    }
+    return cond
+}
+
+func cgIsByteLitVal(s: text): bool {
+    if s == "" or s.contains(".") {
+        return false
+    }
+    var n: num = s.length()
+    var i: num = 0
+    while i < n {
+        var c: text = s.charAt(i)
+        if not "0123456789".contains(c) {
+            return false
+        }
+        i += 1
+    }
+    var v: num = toNum(s)
+    return v >= 0 and v <= 255
+}
+
+func cgIsIntLitVal(s: text): bool {
+    if s == "" or s.contains(".") {
+        return false
+    }
+    var n: num = s.length()
+    var i: num = 0
+    while i < n {
+        var c: text = s.charAt(i)
+        if not "0123456789".contains(c) {
+            return false
+        }
+        i += 1
+    }
+    return true
+}
+
+func cgFindFuncEnd(startPos: num): num {
+    var p: num = startPos
+    var tlen: num = tokKinds.length()
+    while p < tlen and not (tokKinds[p] == "OP" and tokVals[p] == "{") {
+        p += 1
+    }
+    if p >= tlen {
+        return startPos
+    }
+    var depth: num = 1
+    p += 1
+    while p < tlen and depth > 0 {
+        if tokKinds[p] == "OP" and tokVals[p] == "{" { depth += 1 }
+        else if tokKinds[p] == "OP" and tokVals[p] == "}" { depth -= 1 }
+        p += 1
+    }
+    return p
+}
+
+func cgAnalyzeFuncBody(startPos: num, endPos: num, pNames: list<text>): num {
+    cgFnBlists.clear()
+    cgFnIntVars.clear()
+    # 1. Collect candidate empty local `list X: num = []`
+    list candB: text = []
+    var p: num = startPos
+    var depth: num = 0
+    while p < endPos {
+        if tokKinds[p] == "OP" and tokVals[p] == "{" { depth += 1 }
+        else if tokKinds[p] == "OP" and tokVals[p] == "}" { depth -= 1 }
+        else if depth == 1 and tokKinds[p] == "KW" and tokVals[p] == "list" and p + 6 < endPos {
+            var ln: text = tokVals[p + 1]
+            if tokVals[p + 2] == ":" and (tokVals[p + 3] == "num" or tokVals[p + 3] == "bool") and tokVals[p + 4] == "=" and tokVals[p + 5] == "[" and tokVals[p + 6] == "]" {
+                candB.add(ln)
+            }
+        }
+        p += 1
+    }
+    # Verify each candidate byte-list only receives 0..255 literals and never escapes
+    var bi: num = 0
+    while bi < candB.length() {
+        var bn: text = candB[bi]
+        var okB: bool = true
+        var q: num = startPos
+        while q < endPos and okB {
+            if tokKinds[q] == "ID" and tokVals[q] == bn {
+                var prevV: text = ""
+                if q > startPos { prevV = tokVals[q - 1] }
+                if prevV == "list" {
+                    # declaration ok
+                } else if q + 1 < endPos and tokKinds[q + 1] == "OP" and tokVals[q + 1] == "[" {
+                    # index read or write: find matching ]
+                    var sc: num = q + 2
+                    var bd: num = 1
+                    while sc < endPos and bd > 0 {
+                        if tokKinds[sc] == "OP" and tokVals[sc] == "[" { bd += 1 }
+                        else if tokKinds[sc] == "OP" and tokVals[sc] == "]" { bd -= 1 }
+                        sc += 1
+                    }
+                    if sc + 1 < endPos and tokKinds[sc] == "OP" and tokVals[sc] == "=" {
+                        if not (tokKinds[sc + 1] == "NUM" and cgIsByteLitVal(tokVals[sc + 1])) {
+                            okB = false
+                        }
+                    }
+                } else if q + 4 < endPos and tokVals[q + 1] == "." and tokVals[q + 2] == "add" and tokVals[q + 3] == "(" {
+                    if not (tokKinds[q + 4] == "NUM" and cgIsByteLitVal(tokVals[q + 4]) and q + 5 < endPos and tokVals[q + 5] == ")") {
+                        okB = false
+                    }
+                } else if q + 2 < endPos and tokVals[q + 1] == "." and (tokVals[q + 2] == "length" or tokVals[q + 2] == "reserve" or tokVals[q + 2] == "clear") {
+                    # allowed method
+                } else {
+                    okB = false
+                }
+            }
+            q += 1
+        }
+        if okB {
+            cgFnBlists.add(bn)
+        }
+        bi += 1
+    }
+
+    # 2. Collect candidate pure-integer local `var X: num = <intLit>` (never params)
+    list candI: text = []
+    p = startPos
+    while p < endPos {
+        if tokKinds[p] == "KW" and tokVals[p] == "var" and p + 5 < endPos {
+            var vn: text = tokVals[p + 1]
+            if not pNames.contains(vn) and not candI.contains(vn) {
+                if tokVals[p + 2] == ":" and (tokVals[p + 3] == "num" or tokVals[p + 3] == "int") and tokVals[p + 4] == "=" {
+                    if tokKinds[p + 5] == "NUM" and cgIsIntLitVal(tokVals[p + 5]) {
+                        candI.add(vn)
+                    } else if tokKinds[p + 5] == "ID" and candI.contains(tokVals[p + 5]) {
+                        candI.add(vn)
+                    }
+                }
+            }
+        }
+        p += 1
+    }
+    # Fixed-point prune: drop any var assigned non-int expressions
+    var changed: bool = true
+    while changed {
+        changed = false
+        var ci: num = 0
+        while ci < candI.length() {
+            var iname: text = candI[ci]
+            var keep: bool = true
+            var r: num = startPos
+            while r < endPos and keep {
+                if tokKinds[r] == "ID" and tokVals[r] == iname and r + 1 < endPos {
+                    var op1: text = tokVals[r + 1]
+                    if tokKinds[r + 1] == "OP" and (op1 == "=" or op1 == "+=" or op1 == "-=" or op1 == "*=") {
+                        var s: num = r + 2
+                        while s < endPos and tokKinds[s] != "NL" and not (tokKinds[s] == "OP" and (tokVals[s] == ";" or tokVals[s] == "}")) {
+                            var sk: text = tokKinds[s]
+                            var sv: text = tokVals[s]
+                            if sk == "NUM" and not cgIsIntLitVal(sv) { keep = false }
+                            else if sk == "ID" and not candI.contains(sv) and not pNames.contains(sv) { keep = false }
+                            else if sk == "ID" and pNames.contains(sv) { keep = false }
+                            else if sk == "OP" and (sv == "/" or sv == "%" or sv == "**" or sv == "(" or sv == ")") { keep = false }
+                            else if sk == "STR" or sk == "KW" { keep = false }
+                            s += 1
+                        }
+                    } else if tokKinds[r + 1] == "OP" and (op1 == "/=" or op1 == "%=") {
+                        keep = false
+                    }
+                }
+                r += 1
+            }
+            if not keep {
+                candI[ci] = ""
+                changed = true
+            }
+            ci += 1
+        }
+    }
+    var fi: num = 0
+    while fi < candI.length() {
+        if candI[fi] != "" {
+            cgFnIntVars.add(candI[fi])
+        }
+        fi += 1
+    }
+    return 0
+}
+
+func cgDetectBceBlist(bodyPos: num): text {
+    if cgFnBlists.length() == 0 {
+        return ""
+    }
+    if not (bodyPos < tokKinds.length() and tokKinds[bodyPos] == "OP" and tokVals[bodyPos] == "{") {
+        return ""
+    }
+    var endB: num = cgFindFuncEnd(bodyPos)
+    var bi: num = 0
+    while bi < cgFnBlists.length() {
+        var bn: text = cgFnBlists[bi]
+        var usesIdx: bool = false
+        var safe: bool = true
+        var p: num = bodyPos
+        while p < endB and safe {
+            if tokKinds[p] == "ID" and tokVals[p] == bn {
+                if p + 1 < endB and tokVals[p + 1] == "[" {
+                    usesIdx = true
+                } else if p + 2 < endB and tokVals[p + 1] == "." and (tokVals[p + 2] == "add" or tokVals[p + 2] == "pop" or tokVals[p + 2] == "clear" or tokVals[p + 2] == "reserve") {
+                    safe = false
+                }
+            }
+            p += 1
+        }
+        if usesIdx and safe {
+            return bn
+        }
+        bi += 1
+    }
+    return ""
+}
+
+func cgTryEmitFillLoop(fvar: text, sExpr: text, eExpr: text): bool {
+    var p: num = cgPos
+    var tlen: num = tokKinds.length()
+    if not (p < tlen and tokKinds[p] == "OP" and tokVals[p] == "{") {
+        return false
+    }
+    p += 1
+    while p < tlen and (tokKinds[p] == "NL" or tokKinds[p] == "INDENT" or tokKinds[p] == "DEDENT") { p += 1 }
+    if p + 6 >= tlen { return false }
+    var ln: text = tokVals[p]
+    if not (tokKinds[p] == "ID" and tokVals[p + 1] == "." and tokVals[p + 2] == "add" and tokVals[p + 3] == "(" and tokKinds[p + 4] == "NUM" and tokVals[p + 5] == ")") {
+        return false
+    }
+    var fillVal: text = tokVals[p + 4]
+    var q: num = p + 6
+    while q < tlen and (tokKinds[q] == "NL" or tokKinds[q] == "INDENT" or tokKinds[q] == "DEDENT" or (tokKinds[q] == "OP" and tokVals[q] == ";")) { q += 1 }
+    if not (q < tlen and tokKinds[q] == "OP" and tokVals[q] == "}") {
+        return false
+    }
+    var lty: text = cgLookupType(ln)
+    if lty == "blist" and cgIsByteLitVal(fillVal) {
+        cgLine("zg_blist_fill(" + cgMangleVar(ln) + ", ((int64_t)(" + eExpr + ") - (int64_t)(" + sExpr + ") + 1), (uint8_t)(" + fillVal + "));")
+        cgPos = q + 1
+        return true
+    }
+    if lty == "nlist" {
+        var fNum: text = fillVal
+        if not fNum.contains(".") { fNum = fNum + ".0" }
+        cgLine("zg_list_fill(" + cgMangleVar(ln) + ", ((int64_t)(" + eExpr + ") - (int64_t)(" + sExpr + ") + 1), " + fNum + ");")
+        cgPos = q + 1
+        return true
+    }
+    return false
+}
+
+func cgMapTypeName(raw: text): text {
+    if raw == "text" { return "text" }
+    if raw == "int" { return "int" }
+    if raw == "bool" { return "num" }
+    return "num"
+}
+
+func cgParseBlock(): num {
+    cgSkipNL()
+    var savedDecl: num = cgLocalDeclared.length()
+    if cgKind() == "OP" and cgVal() == "{" {
+        cgAdvance()
+        cgSkipBraceWS()
+        while not cgIsOp("}") and cgKind() != "EOF" {
+            var prevBP: num = cgPos
+            cgParseStmt()
+            if cgPos == prevBP and cgKind() != "EOF" {
+                cgAdvance()
+            }
+            cgSkipBraceWS()
+        }
+        cgExpect("}")
+        while cgLocalDeclared.length() > savedDecl {
+            cgLocalDeclared.pop()
+        }
+        return 0
+    }
+    if cgKind() == "OP" and cgVal() == ":" {
+        cgAdvance()
+        cgSkipNL()
+        if cgKind() == "INDENT" {
+            cgAdvance()
+            cgSkipNL()
+            while cgKind() != "DEDENT" and cgKind() != "EOF" {
+                cgParseStmt()
+                cgSkipNL()
+            }
+            if cgKind() == "DEDENT" {
+                cgAdvance()
+            }
+        } else {
+            cgParseStmt()
+        }
+        while cgLocalDeclared.length() > savedDecl {
+            cgLocalDeclared.pop()
+        }
+        return 0
+    }
+    cgParseStmt()
+    while cgLocalDeclared.length() > savedDecl {
+        cgLocalDeclared.pop()
+    }
+    return 0
+}
+
+func cgParseFuncDecl(): num {
+    cgAdvance() # 'func'
+    var fname: text = cgAdvance()
+    cgExpect("(")
+    var pDecl: text = ""
+    list pNames: text = []
+    list pTypes: text = []
+    cgLocals.clear()
+    cgLocalDeclared.clear()
+    while not cgIsOp(")") and cgKind() != "EOF" {
+        var pn: text = cgAdvance()
+        var pt: text = "num"
+        if cgIsOp(":") {
+            cgAdvance()
+            var rawT: text = cgAdvance()
+            if rawT == "list" and cgIsOp("<") {
+                cgAdvance()
+                var elT: text = cgAdvance()
+                cgExpect(">")
+                if elT == "text" { pt = "slist" } else { pt = "nlist" }
+            } else {
+                pt = cgMapTypeName(rawT)
+            }
+        }
+        pNames.add(pn)
+        pTypes.add(pt)
+        cgLocals[pn] = pt
+        cgLocalDeclared.add(pn)
+        if pDecl != "" {
+            pDecl = pDecl + ", "
+        }
+        pDecl = pDecl + cgCType(pt) + " " + cgMangleVar(pn)
+        if cgIsOp(",") {
+            cgAdvance()
+        }
+    }
+    cgExpect(")")
+    var retTy: text = "num"
+    if cgIsOp(":") {
+        cgAdvance()
+        var rawR: text = cgAdvance()
+        retTy = cgMapTypeName(rawR)
+    }
+    cgFuncRet[fname] = retTy
+    cgFuncOrder.add(fname)
+    var proto: text = "static " + cgCType(retTy) + " " + cgMangleFn(fname) + "(" + pDecl + ")"
+    cgOutProtos = cgOutProtos + proto + ";\n"
+
+    var prevTarget: num = cgTarget
+    var prevMain: bool = cgInMain
+    var prevRet: text = cgCurRet
+    var prevBD: num = cgBlockDepth
+    cgTarget = 0
+    cgInMain = false
+    cgCurRet = retTy
+    cgBlockDepth = 0
+    cgFnLocalNlists.clear()
+    cgFastBlist = ""
+    cgFastBlistPtr = ""
+    var fnEndPos: num = cgFindFuncEnd(cgPos)
+    cgAnalyzeFuncBody(cgPos, fnEndPos, pNames)
+
+    cgLine(proto + " {")
+    cgIndent += 1
+    cgParseBlock()
+    if retTy != "nlist" and retTy != "blist" {
+        var rli: num = 0
+        while rli < cgFnLocalNlists.length() {
+            cgLine("zg_release(" + cgMangleVar(cgFnLocalNlists[rli]) + ");")
+            rli += 1
+        }
+    }
+    if retTy == "text" {
+        cgLine("return zg_str_lit(\"\");")
+    } else if retTy == "int" {
+        cgLine("return 0LL;")
+    } else {
+        cgLine("return 0.0;")
+    }
+    cgIndent -= 1
+    cgLine("}")
+    cgLine("")
+
+    cgTarget = prevTarget
+    cgInMain = prevMain
+    cgCurRet = prevRet
+    cgBlockDepth = prevBD
+    cgFnLocalNlists.clear()
+    cgFnBlists.clear()
+    cgFnIntVars.clear()
+    cgFastBlist = ""
+    cgFastBlistPtr = ""
+    cgLocals.clear()
+    cgLocalDeclared.clear()
+    return 0
+}
+
+func cgParseStmt(): num {
+    cgSkipNL()
+    var k: text = cgKind()
+    var v: text = cgVal()
+    if k == "EOF" or k == "DEDENT" or (k == "OP" and v == "}") {
+        return 0
+    }
+    if k == "KW" and v == "ext" {
+        cgAdvance()
+        var extName: text = cgAdvance()
+        if extName == "window" {
+            cgNeedsWin = true
+        } else if extName == "game" {
+            cgNeedsGame = true
+        }
+        return 0
+    }
+    if k == "KW" and v == "type" {
+        cgAdvance()
+        var sname: text = cgAdvance()
+        cgExpect("{")
+        cgSkipBraceWS()
+        var sBody: text = "typedef struct ZgS_" + sname + " {\n    ZgArc arc;\n"
+        var pList: text = ""
+        var initBody: text = ""
+        var fList: text = ""
+        while not cgIsOp("}") and cgKind() != "EOF" {
+            var fn: text = cgAdvance()
+            var ft: text = "num"
+            if cgIsOp(":") {
+                cgAdvance()
+                ft = cgMapTypeName(cgAdvance())
+            }
+            sBody = sBody + "    " + cgCType(ft) + " " + cgMangleVar(fn) + ";\n"
+            if pList != "" { pList = pList + ", " }
+            pList = pList + cgCType(ft) + " " + cgMangleVar(fn)
+            initBody = initBody + "    _s->" + cgMangleVar(fn) + " = " + cgMangleVar(fn) + ";\n"
+            if fList != "" { fList = fList + "," }
+            fList = fList + fn + ":" + ft
+            cgSkipBraceWS()
+        }
+        cgExpect("}")
+        sBody = sBody + "} ZgS_" + sname + ";\n"
+        sBody = sBody + "static ZgS_" + sname + "* zf_new_" + sname + "(" + pList + ") {\n"
+        sBody = sBody + "    ZgS_" + sname + "* _s = (ZgS_" + sname + "*)calloc(1, sizeof(ZgS_" + sname + "));\n"
+        sBody = sBody + "    zg_arc_init(&_s->arc, ZG_KIND_STRUCT);\n" + initBody + "    return _s;\n}\n\n"
+        cgOutTypes = cgOutTypes + sBody
+        cgStructFields[sname] = fList
+        return 0
+    }
+    if k == "KW" and v == "enum" {
+        cgAdvance()
+        var enName: text = cgAdvance()
+        cgExpect("{")
+        cgSkipBraceWS()
+        var eIdx: num = 0
+        while not cgIsOp("}") and cgKind() != "EOF" {
+            var ev: text = cgAdvance()
+            cgEnumVals[enName + "." + ev] = toText(eIdx) + ".0"
+            eIdx += 1
+            if cgIsOp(",") { cgAdvance() }
+            cgSkipBraceWS()
+        }
+        cgExpect("}")
+        return 0
+    }
+    if k == "KW" and v == "try" {
+        cgAdvance()
+        cgLine("g_zg_has_err = 0; {")
+        cgIndent += 1
+        cgParseBlock()
+        cgIndent -= 1
+        cgLine("}")
+        cgSkipNL()
+        if cgKind() == "KW" and cgVal() == "catch" {
+            cgAdvance()
+            var hasParen: bool = cgIsOp("(")
+            if hasParen { cgAdvance() }
+            var errName: text = "err"
+            if cgKind() == "ID" { errName = cgAdvance() }
+            if hasParen { cgExpect(")") }
+            cgLine("if (zg_has_err()) {")
+            cgIndent += 1
+            cgDefineVar(errName, "text")
+            cgLine("ZgStr* " + cgMangleVar(errName) + " = zg_take_err();")
+            cgParseBlock()
+            cgIndent -= 1
+            cgLine("}")
+        }
+        return 0
+    }
+    if k == "KW" and v == "throw" {
+        cgAdvance()
+        var te: text = cgParseExpr()
+        cgLine("zg_throw(" + cgAsText(te) + ");")
+        return 0
+    }
+    if k == "KW" and v == "match" {
+        cgAdvance()
+        var mExpr: text = cgParseExpr()
+        var mTy: text = cgUnpackTy(mExpr)
+        var mTmp: text = cgNextTmp()
+        if mTy == "text" {
+            cgLine("ZgStr* " + mTmp + " = " + cgUnpackCode(mExpr) + ";")
+        } else {
+            cgLine("double " + mTmp + " = " + cgAsNum(mExpr) + ";")
+        }
+        cgExpect("{")
+        cgSkipBraceWS()
+        var firstArm: bool = true
+        while not cgIsOp("}") and cgKind() != "EOF" {
+            if cgKind() == "KW" and cgVal() == "else" {
+                cgAdvance()
+                if cgIsOp("=>") { cgAdvance() }
+                if firstArm { cgLine("{") } else { cgLine("else {") }
+                cgIndent += 1
+                cgParseBlock()
+                cgIndent -= 1
+                cgLine("}")
+            } else {
+                var pat: text = cgParseExpr()
+                if cgIsOp("=>") { cgAdvance() }
+                var condC: text = ""
+                if mTy == "text" {
+                    condC = "zg_str_eq(" + mTmp + ", " + cgAsText(pat) + ") != 0.0"
+                } else {
+                    condC = "(" + mTmp + ") == (" + cgAsNum(pat) + ")"
+                }
+                if firstArm { cgLine("if (" + condC + ") {") } else { cgLine("else if (" + condC + ") {") }
+                firstArm = false
+                cgIndent += 1
+                cgParseBlock()
+                cgIndent -= 1
+                cgLine("}")
+            }
+            cgSkipBraceWS()
+        }
+        cgExpect("}")
+        return 0
+    }
+    if k == "ID" and (v == "get" or v == "post" or v == "put" or v == "delete") and cgPeekKind(1) == "STR" {
+        cgNeedsHttp = true
+        var httpM: text = cgAdvance().upper()
+        var rPath: text = cgAdvance()
+        if cgIsOp("(") {
+            cgAdvance()
+            if cgKind() == "ID" { cgAdvance() }
+            cgExpect(")")
+        }
+        var rFn: text = "zf_route_" + toText(cgRouteCount)
+        cgRouteCount += 1
+        var rProto: text = "static ZgStr* " + rFn + "(void)"
+        cgOutProtos = cgOutProtos + rProto + ";\n"
+        var prevRT: num = cgTarget
+        var prevRM: bool = cgInMain
+        var prevRR: text = cgCurRet
+        cgTarget = 0
+        cgInMain = false
+        cgCurRet = "text"
+        cgLine(rProto + " {")
+        cgIndent += 1
+        cgParseBlock()
+        cgLine("return zg_str_lit(\"\");")
+        cgIndent -= 1
+        cgLine("}")
+        cgTarget = prevRT
+        cgInMain = prevRM
+        cgCurRet = prevRR
+        cgRouteRegs = cgRouteRegs + "    zg_http_route(\"" + httpM + "\", " + cgEscapeC(rPath) + ", " + rFn + ");\n"
+        return 0
+    }
+    if k == "ID" and v == "port" and cgPeekKind(1) == "OP" and cgPeekVal(1) == "=" {
+        cgAdvance()
+        cgAdvance()
+        var pe: text = cgParseExpr()
+        cgServerPort = toNum(cgUnpackCode(pe))
+        cgNeedsHttp = true
+        return 0
+    }
+    if k == "ID" and v == "window" and cgPeekKind(1) == "STR" {
+        cgNeedsWin = true
+        cgAdvance()
+        var wTitle: text = cgAdvance()
+        var wW: text = "640.0"
+        var wH: text = "480.0"
+        if cgIsOp("(") {
+            cgAdvance()
+            wW = cgAsNum(cgParseExpr())
+            if cgKind() == "ID" and cgVal() == "x" { cgAdvance() }
+            wH = cgAsNum(cgParseExpr())
+            cgExpect(")")
+        }
+        cgLine("zg_win_begin(" + cgEmitStrLit(wTitle) + ", " + wW + ", " + wH + ");")
+        cgExpect("{")
+        cgSkipBraceWS()
+        while not cgIsOp("}") and cgKind() != "EOF" {
+            var wk: text = cgAdvance()
+            if wk == "label" or wk == "text" {
+                var lt: text = cgParseExpr()
+                cgLine("zg_win_label(" + cgAsText(lt) + ");")
+            } else if wk == "button" {
+                var bt: text = cgParseExpr()
+                cgLine("zg_win_button(" + cgAsText(bt) + ");")
+            }
+            cgSkipBraceWS()
+        }
+        cgExpect("}")
+        cgLine("zg_win_run();")
+        return 0
+    }
+    if k == "ID" and v == "stage" and cgPeekKind(1) == "STR" {
+        cgNeedsGame = true
+        cgAdvance()
+        var gTitle: text = cgAdvance()
+        var gW: text = "800.0"
+        var gH: text = "600.0"
+        if cgIsOp("(") {
+            cgAdvance()
+            gW = cgAsNum(cgParseExpr())
+            if cgKind() == "ID" and cgVal() == "x" { cgAdvance() }
+            gH = cgAsNum(cgParseExpr())
+            cgExpect(")")
+        }
+        cgLine("zg_game_begin(" + cgEmitStrLit(gTitle) + ", " + gW + ", " + gH + ");")
+        var startFn: text = "NULL"
+        var drawFn: text = "NULL"
+        cgExpect("{")
+        cgSkipBraceWS()
+        while not cgIsOp("}") and cgKind() != "EOF" {
+            if cgKind() == "ID" and cgVal() == "on" {
+                cgAdvance()
+                var evName: text = cgAdvance()
+                var cbName: text = "zf_game_" + evName
+                var cbProto: text = "static double " + cbName + "(void)"
+                cgOutProtos = cgOutProtos + cbProto + ";\n"
+                var pGT: num = cgTarget
+                var pGM: bool = cgInMain
+                var pGR: text = cgCurRet
+                cgTarget = 0
+                cgInMain = false
+                cgCurRet = "num"
+                cgLine(cbProto + " {")
+                cgIndent += 1
+                cgParseBlock()
+                cgLine("return 0.0;")
+                cgIndent -= 1
+                cgLine("}")
+                cgTarget = pGT
+                cgInMain = pGM
+                cgCurRet = pGR
+                if evName == "start" { startFn = cbName }
+                else if evName == "draw" { drawFn = cbName }
+            } else {
+                cgParseStmt()
+            }
+            cgSkipBraceWS()
+        }
+        cgExpect("}")
+        cgLine("zg_game_run(" + startFn + ", NULL, " + drawFn + ");")
+        return 0
+    }
+    if k == "KW" and v == "use" {
+        cgAdvance()
+        cgAdvance()
+        if cgKind() == "KW" and cgVal() == "as" {
+            cgAdvance()
+            cgAdvance()
+        }
+        return 0
+    }
+    if k == "KW" and v == "pub" {
+        cgAdvance()
+        return cgParseStmt()
+    }
+    if k == "KW" and v == "func" {
+        return cgParseFuncDecl()
+    }
+    if k == "KW" and (v == "var" or v == "const") {
+        cgAdvance()
+        var vname: text = cgAdvance()
+        var vty: text = ""
+        if cgVal() == ":" or cgIsOp(":") {
+            cgAdvance()
+            var rawT: text = cgAdvance()
+            if cgStructFields.has(rawT) {
+                vty = "struct:" + rawT
+            } else if rawT == "list" and cgIsOp("<") {
+                cgAdvance()
+                var elT2: text = cgAdvance()
+                cgExpect(">")
+                if elT2 == "text" { vty = "slist" } else { vty = "nlist" }
+            } else {
+                vty = cgMapTypeName(rawT)
+            }
+        }
+        var initCode: text = "0.0"
+        if not cgInMain and vty == "num" and cgFnIntVars.contains(vname) {
+            vty = "int"
+        }
+        if cgIsOp("=") {
+            cgAdvance()
+            var ie: text = cgParseExpr()
+            if vty == "" {
+                vty = cgUnpackTy(ie)
+            }
+            if vty == "text" {
+                initCode = cgAsText(ie)
+            } else if vty == "int" {
+                initCode = cgAsInt(ie)
+            } else if vty == "slist" {
+                if cgUnpackCode(ie) == "zg_list_new()" {
+                    initCode = "zg_slist_new()"
+                } else {
+                    initCode = cgUnpackCode(ie)
+                }
+            } else if vty == "nlist" or vty == "blist" or vty == "nmap" or vty == "smap" or vty.startsWith("struct:") {
+                initCode = cgUnpackCode(ie)
+            } else {
+                initCode = cgAsNum(ie)
+            }
+        } else {
+            if vty == "" {
+                vty = "num"
+            }
+            if vty == "text" {
+                initCode = "zg_str_lit(\"\")"
+            } else if vty == "int" {
+                initCode = "0LL"
+            } else if vty == "slist" {
+                initCode = "zg_slist_new()"
+            } else if vty == "blist" {
+                initCode = "zg_blist_new()"
+            } else if vty == "nlist" {
+                initCode = "zg_list_new()"
+            } else if vty == "smap" {
+                initCode = "zg_smap_new()"
+            } else if vty == "nmap" {
+                initCode = "zg_map_new()"
+            }
+        }
+        if cgInMain {
+            if not cgGlobals.has(vname) {
+                cgGlobalOrder.add(vname)
+                cgGlobals[vname] = vty
+                var zVal: text = "0.0"
+                if vty != "num" { zVal = "NULL" }
+                cgOutGlobals = cgOutGlobals + "static " + cgCType(vty) + " " + cgMangleVar(vname) + " = " + zVal + ";\n"
+            }
+            cgLine(cgMangleVar(vname) + " = " + initCode + ";")
+        } else {
+            if cgIsDeclared(vname) {
+                cgLine(cgMangleVar(vname) + " = " + initCode + ";")
+            } else {
+                cgDefineVar(vname, vty)
+                cgLine(cgCType(vty) + " " + cgMangleVar(vname) + " = " + initCode + ";")
+            }
+        }
+        return 0
+    }
+    if k == "KW" and v == "list" {
+        cgAdvance()
+        var lname: text = cgAdvance()
+        var elTy: text = "num"
+        if cgIsOp(":") {
+            cgAdvance()
+            var rawEl: text = cgAdvance()
+            if rawEl == "bool" {
+                elTy = "bool"
+            } else {
+                elTy = cgMapTypeName(rawEl)
+            }
+        }
+        var lty: text = "nlist"
+        var ctor: text = "zg_list_new()"
+        if elTy == "text" {
+            lty = "slist"
+            ctor = "zg_slist_new()"
+        } else if elTy == "bool" or (not cgInMain and cgFnBlists.contains(lname)) {
+            lty = "blist"
+            ctor = "zg_blist_new()"
+        }
+        if cgInMain {
+            if not cgGlobals.has(lname) {
+                cgGlobalOrder.add(lname)
+                cgGlobals[lname] = lty
+                cgOutGlobals = cgOutGlobals + "static " + cgCType(lty) + " " + cgMangleVar(lname) + " = NULL;\n"
+            }
+            cgLine(cgMangleVar(lname) + " = " + ctor + ";")
+        } else {
+            cgDefineVar(lname, lty)
+            cgLine(cgCType(lty) + " " + cgMangleVar(lname) + " = " + ctor + ";")
+            if not cgInMain and (lty == "nlist" or lty == "blist") and cgBlockDepth == 0 {
+                cgFnLocalNlists.add(lname)
+            }
+        }
+        if cgIsOp("=") {
+            cgAdvance()
+            cgExpect("[")
+            cgSkipNL()
+            while not cgIsOp("]") and cgKind() != "EOF" {
+                var item: text = cgParseExpr()
+                if elTy == "text" {
+                    cgLine("zg_slist_add(" + cgMangleVar(lname) + ", " + cgAsText(item) + ");")
+                } else if lty == "blist" {
+                    cgLine("zg_blist_add(" + cgMangleVar(lname) + ", " + cgAsInt(item) + ");")
+                } else {
+                    cgLine("zg_list_add(" + cgMangleVar(lname) + ", " + cgAsNum(item) + ");")
+                }
+                cgSkipNL()
+                if cgIsOp(",") {
+                    cgAdvance()
+                    cgSkipNL()
+                }
+            }
+            cgExpect("]")
+        }
+        return 0
+    }
+    if k == "KW" and v == "map" {
+        cgAdvance()
+        var mname: text = cgAdvance()
+        var mvTy: text = "num"
+        if cgIsOp(":") {
+            cgAdvance()
+            mvTy = cgMapTypeName(cgAdvance())
+        }
+        var mty: text = "nmap"
+        var mctor: text = "zg_map_new()"
+        if mvTy == "text" {
+            mty = "smap"
+            mctor = "zg_smap_new()"
+        }
+        if cgInMain {
+            if not cgGlobals.has(mname) {
+                cgGlobalOrder.add(mname)
+                cgGlobals[mname] = mty
+                cgOutGlobals = cgOutGlobals + "static " + cgCType(mty) + " " + cgMangleVar(mname) + " = NULL;\n"
+            }
+            cgLine(cgMangleVar(mname) + " = " + mctor + ";")
+        } else {
+            cgDefineVar(mname, mty)
+            cgLine(cgCType(mty) + " " + cgMangleVar(mname) + " = " + mctor + ";")
+        }
+        if cgIsOp("=") {
+            cgAdvance()
+            cgExpect("{")
+            cgSkipNL()
+            while not cgIsOp("}") and cgKind() != "EOF" {
+                var mk: text = cgParseExpr()
+                cgExpect(":")
+                var mv: text = cgParseExpr()
+                if mvTy == "text" {
+                    cgLine("zg_smap_set(" + cgMangleVar(mname) + ", " + cgAsText(mk) + ", " + cgAsText(mv) + ");")
+                } else {
+                    cgLine("zg_map_set(" + cgMangleVar(mname) + ", " + cgAsText(mk) + ", " + cgAsNum(mv) + ");")
+                }
+                cgSkipNL()
+                if cgIsOp(",") {
+                    cgAdvance()
+                    cgSkipNL()
+                }
+            }
+            cgExpect("}")
+        }
+        return 0
+    }
+    if k == "KW" and v == "if" {
+        cgAdvance()
+        var cond: text = cgParseExpr()
+        cgLine("if (" + cgAsBool(cond) + ") {")
+        cgIndent += 1
+        cgBlockDepth += 1
+        cgParseBlock()
+        cgBlockDepth -= 1
+        cgIndent -= 1
+        cgSkipNL()
+        if cgKind() == "KW" and cgVal() == "else" {
+            cgAdvance()
+            cgLine("} else {")
+            cgIndent += 1
+            cgBlockDepth += 1
+            if cgKind() == "KW" and cgVal() == "if" {
+                cgParseStmt()
+            } else {
+                cgParseBlock()
+            }
+            cgBlockDepth -= 1
+            cgIndent -= 1
+        }
+        cgLine("}")
+        return 0
+    }
+    if k == "KW" and v == "while" {
+        cgAdvance()
+        var wStartPos: num = cgPos
+        var wIdxName: text = ""
+        var wBoundCode: text = ""
+        if cgKind() == "ID" and cgPeekKind(1) == "OP" and (cgPeekVal(1) == "<=" or cgPeekVal(1) == "<") and cgPeekKind(2) == "ID" {
+            wIdxName = cgVal()
+            wBoundCode = cgMangleVar(cgPeekVal(2))
+        }
+        var wcond: text = cgParseExpr()
+        var wCondBool: text = cgAsBool(wcond)
+        if cgFastBlist == "" and wIdxName != "" and cgLookupType(wIdxName) == "int" {
+            var wbBlist: text = cgDetectBceBlist(cgPos)
+            if wbBlist != "" {
+                var wSavedPos: num = cgPos
+                var wSavedDecl: num = cgLocalDeclared.length()
+                var wBV: text = cgMangleVar(wbBlist)
+                var wCmpOp: text = "<"
+                if tokVals[wStartPos + 1] == "<" { wCmpOp = "<=" }
+                cgLine("if (ZG_LIKELY((int64_t)(" + cgMangleVar(wIdxName) + ") >= 0 && (int64_t)(" + wBoundCode + ") " + wCmpOp + " (int64_t)" + wBV + "->len)) {")
+                cgIndent += 1
+                cgLine("uint8_t * __restrict _bd = " + wBV + "->data;")
+                cgFastBlist = wbBlist
+                cgFastBlistPtr = "_bd"
+                cgLine("while (" + wCondBool + ") {")
+                cgIndent += 1
+                cgBlockDepth += 1
+                cgParseBlock()
+                cgBlockDepth -= 1
+                cgIndent -= 1
+                cgLine("}")
+                cgFastBlist = ""
+                cgFastBlistPtr = ""
+                cgIndent -= 1
+                cgLine("} else {")
+                cgIndent += 1
+                cgPos = wSavedPos
+                while cgLocalDeclared.length() > wSavedDecl { cgLocalDeclared.pop() }
+                cgLine("while (" + wCondBool + ") {")
+                cgIndent += 1
+                cgBlockDepth += 1
+                cgParseBlock()
+                cgBlockDepth -= 1
+                cgIndent -= 1
+                cgLine("}")
+                cgIndent -= 1
+                cgLine("}")
+                return 0
+            }
+        }
+        cgLine("while (" + wCondBool + ") {")
+        cgIndent += 1
+        cgBlockDepth += 1
+        cgParseBlock()
+        cgBlockDepth -= 1
+        cgIndent -= 1
+        cgLine("}")
+        return 0
+    }
+    if k == "KW" and v == "loop" {
+        cgAdvance()
+        cgLine("for (;;) {")
+        cgIndent += 1
+        cgBlockDepth += 1
+        cgParseBlock()
+        cgBlockDepth -= 1
+        cgIndent -= 1
+        cgLine("}")
+        return 0
+    }
+    if k == "KW" and v == "for" {
+        cgAdvance()
+        var fvar: text = cgAdvance()
+        cgExpect("in")
+        var e1: text = cgParseExpr()
+        if cgIsOp(",") {
+            cgAdvance()
+            var e2: text = cgParseExpr()
+            var e3: text = cgPack("num", "1.0")
+            if cgIsOp(",") {
+                cgAdvance()
+                e3 = cgParseExpr()
+            }
+            var stCd: text = cgUnpackCode(e3)
+            if stCd == "1.0" {
+                if cgTryEmitFillLoop(fvar, cgAsInt(e1), cgAsInt(e2)) {
+                    return 0
+                }
+                var liTmp: text = cgNextTmp()
+                var leTmp: text = cgNextTmp()
+                var fBlist: text = ""
+                if cgFastBlist == "" {
+                    fBlist = cgDetectBceBlist(cgPos)
+                }
+                if fBlist != "" {
+                    var fSavedPos: num = cgPos
+                    var fSavedDecl: num = cgLocalDeclared.length()
+                    var fBV: text = cgMangleVar(fBlist)
+                    cgLine("{ int64_t " + liTmp + " = " + cgAsInt(e1) + ", " + leTmp + " = " + cgAsInt(e2) + ";")
+                    cgLine("if (ZG_LIKELY(" + liTmp + " >= 0 && " + leTmp + " < (int64_t)" + fBV + "->len)) {")
+                    cgIndent += 1
+                    cgLine("uint8_t * __restrict _bd = " + fBV + "->data;")
+                    cgFastBlist = fBlist
+                    cgFastBlistPtr = "_bd"
+                    cgDefineVar(fvar, "int")
+                    cgLine("for (; " + liTmp + " <= " + leTmp + "; " + liTmp + " += 1) { int64_t " + cgMangleVar(fvar) + " = " + liTmp + ";")
+                    cgIndent += 1
+                    cgBlockDepth += 1
+                    cgParseBlock()
+                    cgBlockDepth -= 1
+                    cgIndent -= 1
+                    cgLine("}")
+                    cgFastBlist = ""
+                    cgFastBlistPtr = ""
+                    cgIndent -= 1
+                    cgLine("} else {")
+                    cgIndent += 1
+                    cgPos = fSavedPos
+                    while cgLocalDeclared.length() > fSavedDecl { cgLocalDeclared.pop() }
+                    cgDefineVar(fvar, "int")
+                    cgLine("for (; " + liTmp + " <= " + leTmp + "; " + liTmp + " += 1) { int64_t " + cgMangleVar(fvar) + " = " + liTmp + ";")
+                    cgIndent += 1
+                    cgBlockDepth += 1
+                    cgParseBlock()
+                    cgBlockDepth -= 1
+                    cgIndent -= 1
+                    cgLine("}")
+                    cgIndent -= 1
+                    cgLine("} }")
+                    return 0
+                }
+                cgLine("{ int64_t " + liTmp + " = " + cgAsInt(e1) + ", " + leTmp + " = " + cgAsInt(e2) + ";")
+                cgLine("for (; " + liTmp + " <= " + leTmp + "; " + liTmp + " += 1) { double " + cgMangleVar(fvar) + " = (double)" + liTmp + ";")
+                cgDefineVar(fvar, "num")
+                cgIndent += 1
+                cgBlockDepth += 1
+                cgParseBlock()
+                cgBlockDepth -= 1
+                cgIndent -= 1
+                cgLine("} }")
+            } else {
+                var endTmp: text = cgNextTmp()
+                var stTmp: text = cgNextTmp()
+                cgLine("{ double " + endTmp + " = " + cgAsNum(e2) + "; double " + stTmp + " = " + cgAsNum(e3) + ";")
+                cgLine("for (double " + cgMangleVar(fvar) + " = " + cgAsNum(e1) + "; " + stTmp + " >= 0.0 ? (" + cgMangleVar(fvar) + " <= " + endTmp + ") : (" + cgMangleVar(fvar) + " >= " + endTmp + "); " + cgMangleVar(fvar) + " += " + stTmp + ") {")
+                cgDefineVar(fvar, "num")
+                cgIndent += 1
+                cgBlockDepth += 1
+                cgParseBlock()
+                cgBlockDepth -= 1
+                cgIndent -= 1
+                cgLine("} }")
+            }
+        } else {
+            var itTmp: text = cgNextTmp()
+            var itTy: text = cgUnpackTy(e1)
+            cgLine("for (size_t " + itTmp + " = 0; " + itTmp + " < (" + cgUnpackCode(e1) + ")->len; " + itTmp + "++) {")
+            cgIndent += 1
+            cgBlockDepth += 1
+            if itTy == "slist" {
+                cgDefineVar(fvar, "text")
+                cgLine("ZgStr *" + cgMangleVar(fvar) + " = (" + cgUnpackCode(e1) + ")->data[" + itTmp + "];")
+            } else {
+                cgDefineVar(fvar, "num")
+                cgLine("double " + cgMangleVar(fvar) + " = (" + cgUnpackCode(e1) + ")->data[" + itTmp + "];")
+            }
+            cgParseBlock()
+            cgBlockDepth -= 1
+            cgIndent -= 1
+            cgLine("}")
+        }
+        return 0
+    }
+    if k == "KW" and v == "break" {
+        cgAdvance()
+        cgLine("break;")
+        return 0
+    }
+    if k == "KW" and v == "continue" {
+        cgAdvance()
+        cgLine("continue;")
+        return 0
+    }
+    if k == "KW" and v == "return" {
+        cgAdvance()
+        if cgKind() == "NL" or cgKind() == "EOF" or cgKind() == "DEDENT" or (cgKind() == "OP" and cgVal() == "}") {
+            if cgInMain {
+                cgLine("return 0;")
+            } else {
+                if cgCurRet != "nlist" {
+                    var rli0: num = 0
+                    while rli0 < cgFnLocalNlists.length() {
+                        cgLine("zg_release(" + cgMangleVar(cgFnLocalNlists[rli0]) + ");")
+                        rli0 += 1
+                    }
+                }
+                if cgCurRet == "text" { cgLine("return zg_str_lit(\"\");") } else { cgLine("return 0.0;") }
+            }
+        } else {
+            var re: text = cgParseExpr()
+            if cgInMain {
+                cgLine("return 0;")
+            } else if cgCurRet != "nlist" and cgFnLocalNlists.length() > 0 {
+                var rTmp: text = cgNextTmp()
+                if cgCurRet == "text" {
+                    cgLine("ZgStr* " + rTmp + " = " + cgAsText(re) + ";")
+                } else {
+                    cgLine("double " + rTmp + " = " + cgAsNum(re) + ";")
+                }
+                var rli1: num = 0
+                while rli1 < cgFnLocalNlists.length() {
+                    cgLine("zg_release(" + cgMangleVar(cgFnLocalNlists[rli1]) + ");")
+                    rli1 += 1
+                }
+                cgLine("return " + rTmp + ";")
+            } else if cgCurRet == "text" {
+                cgLine("return " + cgAsText(re) + ";")
+            } else {
+                cgLine("return " + cgAsNum(re) + ";")
+            }
+        }
+        return 0
+    }
+    # Assignment: name op expr  OR  name[idx] = expr
+    if k == "ID" and cgPeekKind(1) == "OP" {
+        var pv1: text = cgPeekVal(1)
+        if pv1 == "=" or pv1 == "+=" or pv1 == "-=" or pv1 == "*=" or pv1 == "/=" or pv1 == "%=" {
+            var aname: text = cgAdvance()
+            var aop: text = cgAdvance()
+            var rhs: text = cgParseExpr()
+            var aty: text = cgLookupType(aname)
+            var mv: text = cgMangleVar(aname)
+            if aty == "text" {
+                if aop == "+=" {
+                    cgLine(mv + " = zg_str_concat(" + mv + ", " + cgAsText(rhs) + ");")
+                } else {
+                    cgLine(mv + " = " + cgAsText(rhs) + ";")
+                }
+            } else if aty == "int" {
+                var rci: text = cgAsInt(rhs)
+                if aop == "=" { cgLine(mv + " = " + rci + ";") }
+                else if aop == "+=" { cgLine(mv + " += " + rci + ";") }
+                else if aop == "-=" { cgLine(mv + " -= " + rci + ";") }
+                else if aop == "*=" { cgLine(mv + " *= " + rci + ";") }
+                else if aop == "/=" { cgLine(mv + " /= " + rci + ";") }
+                else { cgLine(mv + " %= " + rci + ";") }
+            } else {
+                var rc: text = cgAsNum(rhs)
+                if aop == "=" { cgLine(mv + " = " + rc + ";") }
+                else if aop == "+=" { cgLine(mv + " += " + rc + ";") }
+                else if aop == "-=" { cgLine(mv + " -= " + rc + ";") }
+                else if aop == "*=" { cgLine(mv + " *= " + rc + ";") }
+                else if aop == "/=" { cgLine(mv + " /= " + rc + ";") }
+                else { cgLine(mv + " = fmod(" + mv + ", " + rc + ");") }
+            }
+            return 0
+        }
+        if pv1 == "[" {
+            # Look ahead to distinguish index assignment from expression
+            var scan: num = 2
+            var bdepth: num = 1
+            while cgPeekKind(scan) != "EOF" and bdepth > 0 {
+                if cgPeekKind(scan) == "OP" and cgPeekVal(scan) == "[" { bdepth += 1 }
+                else if cgPeekKind(scan) == "OP" and cgPeekVal(scan) == "]" { bdepth -= 1 }
+                scan += 1
+            }
+            if cgPeekKind(scan) == "OP" and cgPeekVal(scan) == "=" {
+                var lname2: text = cgAdvance()
+                cgAdvance() # '['
+                var idxE: text = cgParseExpr()
+                cgExpect("]")
+                cgExpect("=")
+                var valE: text = cgParseExpr()
+                var lt2: text = cgLookupType(lname2)
+                if lt2 == "slist" {
+                    cgLine("zg_slist_set(" + cgMangleVar(lname2) + ", " + cgAsNum(idxE) + ", " + cgAsText(valE) + ");")
+                } else if lt2 == "blist" {
+                    if cgFastBlist != "" and lname2 == cgFastBlist {
+                        cgLine(cgFastBlistPtr + "[" + cgAsInt(idxE) + "] = (uint8_t)(" + cgAsInt(valE) + ");")
+                    } else {
+                        cgLine("zg_blist_set_i(" + cgMangleVar(lname2) + ", " + cgAsInt(idxE) + ", " + cgAsInt(valE) + ");")
+                    }
+                } else if lt2 == "nmap" {
+                    cgLine("zg_map_set(" + cgMangleVar(lname2) + ", " + cgAsText(idxE) + ", " + cgAsNum(valE) + ");")
+                } else if lt2 == "smap" {
+                    cgLine("zg_smap_set(" + cgMangleVar(lname2) + ", " + cgAsText(idxE) + ", " + cgAsText(valE) + ");")
+                } else if cgUnpackTy(idxE) == "int" {
+                    cgLine("zg_list_set_i(" + cgMangleVar(lname2) + ", " + cgUnpackCode(idxE) + ", " + cgAsNum(valE) + ");")
+                } else {
+                    cgLine("zg_list_set(" + cgMangleVar(lname2) + ", " + cgAsNum(idxE) + ", " + cgAsNum(valE) + ");")
+                }
+                return 0
+            }
+        }
+    }
+    var ex: text = cgParseExpr()
+    cgLine("(void)(" + cgUnpackCode(ex) + ");")
+    return 0
+}
+
+# Expand `use "relative.bag"` statements recursively with deduplication
+func cgDirOf(path: text): text {
+    var slash: num = path.lastIndexOf("/")
+    var bslash: num = path.lastIndexOf("\\")
+    var idx: num = slash
+    if bslash > idx {
+        idx = bslash
+    }
+    if idx < 0 {
+        return ""
+    }
+    return path.slice(0, idx)
+}
+
+func cgExpandUses(src: text, filePath: text, visited: list<text>): text {
+    if visited.contains(filePath) {
+        return ""
+    }
+    visited.add(filePath)
+    var dir: text = cgDirOf(filePath)
+    var lines: list<text> = src.split("\n")
+    var out: text = ""
+    var i: num = 0
+    while i < lines.length() {
+        var ln: text = lines[i]
+        var tr: text = ln.trim()
+        if tr.startsWith("use \"") {
+            var rest: text = tr.slice(5, tr.length())
+            var endQ: num = rest.indexOf("\"")
+            if endQ > 0 {
+                var rel: text = rest.slice(0, endQ)
+                var full: text = rel
+                if dir != "" {
+                    full = dir + "/" + rel
+                }
+                if fs.exists(full) == 1 {
+                    var sub: text = fs.readText(full)
+                    out = out + cgExpandUses(sub, full, visited) + "\n"
+                }
+            }
+        } else if tr.startsWith("<!DOCTYPE") and filePath != visited[0] {
+            # strip nested doctype
+        } else {
+            out = out + ln + "\n"
+        }
+        i += 1
+    }
+    return out
+}
+
+func compileToC99(entryPath: text): text {
+    var rawSrc: text = fs.readText(entryPath)
+    list visited: text = []
+    var expanded: text = cgExpandUses(rawSrc, entryPath, visited)
+    tokenizeSource(expanded)
+
+    cgPos = 0
+    cgTmpId = 0
+    cgIndent = 0
+    cgErrCount = 0
+    cgLastErr = ""
+    cgOutHeader = "/* Generated by Braiter Self-Hosted Compiler 1.0.0 (Zero-Rust C99) */\n"
+    cgOutStrings = ""
+    cgOutTypes = ""
+    cgOutGlobals = ""
+    cgOutProtos = ""
+    cgOutFuncs = ""
+    cgOutMain = ""
+    cgStrCount = 0
+    cgBlockDepth = 0
+    cgNeedsHttp = lexDocType == "script"
+    cgNeedsWin = false
+    cgNeedsGame = false
+    cgServerPort = 0
+    cgRouteCount = 0
+    cgRouteRegs = ""
+    cgGlobals.clear()
+    cgLocals.clear()
+    cgFuncRet.clear()
+    cgStructFields.clear()
+    cgEnumVals.clear()
+    cgMethods.clear()
+    cgStrPool.clear()
+    cgFuncOrder.clear()
+    cgGlobalOrder.clear()
+    cgLocalDeclared.clear()
+    cgFnLocalNlists.clear()
+
+    # Pass 0: pre-scan function signatures so forward calls resolve exact return types!
+    var scanPos: num = 0
+    while scanPos < tokKinds.length() {
+        if tokKinds[scanPos] == "KW" and tokVals[scanPos] == "func" and scanPos + 2 < tokKinds.length() {
+            var fnName: text = tokVals[scanPos + 1]
+            var p: num = scanPos + 2
+            if tokVals[p] == "(" {
+                var depth: num = 1
+                p += 1
+                while p < tokKinds.length() and depth > 0 {
+                    if tokVals[p] == "(" { depth += 1 }
+                    else if tokVals[p] == ")" { depth -= 1 }
+                    p += 1
+                }
+                var rTy: text = "num"
+                if p + 1 < tokKinds.length() and tokVals[p] == ":" {
+                    rTy = cgMapTypeName(tokVals[p + 1])
+                }
+                cgFuncRet[fnName] = rTy
+            }
+        }
+        scanPos += 1
+    }
+
+    cgTarget = 1
+    cgInMain = true
+    cgIndent = 1
+    cgSkipBraceWS()
+    while cgKind() != "EOF" {
+        var prevTP: num = cgPos
+        cgParseStmt()
+        if cgPos == prevTP and cgKind() != "EOF" {
+            cgAdvance()
+        }
+        cgSkipBraceWS()
+    }
+    cgIndent = 0
+
+    var incHdr: text = ""
+    if cgNeedsHttp {
+        incHdr = incHdr + "#define ZG_MULTITHREADED 1\n#define ZG_NEED_HTTP 1\n#include \"braiter_http_rt.h\"\n"
+    } else {
+        incHdr = incHdr + "#include \"braiter_c99_rt.h\"\n"
+    }
+    if cgNeedsWin {
+        incHdr = incHdr + "#include \"braiter_win32_gui.h\"\n"
+    }
+    if cgNeedsGame {
+        incHdr = incHdr + "#include \"braiter_gl_game.h\"\n"
+    }
+    var result: text = cgOutHeader + incHdr + "\n"
+    result = result + cgOutStrings + "\n"
+    result = result + cgOutTypes + "\n"
+    result = result + cgOutProtos + "\n"
+    result = result + cgOutGlobals + "\n"
+    result = result + cgOutFuncs + "\n"
+    result = result + "int main(int argc, char **argv) {\n"
+    result = result + "    zg_init(argc, argv);\n"
+    result = result + cgOutMain
+    if cgNeedsHttp and cgRouteCount > 0 {
+        result = result + "    zg_http_clear();\n"
+        result = result + cgRouteRegs
+        result = result + "    zg_http_serve(" + toText(cgServerPort) + ".0);\n"
+    }
+    result = result + "    return 0;\n}\n"
+    return result
+}

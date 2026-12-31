@@ -1,0 +1,267 @@
+<!DOCTYPE app.windows>
+# ==========================================================
+# Zheng Self-Hosted Lexer (written 100% in Zheng!)
+# Produces parallel token lists: tokKinds, tokVals, tokLines
+# ==========================================================
+
+list tokKinds: text = []
+list tokVals: text = []
+list tokLines: num = []
+var lexDocType: text = "app.windows"
+
+func isSpace(ch: text): bool {
+    return ch == " " or ch == "\t" or ch == "\r"
+}
+
+func isDigit(ch: text): bool {
+    return ch == "0" or ch == "1" or ch == "2" or ch == "3" or ch == "4" or ch == "5" or ch == "6" or ch == "7" or ch == "8" or ch == "9"
+}
+
+func isAlphaStart(ch: text): bool {
+    if ch == "" {
+        return false
+    }
+    if ch == "_" {
+        return true
+    }
+    var lo: text = ch.lower()
+    var hi: text = ch.upper()
+    if lo != hi {
+        return true
+    }
+    # Non-ASCII UTF-8 (CJK identifiers)
+    if ch.length() == 1 and not isDigit(ch) {
+        var punct: text = " \t\r\n()[]{},.:;+-*/%=<>!?\"'#"
+        if not punct.contains(ch) {
+            return true
+        }
+    }
+    return false
+}
+
+func isIdentCont(ch: text): bool {
+    return isAlphaStart(ch) or isDigit(ch)
+}
+
+func emitTok(kind: text, val: text, line: num): num {
+    tokKinds.add(kind)
+    tokVals.add(val)
+    tokLines.add(line)
+    return 0
+}
+
+func tokenizeSource(src: text): num {
+    tokKinds.clear()
+    tokVals.clear()
+    tokLines.clear()
+    lexDocType = "app.windows"
+
+    list indentStack: num = [0]
+    var n: num = src.length()
+    var i: num = 0
+    var line: num = 1
+    var atLineStart: bool = true
+
+    while i < n {
+        var ch: text = src.charAt(i)
+        if atLineStart {
+            if ch == "\n" {
+                i += 1
+                line += 1
+                continue
+            }
+            var cols: num = 0
+            while i < n {
+                var wc: text = src.charAt(i)
+                if wc == " " {
+                    cols += 1
+                    i += 1
+                } else if wc == "\t" {
+                    cols += 4
+                    i += 1
+                } else if wc == "\r" {
+                    i += 1
+                } else {
+                    break
+                }
+            }
+            if i >= n {
+                break
+            }
+            var nc: text = src.charAt(i)
+            if nc == "\n" {
+                i += 1
+                line += 1
+                continue
+            }
+            if nc == "#" {
+                while i < n and src.charAt(i) != "\n" {
+                    i += 1
+                }
+                continue
+            }
+            if nc == "/" and i + 1 < n and src.charAt(i + 1) == "*" {
+                i += 2
+                while i + 1 < n {
+                    if src.charAt(i) == "\n" {
+                        line += 1
+                    }
+                    if src.charAt(i) == "*" and src.charAt(i + 1) == "/" {
+                        i += 2
+                        break
+                    }
+                    i += 1
+                }
+                continue
+            }
+            # Check <!DOCTYPE ...>
+            if nc == "<" and i + 9 < n and src.slice(i, i + 9) == "<!DOCTYPE" {
+                var dtStart: num = i
+                while i < n and src.charAt(i) != ">" {
+                    i += 1
+                }
+                var dtRaw: text = src.slice(dtStart, i)
+                if dtRaw.contains("web") {
+                    lexDocType = "web"
+                } else if dtRaw.contains("script") {
+                    lexDocType = "script"
+                } else if dtRaw.contains("app.linux") {
+                    lexDocType = "app.linux"
+                }
+                if i < n {
+                    i += 1
+                }
+                atLineStart = false
+                continue
+            }
+            var curTop: num = indentStack[indentStack.length() - 1]
+            if cols > curTop {
+                indentStack.add(cols)
+                emitTok("INDENT", "", line)
+            } else {
+                while indentStack.length() > 1 and cols < indentStack[indentStack.length() - 1] {
+                    indentStack.pop()
+                    emitTok("DEDENT", "", line)
+                }
+            }
+            atLineStart = false
+            ch = src.charAt(i)
+        }
+
+        if ch == "\n" {
+            emitTok("NL", "\n", line)
+            i += 1
+            line += 1
+            atLineStart = true
+            continue
+        }
+        if isSpace(ch) {
+            i += 1
+            continue
+        }
+        if ch == "#" {
+            while i < n and src.charAt(i) != "\n" {
+                i += 1
+            }
+            continue
+        }
+        if ch == "/" and i + 1 < n and src.charAt(i + 1) == "*" {
+            i += 2
+            while i + 1 < n {
+                if src.charAt(i) == "\n" {
+                    line += 1
+                }
+                if src.charAt(i) == "*" and src.charAt(i + 1) == "/" {
+                    i += 2
+                    break
+                }
+                i += 1
+            }
+            continue
+        }
+        if ch == "\"" or ch == "'" {
+            var q: text = ch
+            i += 1
+            var buf: text = ""
+            while i < n {
+                var sc: text = src.charAt(i)
+                if sc == "\\" and i + 1 < n {
+                    var esc: text = src.charAt(i + 1)
+                    if esc == "n" {
+                        buf = buf + "\n"
+                    } else if esc == "t" {
+                        buf = buf + "\t"
+                    } else if esc == "r" {
+                        buf = buf + "\r"
+                    } else if esc == "\"" {
+                        buf = buf + "\""
+                    } else if esc == "'" {
+                        buf = buf + "'"
+                    } else if esc == "\\" {
+                        buf = buf + "\\"
+                    } else {
+                        buf = buf + esc
+                    }
+                    i += 2
+                    continue
+                }
+                if sc == q {
+                    i += 1
+                    break
+                }
+                if sc == "\n" {
+                    line += 1
+                }
+                buf = buf + sc
+                i += 1
+            }
+            emitTok("STR", buf, line)
+            continue
+        }
+        if isDigit(ch) {
+            var nStart: num = i
+            while i < n and isDigit(src.charAt(i)) {
+                i += 1
+            }
+            if i < n and src.charAt(i) == "." and i + 1 < n and isDigit(src.charAt(i + 1)) {
+                i += 1
+                while i < n and isDigit(src.charAt(i)) {
+                    i += 1
+                }
+            }
+            emitTok("NUM", src.slice(nStart, i), line)
+            continue
+        }
+        if isAlphaStart(ch) {
+            var idStart: num = i
+            while i < n and isIdentCont(src.charAt(i)) {
+                i += 1
+            }
+            var word: text = src.slice(idStart, i)
+            if word == "var" or word == "const" or word == "list" or word == "map" or word == "func" or word == "if" or word == "else" or word == "while" or word == "loop" or word == "for" or word == "in" or word == "break" or word == "continue" or word == "return" or word == "and" or word == "or" or word == "not" or word == "true" or word == "false" or word == "null" or word == "use" or word == "ext" or word == "pub" or word == "as" or word == "try" or word == "catch" or word == "throw" or word == "type" or word == "enum" or word == "match" or word == "weak" or word == "async" or word == "await" or word == "spawn" {
+                emitTok("KW", word, line)
+            } else {
+                emitTok("ID", word, line)
+            }
+            continue
+        }
+        # Two-character operators
+        if i + 1 < n {
+            var two: text = src.slice(i, i + 2)
+            if two == "==" or two == "!=" or two == "<=" or two == ">=" or two == "+=" or two == "-=" or two == "*=" or two == "/=" or two == "%=" or two == "**" or two == "->" or two == "=>" or two == "??" {
+                emitTok("OP", two, line)
+                i += 2
+                continue
+            }
+        }
+        emitTok("OP", ch, line)
+        i += 1
+    }
+
+    while indentStack.length() > 1 {
+        indentStack.pop()
+        emitTok("DEDENT", "", line)
+    }
+    emitTok("EOF", "", line)
+    return tokKinds.length()
+}

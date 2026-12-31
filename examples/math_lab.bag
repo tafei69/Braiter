@@ -1,0 +1,45 @@
+<!DOCTYPE app.windows>
+ext math
+# 臻（Braiter）v0.12.0 數學、統計、微積分、向量與模組實驗室
+use "modules/geo.bag"
+
+# 1. 後置階乘、排列組合與常態分佈
+var f:num = 5!
+print("5! = {f}")
+print("C(5,2) = {math.comb(5, 2)}, P(5,2) = {math.perm(5, 2)}")
+print("gcd(18, 24) = {math.gcd(18, 24)}, lcm(6, 8) = {math.lcm(6, 8)}")
+print("sin(PI/2) = {math.round(math.sin(math.PI / 2))}, ln(E) = {math.round(math.ln(math.E))}, log(100) = {math.round(math.log(100))}")
+print("normPdf(0,0,1) = {math.round(math.normPdf(0, 0, 1) * 1000) / 1000}, normCdf(1.96,0,1) = {math.round(math.normCdf(1.96, 0, 1) * 1000) / 1000}")
+print("clamp(15, 0, 10) = {math.clamp(15, 0, 10)}, lerp(0, 100, 0.25) = {math.lerp(0, 100, 0.25)}, clamp01(1.8) = {clamp01(1.8)}")
+
+# 2. 進階統計與線性回歸（stat.*）
+list xs:num = [1, 2, 3, 4, 5]
+list ys:num = [3, 5, 7, 9, 11]
+list scores:num = [70, 80, 85, 90, 100]
+print("總和={stat.sum(scores)}, 平均={stat.mean(scores)}, 中位數={stat.median(scores)}, RMS={math.round(stat.rms(scores) * 100) / 100}")
+print("共變異數={stat.cov(xs, ys)}, 相關係數={math.round(stat.corr(xs, ys) * 100) / 100}")
+print("線性回歸：斜率={stat.linregSlope(xs, ys)}, 截距={stat.linregIntercept(xs, ys)}")
+print("90 分的 Z 分數={math.round(stat.zscore(scores, 90) * 100) / 100}")
+
+# 3. 數值微積分（calc.* — 含 Simpson 積分與二分法求根）
+func square(x:num):num {
+	return x ** 2
+}
+func shift(x:num):num {
+	return x ** 2 - 4
+}
+print("f(x) = x^2：f'(3) = {math.round(calc.diff(square, 3) * 100) / 100}, f''(3) = {math.round(calc.diff2(square, 3) * 100) / 100}")
+print("定積分 ∫0..3 x^2 dx = {math.round(calc.integrate(square, 0, 3) * 100) / 100}, Simpson = {math.round(calc.simpson(square, 0, 3, 100) * 100) / 100}")
+print("牛頓法求根：{math.round(calc.root(shift, 1.5) * 100) / 100}, 二分法求根：{math.round(calc.bisect(shift, 0, 4) * 100) / 100}")
+print("極限 lim(x->3) x^2 = {math.round(calc.limit(square, 3) * 100) / 100}")
+
+# 4. 向量模組（vec.*）與結構方法（extend）
+print("vec.len3(2,3,6) = {vec.len3(2, 3, 6)}, dot3 = {vec.dot3(1, 2, 3, 4, 5, 6)}, dist2 = {vec.dist2(0, 0, 3, 4)}")
+print("vec.angle2(1, 1) (deg) = {math.round(math.deg(vec.angle2(1, 1)))}")
+var v:Vec2 = Vec2(x = 3, y = 4)
+print("Vec2(3,4).len() = {v.len()}, dot(1,2) = {v.dot(1, 2)}, scaleLen(2) = {v.scaleLen(2)}")
+
+# 5. 系統資訊與目錄列舉
+print("作業系統：{sys.os()}")
+var files = fs.listDir("examples")
+print("examples/ 內共 {files.length()} 個項目")

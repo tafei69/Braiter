@@ -1,0 +1,13 @@
+/target
+/dist
+/tools
+*.ll
+*.obj
+*.pdb
+*.exe
+*.o
+*.lib
+*.old
+node_modules/
+.DS_Store
+Thumbs.db

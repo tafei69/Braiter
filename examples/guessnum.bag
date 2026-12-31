@@ -1,0 +1,27 @@
+<!DOCTYPE app.windows>
+
+const randnum: num = random(1, 1000)
+var guess: any
+var lguess: num = 1
+var hguess: num = 1000
+input(type: num, placeholder="Enter your guess (1-1000)\n>", bind=guess)
+
+loop:
+    if guess == randnum:
+        break
+
+    if guess < randnum:
+        print("Too low! Try again. It should be between {lguess} and {hguess}")
+        lguess = guess
+        continue
+
+    if guess > randnum:
+        print("Too high! Try again. It should be between {lguess} and {hguess}")
+        hguess = guess
+        continue
+
+    if guess.NaN or guess < 1 or guess > 1000:
+        print("Invalid input. Please enter a number between 1 and 1000.")
+        continue
+
+print("Congratulations! You guessed the correct number: " + randnum)

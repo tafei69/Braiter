@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+    try {
+        var s = localStorage.getItem("color-scheme");
+        if (s === "light" || s === "dark") {
+            document.querySelector('meta[name="color-scheme"]').content = s;
+        }
+        var lp = new URLSearchParams(window.location.search).get("lang");
+        if (lp) {
+            var norm = lp.trim().toLowerCase().replace(/-/g, "_");
+            if (norm === "ar" || norm.indexOf("ar_") === 0) {
+                document.documentElement.dir = "rtl";
+                document.documentElement.lang = "ar";
+            } else if (norm === "zh_tw" || norm === "zh_hant" || norm === "zh_hk") {
+                document.documentElement.lang = "zh-Hant";
+            } else if (norm === "zh_cn" || norm === "zh_hans" || norm === "zh_sg" || norm === "zh") {
+                document.documentElement.lang = "zh-Hans";
+            } else if (["ja","es","ko","ru","en"].indexOf(norm) >= 0) {
+                document.documentElement.lang = norm;
+            }
+        }
+    } catch (_) {}
+    </script>
+    <title>03. Lists, Maps &amp; UTF-8 Strings (list / map / text) — Braiter Docs</title>
+    <meta name="description" content="An approachable full-stack native programming language with zero-burden automatic memory safety, built-in calculus/statistics, and a 272.6 KB zero-Rust self-hosted compiler.">
+    <link rel="stylesheet" href="../assets/style.css">
+    <script>window.__BRAITER_BASE__ = "../"; window.__BRAITER_PAGE__ = {"page":"lesson","chapterId":"containers-text","chapterNum":"03"}; window.__BRAITER_CHAPTER_META__ = [{"id":"quickstart","num":"01","groupKey":"getting_started"},{"id":"syntax","num":"02","groupKey":"getting_started"},{"id":"containers-text","num":"03","groupKey":"getting_started"},{"id":"types-arc","num":"04","groupKey":"advanced_core"},{"id":"stdlib-concurrency","num":"05","groupKey":"advanced_core"},{"id":"math-science","num":"06","groupKey":"advanced_core"},{"id":"web","num":"07","groupKey":"fullstack"},{"id":"script","num":"08","groupKey":"fullstack"},{"id":"desktop-game","num":"09","groupKey":"desktop_game"},{"id":"ffi-pkg","num":"10","groupKey":"ecosystem"},{"id":"selfhost","num":"11","groupKey":"ecosystem"},{"id":"cli","num":"12","groupKey":"reference"}]; window.__BRAITER_SEARCH__ = [{"title":"01. Quick Start & Installation","summary":"Install the full braiter CLI or the zero-Rust self-hosted braiter_selfhost compiler, scaffold a braiter.toml project, and set up the VS Code extension.","url":"../lessons/quickstart.html","group":"Getting Started"},{"title":"02. Syntax, Types, Control Flow & NaN Safety","summary":"Covers comments, variables and constants, primitive and composite types, operators, dual block syntax, loops, functions, error handling, flexible named arguments, and mandatory NaN checks.","url":"../lessons/syntax.html","group":"Getting Started"},{"title":"03. Lists, Maps & UTF-8 Strings (list / map / text)","summary":"Complete reference for list / list:text / list\u003cbool> (with high-speed Radix Sort and pipelines), O(1) FNV-1a map, and all 18 text methods.","url":"../lessons/containers-text.html","group":"Getting Started"},{"title":"04. Structs, Generics, Enums, Closures & Memory Safety","summary":"Covers type / extend, monomorphized generics, algebraic enums with exhaustive match, first-class closures, ARC / weak, v1.0.0 zero-burden memory safety, and runtime stack traces.","url":"../lessons/types-arc.html","group":"Advanced Core"},{"title":"05. Concurrency & Production Standard Library","summary":"Covers async/await/spawn/Channel/Mutex plus built-in SQLite db.*, fs.* (with streaming), bytes.*, csv.*, toml.*, zip.*, regex.*, crypto.*, auth.*, http.*, ws.*, json.*, url.*, path.*, time.*, sys.*, process.*, and log.*.","url":"../lessons/stdlib-concurrency.html","group":"Advanced Core"},{"title":"06. Math, Statistics, Calculus & Vectors (math / ext math)","summary":"Core math.* and random() require no import. Advanced factorial n!, combinatorics, logarithms, hyperbolics, normal distributions, stat.*, calc.*, and vec.* require ext math.","url":"../lessons/math-science.html","group":"Advanced Core"},{"title":"07. Web Frontend (\u003c!DOCTYPE web>)","summary":"No \u003c> angle brackets needed. Write HTML5, SVG, reactive state, 6 bind modes, component/slot, chart, fetch, WebSocket, SPA routing, and accessibility checks.","url":"../lessons/web.html","group":"Full-Stack"},{"title":"08. Backend Server & HTTPS (\u003c!DOCTYPE script>)","summary":"Launch a multi-threaded native HTTP/HTTPS server with minimal syntax, built-in middleware, routing, form/JSON parsing, CORS, static hosting, SQL-free store, and schedulers.","url":"../lessons/script.html","group":"Full-Stack"},{"title":"09. Desktop GUI & 2D/3D Games (ext window / ext game)","summary":"Build native desktop apps with ext window (virtual tables, menubars, canvas, dialogs) and unified 2D+3D games with ext game (textures, OBJ/glTF models, audio, shadows).","url":"../lessons/desktop-game.html","group":"Desktop & Games"},{"title":"10. Modules, Package Manager & Native C FFI","summary":"Organize multi-file modules with use / pub, manage dependencies via braiter.toml / braiter.lock (SHA-256 locked), and call native .dll / .so C libraries with ext ffi.","url":"../lessons/ffi-pkg.html","group":"Ecosystem"},{"title":"11. Zero-Rust Self-Hosting, Backends & Performance","summary":"Explains the compiler frontend, Cranelift JIT/AOT, LLVM 15+ IR, pure C99 backend, 3-stage selfhost/ fixed-point verification, and NaN-safe optimization flags.","url":"../lessons/selfhost.html","group":"Ecosystem"},{"title":"12. CLI Commands, Environment Variables & Tooling","summary":"Lists every braiter and braiter_selfhost subcommand, flag, environment variable, unit-test assertion, and VS Code extension feature.","url":"../lessons/cli.html","group":"Reference"}];</script>
+    <script src="../assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content" data-i18n="ui.skipToContent">Skip to main content</a>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a class="site-brand" href="../index.html">
+            <span class="brand-name">braiter</span>
+            <span class="brand-ver">1.0.0</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria="ui.navAriaLabel">
+            <a href="../index.html" data-i18n="ui.navHome">Home</a>
+            <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a>
+            <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a>
+            <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a>
+            <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a>
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </nav>
+
+        <div class="header-tools">
+            <div class="search-wrap" role="search">
+                <label for="site-search" class="sr-only" data-i18n="ui.searchLabel">Search documentation</label>
+                <input id="site-search" class="search-input" type="search" placeholder="Search docs (Ctrl+K)" data-i18n-placeholder="ui.searchPlaceholder" autocomplete="off" aria-controls="search-dropdown" aria-expanded="false">
+                <ul id="search-dropdown" class="search-dropdown" hidden></ul>
+            </div>
+            <label for="lang-select" class="sr-only" data-i18n="ui.langLabel">Language</label>
+            <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="ui.langLabel">
+                    <option value="en">English</option>
+                    <option value="zh_tw">繁體中文</option>
+                    <option value="zh_cn">简体中文</option>
+                    <option value="ja">日本語</option>
+                    <option value="es">Español</option>
+                    <option value="ar">العربية</option>
+                    <option value="ko">한국어</option>
+                    <option value="ru">Русский</option>
+            </select>
+            <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle light or dark color scheme" data-i18n-aria="ui.themeLabel">Dark</button>
+        </div>
+    </div>
+</header>
+
+<div class="doc-layout">
+<aside class="doc-sidebar" aria-label="Documentation table of contents" data-i18n-aria="ui.sidebarAriaLabel">
+    <section class="toc-group">
+        <h2 data-i18n="ui.sidebarOverview">Overview</h2>
+        <ul>
+            <li><a href="../index.html" data-i18n="ui.navHome">Home</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.getting_started">Getting Started</h2>
+        <ul>
+                <li><a href="../lessons/quickstart.html" data-i18n-prefix="chapters.quickstart.title" data-i18n-prefix-text="01. ">01. Quick Start &amp; Installation</a></li>
+                <li><a href="../lessons/syntax.html" data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="02. ">02. Syntax, Types, Control Flow &amp; NaN Safety</a></li>
+                <li><a href="../lessons/containers-text.html" aria-current="page" data-i18n-prefix="chapters.containers-text.title" data-i18n-prefix-text="03. ">03. Lists, Maps &amp; UTF-8 Strings (list / map / text)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.advanced_core">Advanced Core</h2>
+        <ul>
+                <li><a href="../lessons/types-arc.html" data-i18n-prefix="chapters.types-arc.title" data-i18n-prefix-text="04. ">04. Structs, Generics, Enums, Closures &amp; Memory Safety</a></li>
+                <li><a href="../lessons/stdlib-concurrency.html" data-i18n-prefix="chapters.stdlib-concurrency.title" data-i18n-prefix-text="05. ">05. Concurrency &amp; Production Standard Library</a></li>
+                <li><a href="../lessons/math-science.html" data-i18n-prefix="chapters.math-science.title" data-i18n-prefix-text="06. ">06. Math, Statistics, Calculus &amp; Vectors (math / ext math)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.fullstack">Full-Stack</h2>
+        <ul>
+                <li><a href="../lessons/web.html" data-i18n-prefix="chapters.web.title" data-i18n-prefix-text="07. ">07. Web Frontend (&lt;!DOCTYPE web&gt;)</a></li>
+                <li><a href="../lessons/script.html" data-i18n-prefix="chapters.script.title" data-i18n-prefix-text="08. ">08. Backend Server &amp; HTTPS (&lt;!DOCTYPE script&gt;)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.desktop_game">Desktop &amp; Games</h2>
+        <ul>
+                <li><a href="../lessons/desktop-game.html" data-i18n-prefix="chapters.desktop-game.title" data-i18n-prefix-text="09. ">09. Desktop GUI &amp; 2D/3D Games (ext window / ext game)</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.ecosystem">Ecosystem</h2>
+        <ul>
+                <li><a href="../lessons/ffi-pkg.html" data-i18n-prefix="chapters.ffi-pkg.title" data-i18n-prefix-text="10. ">10. Modules, Package Manager &amp; Native C FFI</a></li>
+                <li><a href="../lessons/selfhost.html" data-i18n-prefix="chapters.selfhost.title" data-i18n-prefix-text="11. ">11. Zero-Rust Self-Hosting, Backends &amp; Performance</a></li>
+        </ul>
+    </section>
+    <section class="toc-group">
+        <h2 data-i18n="groups.reference">Reference</h2>
+        <ul>
+                <li><a href="../lessons/cli.html" data-i18n-prefix="chapters.cli.title" data-i18n-prefix-text="12. ">12. CLI Commands, Environment Variables &amp; Tooling</a></li>
+        </ul>
+    </section>
+</aside>
+<main id="main-content" class="doc-main">
+<article class="doc-article">
+    <p class="breadcrumb"><a href="../index.html" data-i18n="ui.navHome">Home</a> / <span data-i18n="groups.getting_started">Getting Started</span> / <span data-i18n="ui.breadcrumbChapterPrefix">Chapter </span>03<span data-i18n="ui.breadcrumbChapterSuffix"></span></p>
+    <h1 data-i18n-prefix="chapters.containers-text.title" data-i18n-prefix-text="03. ">03. Lists, Maps &amp; UTF-8 Strings (list / map / text)</h1>
+    <p class="doc-lead" data-i18n="chapters.containers-text.summary">Complete reference for list / list:text / list&lt;bool&gt; (with high-speed Radix Sort and pipelines), O(1) FNV-1a map, and all 18 text methods.</p>
+    <div class="note-box">
+        <p><strong data-i18n="ui.chapterGoals">Chapter Highlights</strong></p>
+        <ul>
+            <li data-i18n="chapters.containers-text.goals.0">Master dynamic lists, string lists, 1-byte boolean lists, list.reserve(n), and list.sort()</li>
+            <li data-i18n="chapters.containers-text.goals.1">Use O(1) FNV-1a hash-table operations on map</li>
+            <li data-i18n="chapters.containers-text.goals.2">Use UTF-8 string methods, conversion helpers, and typeof(x)</li>
+        </ul>
+    </div>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.containers-text.sections.0.heading">Lists &amp; v1.0.0 High-Speed Sorting</h2>
+        <p data-i18n="chapters.containers-text.sections.0.body">list supports literal initialization, bounds-checked indexing, reserve(n) pre-allocation, and higher-order pipelines. When initializing from an expression such as split(), write var lines: list&lt;text&gt; = src.split(&quot;\n&quot;). Both C99 and Rust runtimes use a 3-tier hybrid sort for list.sort(): Insertion Sort for small arrays, Introsort for medium/OOM fallback, and 8-bit Skip-Pass IEEE-754 LSD Radix Sort for n &gt;= 2048; list&lt;bool&gt; uses a 256-bucket memset Counting Sort.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">containers-text_1.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-containers-text-0" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-containers-text-0"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">list</span> nums: <span class="tok-ty">num</span> = [<span class="tok-num">30</span>, <span class="tok-num">10</span>, <span class="tok-num">50</span>, <span class="tok-num">20</span>, <span class="tok-num">40</span>]
+nums.reserve(<span class="tok-num">100</span>)
+nums.sort()
+print(<span class="tok-str">&quot;min={nums.first()}, max={nums.last()}&quot;</span>)
+
+<span class="tok-kw">var</span> doubled = nums.<span class="tok-kw">map</span>(x =&gt; x * <span class="tok-num">2</span>)
+<span class="tok-kw">var</span> big = doubled.filter(x =&gt; x &gt;= <span class="tok-num">60</span>)
+<span class="tok-kw">var</span> total: <span class="tok-ty">num</span> = big.reduce((acc, x) =&gt; acc + x, <span class="tok-num">0</span>)
+print(<span class="tok-str">&quot;sum(&gt;=60) = {total}&quot;</span>)</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.containers-text.sections.1.heading">Maps</h2>
+        <p data-i18n="chapters.containers-text.sections.1.body">The C99 backend implements map as a 64-bit FNV-1a open-addressing hash table (power-of-two capacity, tombstone deletion, 70% load-factor rehash) with O(1) lookups and updates. Use single quotes around map keys inside double-quoted interpolation.</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">containers-text_2.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-containers-text-1" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-containers-text-1"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">map</span> ages: <span class="tok-ty">num</span> = { <span class="tok-str">&quot;小明&quot;</span>: <span class="tok-num">18</span>, <span class="tok-str">&quot;小華&quot;</span>: <span class="tok-num">20</span> }
+ages[<span class="tok-str">&quot;小美&quot;</span>] = <span class="tok-num">22</span>
+print(<span class="tok-str">&quot;小明={ages[&#039;小明&#039;]}, has={ages.has(&#039;小華&#039;)}, len={ages.length()}&quot;</span>)
+ages.remove(<span class="tok-str">&quot;小華&quot;</span>)
+<span class="tok-kw">var</span> ks: <span class="tok-kw">list</span>&lt;<span class="tok-ty">text</span>&gt; = ages.keys()
+print(<span class="tok-str">&quot;keys count = {ks.length()}&quot;</span>)</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <h2 data-i18n="chapters.containers-text.sections.2.heading">UTF-8 Strings (text) &amp; Conversion Helpers</h2>
+        <p data-i18n="chapters.containers-text.sections.2.body">text.length() counts true UTF-8 characters rather than bytes so CJK and ASCII mix accurately. Conversion helpers include toText(n), toNum(s), and typeof(x).</p>
+        <div class="code-block">
+            <div class="code-head">
+                <span class="code-label">containers-text_3.bag</span>
+                <button type="button" class="copy-btn" data-copy-target="lesson-code-containers-text-2" data-i18n="ui.copyBtn">Copy</button>
+            </div>
+            <pre><code id="lesson-code-containers-text-2"><span class="tok-kw">&lt;!DOCTYPE app.windows&gt;</span>
+<span class="tok-kw">var</span> s: <span class="tok-ty">text</span> = <span class="tok-str">&quot;  Hello, 臻語言!  &quot;</span>.trim()
+print(<span class="tok-str">&quot;len={s.length()}, upper={s.upper()}&quot;</span>)
+print(<span class="tok-str">&quot;slice={s.slice(0, 5)}, has={s.contains(&#039;臻&#039;)}&quot;</span>)
+<span class="tok-kw">var</span> parts: <span class="tok-kw">list</span>&lt;<span class="tok-ty">text</span>&gt; = <span class="tok-str">&quot;a,b,c&quot;</span>.split(<span class="tok-str">&quot;,&quot;</span>)
+print(<span class="tok-str">&quot;joined={parts.join(&#039; | &#039;)}, num={(&#039;42&#039;).toNum() + 8}, type={typeof(s)}&quot;</span>)</code></pre>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <div class="table-wrap">
+            <table class="simple-table">
+                <caption data-i18n="chapters.containers-text.tables.0.caption">All list / list&lt;text&gt; / list&lt;bool&gt; Methods</caption>
+                <thead>
+                    <tr>
+                    <th data-i18n="chapters.containers-text.tables.0.headers.0">Method</th>
+                    <th data-i18n="chapters.containers-text.tables.0.headers.1">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>add(v) / pop()</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.0.0">Append an element; remove and return the last element</td>
+                </tr>
+                <tr>
+                    <td><code>shift() / unshift(v)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.1.0">Remove and return the first element; insert at the beginning</td>
+                </tr>
+                <tr>
+                    <td><code>first() / last()</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.2.0">Read the first or last element</td>
+                </tr>
+                <tr>
+                    <td><code>length() / clear() / reserve(n)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.3.0">Get length, clear elements, or pre-allocate capacity</td>
+                </tr>
+                <tr>
+                    <td><code>contains(v) / indexOf(v)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.4.0">Check membership (bool) or return index (-1 if missing)</td>
+                </tr>
+                <tr>
+                    <td><code>slice(start, end) / join(sep)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.5.0">Extract a sublist; join elements with a separator string</td>
+                </tr>
+                <tr>
+                    <td><code>sort() / reverse()</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.6.0">Sort in place (IEEE-754 Radix/Introsort; Counting Sort for bool) and reverse</td>
+                </tr>
+                <tr>
+                    <td><code>map / filter / reduce</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.7.0">Higher-order map, filter, and reduce (supports arrow functions x =&gt; ...)</td>
+                </tr>
+                <tr>
+                    <td><code>find / some / every</code></td>
+                    <td data-i18n="chapters.containers-text.tables.0.rows.8.0">Find first matching element, test if any matches, or test if all match</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <div class="table-wrap">
+            <table class="simple-table">
+                <caption data-i18n="chapters.containers-text.tables.1.caption">All map Methods</caption>
+                <thead>
+                    <tr>
+                    <th data-i18n="chapters.containers-text.tables.1.headers.0">Method</th>
+                    <th data-i18n="chapters.containers-text.tables.1.headers.1">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>m[k] / m[k] = v</code></td>
+                    <td data-i18n="chapters.containers-text.tables.1.rows.0.0">O(1) read and write (missing keys return default value)</td>
+                </tr>
+                <tr>
+                    <td><code>has(k) / remove(k)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.1.rows.1.0">Check if a key exists; remove a specified key</td>
+                </tr>
+                <tr>
+                    <td><code>keys() / length() / clear()</code></td>
+                    <td data-i18n="chapters.containers-text.tables.1.rows.2.0">Return sorted key list (list&lt;text&gt;), entry count, or clear the map</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="lesson-section">
+        <div class="table-wrap">
+            <table class="simple-table">
+                <caption data-i18n="chapters.containers-text.tables.2.caption">All text Methods &amp; Global Conversions</caption>
+                <thead>
+                    <tr>
+                    <th data-i18n="chapters.containers-text.tables.2.headers.0">Method / Function</th>
+                    <th data-i18n="chapters.containers-text.tables.2.headers.1">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>length() / charAt(i)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.0.0">UTF-8 character count; retrieve the i-th character</td>
+                </tr>
+                <tr>
+                    <td><code>upper() / lower() / trim()</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.1.0">Uppercase, lowercase, and trim leading/trailing whitespace</td>
+                </tr>
+                <tr>
+                    <td><code>slice(a, b) / split(sep)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.2.0">Extract substring; split into list&lt;text&gt;</td>
+                </tr>
+                <tr>
+                    <td><code>indexOf(s) / lastIndexOf(s)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.3.0">First or last occurrence index (-1 if not found)</td>
+                </tr>
+                <tr>
+                    <td><code>contains(s) / startsWith(s) / endsWith(s)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.4.0">Contains, prefix, and suffix checks (returns bool)</td>
+                </tr>
+                <tr>
+                    <td><code>replace(o, n) / replaceAll(o, n)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.5.0">Replace matching substrings</td>
+                </tr>
+                <tr>
+                    <td><code>repeat(n) / padStart(n, c) / padEnd(n, c)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.6.0">Repeat string and left/right padding</td>
+                </tr>
+                <tr>
+                    <td><code>toNum() / toNum(s) / toText(n) / typeof(x)</code></td>
+                    <td data-i18n="chapters.containers-text.tables.2.rows.7.0">Convert between text/num and query runtime type name</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <nav class="doc-pager" aria-label="Chapter pagination" data-i18n-aria="ui.pagerAriaLabel">
+        <a href="../lessons/syntax.html" data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="« 02. ">« 02. Syntax, Types, Control Flow &amp; NaN Safety</a>
+        <a href="../lessons/types-arc.html" data-i18n-prefix="chapters.types-arc.title" data-i18n-prefix-text="04. " data-i18n-suffix-text=" »">04. Structs, Generics, Enums, Closures &amp; Memory Safety »</a>
+    </nav>
+</article>
+</main>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p class="footer-links">
+            <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a> ·
+            <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a> ·
+            <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a> ·
+            <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a> ·
+            <a href="https://github.com/tafei69/braiter/releases/tag/v1.0.0" data-i18n="ui.footerReleases">Releases &amp; Downloads</a> ·
+            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+        </p>
+        <p class="footer-meta" data-i18n="ui.footerMeta">Braiter 1.0.0 — 100 unit tests passing · 3-stage self-hosting SHA-256 fixed point verified</p>
+    </div>
+</footer>
+
+<div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

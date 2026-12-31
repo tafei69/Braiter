@@ -1,0 +1,345 @@
+{
+  "Braiter Native App": {
+    "prefix": "bg-app",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "# ${1:程式說明}",
+      "print(\"${2:你好，臻！}\")"
+    ],
+    "description": "建立 Windows 原生 Braiter (.bag) 程式模板"
+  },
+  "Braiter Web Page": {
+    "prefix": "bg-web",
+    "body": [
+      "<!DOCTYPE web>",
+      "",
+      "title = \"${1:網頁標題}\"",
+      "css = \"${2:./style.css}\"",
+      "",
+      "var ${3:count}:num = 0",
+      "",
+      "body:",
+      "\tdiv.card:",
+      "\t\th1 \"${4:標題}\"",
+      "\t\tp \"目前次數：{${3:count}}\"",
+      "\t\tbutton.floatbtn(onclick = { ${3:count} += 1 }) \"+1\""
+    ],
+    "description": "建立響應式 Braiter 網頁模板"
+  },
+  "Braiter script Server": {
+    "prefix": "bg-zscript",
+    "body": [
+      "<!DOCTYPE script>",
+      "",
+      "get \"${1:/api/status}\" (req) {",
+      "\treturn \"${2:ok}\"",
+      "}",
+      "",
+      "post \"${3:/api/notes}\" (req):",
+      "\treturn \"${4:created}\""
+    ],
+    "description": "建立 script 原生 HTTP 伺服器模板"
+  },
+  "Braiter Function": {
+    "prefix": "bg-func",
+    "body": [
+      "func ${1:name}(${2:a:num, b:num}):${3:num} {",
+      "\treturn ${4:a + b}",
+      "}"
+    ],
+    "description": "宣告 Braiter 函式"
+  },
+  "Braiter For Range": {
+    "prefix": "bg-for",
+    "body": [
+      "for ${1:i} in ${2:1}, ${3:10}, ${4:1}:",
+      "\tprint(\"${1:i}={${1:i}}\")"
+    ],
+    "description": "建立 Braiter 範圍迴圈"
+  },
+  "Braiter Safe Input": {
+    "prefix": "bg-input",
+    "body": [
+      "input(placeholder = \"${1:請輸入數字：}\", bind = ${2:temp})",
+      "if ${2:temp}.NaN {",
+      "\tprint(\"${3:你輸入的不是數字，請重新輸入}\")",
+      "\tcontinue",
+      "}"
+    ],
+    "description": "含 NaN 防護的數字輸入區塊"
+  },
+  "Braiter Desktop Window": {
+    "prefix": "bg-window",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "ext window",
+      "",
+      "var ${1:count}:num = 0",
+      "",
+      "window \"${2:桌面控制台}\" (640 x 560):",
+      "\ttheme = \"dark\"",
+      "\theading \"${3:標題}\"",
+      "\tcard \"數值監控\":",
+      "\t\tlabel \"目前數值：{${1:count}}\"",
+      "\t\tprogress ${1:count}",
+      "\t\trow:",
+      "\t\t\tbutton \"+10\" -> {",
+      "\t\t\t\t${1:count} += 10",
+      "\t\t\t}"
+    ],
+    "description": "建立 ext window 桌面 GUI 視窗模板"
+  },
+  "Braiter 2D Game Stage": {
+    "prefix": "bg-game2d",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "ext game",
+      "",
+      "stage \"${1:2D 遊戲}\" (640 x 420):",
+      "\tvar px:num = 300",
+      "\tvar py:num = 200",
+      "",
+      "\ton start:",
+      "\t\tpx = 300",
+      "",
+      "\ton update(dt):",
+      "\t\tif key.down(\"Right\"):",
+      "\t\t\tpx += 200 * dt",
+      "",
+      "\ton draw:",
+      "\t\tdraw.clear(\"#0b1020\")",
+      "\t\tdraw.roundRect(px, py, 32, 32, 7, \"#38bdf8\")",
+      "\t\tdraw.text(16, 14, \"FPS: {math.round(stage.fps())}\", 2, \"#e2e8f0\")"
+    ],
+    "description": "建立 ext game.2d 遊戲舞台模板"
+  },
+  "Braiter 3D Game Stage": {
+    "prefix": "bg-game3d",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "ext game",
+      "",
+      "stage \"${1:3D 展示場}\" (800 x 540):",
+      "\tvar angle:num = 0",
+      "",
+      "\ton update(dt):",
+      "\t\tangle += dt",
+      "",
+      "\ton draw:",
+      "\t\tcamera.lookAt(0, 3.2, -8.5, 0, 0.9, 0.4)",
+      "\t\tdraw.clear(\"#090d1a\")",
+      "\t\tdraw.plane(0, -0.02, 0, 14, 14, \"#111827\")",
+      "\t\tdraw.box(0, 1.0, 0, 1.6, 1.6, 1.6, angle * 0.4, angle, 0.1, \"#38bdf8\")",
+      "\t\tdraw.text(20, 20, \"ZHENG 3D  FPS: {math.round(stage.fps())}\", 2, \"#e2e8f0\")"
+    ],
+    "description": "建立 ext game 3D 展示場模板"
+  },
+  "Braiter Unified 2D+3D Game": {
+    "prefix": "bg-game",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "ext game",
+      "",
+      "stage \"${1:2D + 3D 融合舞台}\" (840 x 560):",
+      "\tvar angle:num = 0",
+      "",
+      "\ton update(dt):",
+      "\t\tangle += dt",
+      "",
+      "\ton draw:",
+      "\t\tcamera.lookAt(0, 3.2, -8.5, 0, 0.9, 0)",
+      "\t\tdraw.clear(\"#090d1a\")",
+      "\t\tdraw.grid(6, 1, \"#1e293b\")",
+      "\t\tdraw.box(0, 1, 0, 1.6, 1.6, 1.6, 0, angle, 0, \"#38bdf8\")",
+      "\t\tdraw.label3d(0, 2.3, 0, \"CORE\", 1, \"#e2e8f0\")",
+      "\t\tdraw.text(16, 16, \"ZHENG 2D+3D  FPS: {math.round(stage.fps())}\", 2, \"#e2e8f0\")"
+    ],
+    "description": "建立 ext game 2D + 3D 融合舞台模板"
+  },
+  "Braiter Web Component": {
+    "prefix": "bg-component",
+    "body": [
+      "component ${1:KpiCard}(label:text, val:text, hint:text = \"\"):",
+      "\tarticle.card(:aria-label = label):",
+      "\t\tspan \"{label}\"",
+      "\t\tstrong \"{val}\"",
+      "\t\tsmall \"{hint}\"",
+      "\t\tslot"
+    ],
+    "description": "建立可重用 Braiter 網頁元件（含 props 與 slot）"
+  },
+  "Braiter SVG Chart": {
+    "prefix": "bg-chart",
+    "body": [
+      "chart(type = \"${1|line,bar,area,pie|}\", data = ${2:scores}, labels = ${3:labels}, height = 240, color = \"#38bdf8\", title = \"${4:統計圖表}\")"
+    ],
+    "description": "建立原生零依賴響應式 SVG 圖表"
+  },
+  "Braiter script Full API": {
+    "prefix": "bg-api",
+    "body": [
+      "<!DOCTYPE script>",
+      "",
+      "port = ${1:3000}",
+      "cors = true",
+      "",
+      "before:",
+      "\tprint(\"[{req.method()}] {req.path()}\")",
+      "",
+      "get \"/hello/:name\":",
+      "\tvar name:text = req.param(\"name\")",
+      "\tvar visits:num = store.inc(\"visits\")",
+      "\treturn { \"ok\": true, \"msg\": \"你好，{name}！\", \"visits\": visits }"
+    ],
+    "description": "建立簡單好記的 script v0.9.0 原生 API 伺服器模板"
+  },
+  "Braiter script Pro (JWT + Arrow + Try)": {
+    "prefix": "bg-pro",
+    "body": [
+      "<!DOCTYPE script>",
+      "",
+      "port = ${1:3000}",
+      "cors = true",
+      "",
+      "post \"/api/check\":",
+      "\ttry {",
+      "\t\tvar email:text = req.json(\"email\")",
+      "\t\tif not regex.test(\"^[^@]+@[^@]+\\\\.[^@]+$\", email) {",
+      "\t\t\tthrow \"Email 格式錯誤\"",
+      "\t\t}",
+      "\t\treturn { \"ok\": true, \"id\": crypto.uuid(), \"at\": time.iso() }",
+      "\t} catch err {",
+      "\t\treturn res.error(400, err)",
+      "\t}"
+    ],
+    "description": "建立含 try/catch、regex、crypto、time 的 script v0.10.0 進階模板"
+  },
+  "Braiter Use Module": {
+    "prefix": "bg-use",
+    "body": [
+      "use \"${1:modules/geo.bag}\""
+    ],
+    "description": "跨檔案匯入 Braiter 原生模組"
+  },
+  "Braiter Extend Struct": {
+    "prefix": "bg-extend",
+    "body": [
+      "ext math",
+      "extend ${1:Vec2}:",
+      "\tfunc ${2:len}():${3:num} {",
+      "\t\treturn ${4:vec.len2(this.x, this.y)}",
+      "\t}"
+    ],
+    "description": "為自訂結構體擴充方法（支援 this）"
+  },
+  "Braiter Algebraic Enum": {
+    "prefix": "bg-enum",
+    "body": [
+      "enum ${1:Result}<${2:T}, ${3:E}> {",
+      "\t${4:Ok(val: T)}",
+      "\t${5:Err(msg: E)}",
+      "}"
+    ],
+    "description": "宣告帶資料的代數列舉（支援窮舉式 match）"
+  },
+  "Braiter Generic Struct": {
+    "prefix": "bg-generic",
+    "body": [
+      "type ${1:Box}<${2:T}> {",
+      "\t${3:item}: ${2:T}",
+      "}",
+      "",
+      "extend ${1:Box}<${2:T}> {",
+      "\tfunc get():${2:T} {",
+      "\t\treturn this.${3:item}",
+      "\t}",
+      "}"
+    ],
+    "description": "宣告泛型結構體與擴充方法"
+  },
+  "Braiter Closure Factory": {
+    "prefix": "bg-closure",
+    "body": [
+      "func ${1:makeAdder}(${2:base}: num): func(num): num {",
+      "\treturn func(x: num): num {",
+      "\t\treturn ${2:base} + x",
+      "\t}",
+      "}"
+    ],
+    "description": "建立捕獲外層變數的閉包工廠函式"
+  },
+  "Braiter Async Task & Channel": {
+    "prefix": "bg-async",
+    "body": [
+      "async func ${1:work}(${2:n}: num): num {",
+      "\treturn ${2:n} * 2",
+      "}",
+      "",
+      "var ${3:task} = ${1:work}(21)",
+      "var ${4:result}: num = await ${3:task}"
+    ],
+    "description": "建立 M5 async func / await 併發任務模板"
+  },
+  "Braiter SQLite Database": {
+    "prefix": "bg-db",
+    "body": [
+      "var ${1:conn} = db.open(\"${2::memory:}\")",
+      "db.exec(${1:conn}, \"CREATE TABLE ${3:items} (id INTEGER PRIMARY KEY, name TEXT);\")",
+      "db.execParams(${1:conn}, \"INSERT INTO ${3:items} (name) VALUES (?1)\", [\"${4:hello}\"])",
+      "var ${5:rows}: text = db.query(${1:conn}, \"SELECT * FROM ${3:items}\")",
+      "db.close(${1:conn})"
+    ],
+    "description": "建立 M5 內建 SQLite 資料庫操作模板"
+  },
+  "Braiter Unit Test": {
+    "prefix": "bg-test",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "use \"${1:../modules/geo.bag}\" as ${2:geo}",
+      "",
+      "func test_${3:sample}() {",
+      "\tassertEq(${4:1 + 1}, ${5:2})",
+      "}"
+    ],
+    "description": "建立 M4 braiter test 單元測試檔案模板"
+  },
+  "Braiter Desktop Pro Window (M6)": {
+    "prefix": "bg-window-pro",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "ext window",
+      "",
+      "list rows: text = [\"1|項目|100\"]",
+      "window \"${1:正式版桌面應用}\" (720 x 560):",
+      "\tmenubar:",
+      "\t\tmenu \"檔案\":",
+      "\t\t\titem \"開啟...\" -> { dialog.openFile(\"開啟\", \"*.bag\") }",
+      "\tshortcut \"Ctrl+S\" -> { clipboard.set(\"saved\") }",
+      "\ttable(headers = [\"列\", \"項目\", \"值\"], rows = rows, height = 240)"
+    ],
+    "description": "建立含 menubar、shortcut、虛擬捲動 table 與 dialog 的 M6 桌面視窗"
+  },
+  "Braiter 2D+3D Pro Game (M6)": {
+    "prefix": "bg-game-pro",
+    "body": [
+      "<!DOCTYPE app.windows>",
+      "ext game",
+      "",
+      "stage \"${1:正式版 2D+3D 引擎}\" (720 x 480):",
+      "\tvar tex: num = 0",
+      "\tvar angle: num = 0",
+      "\ton start:",
+      "\t\tcamera.fov(60)",
+      "\t\tdraw.shadowEnable(1)",
+      "\t\ttex = texture.createChecker(64, 64, \"#38bdf8\", \"#0f172a\")",
+      "\ton update(dt):",
+      "\t\tangle += dt",
+      "\ton draw:",
+      "\t\tcamera.lookAt(0, 3, -7, 0, 1, 0)",
+      "\t\tdraw.clear(\"#090d1a\")",
+      "\t\tdraw.boxTextured(tex, 0, 1, 0, 1.5, 1.5, 1.5, 0.2, angle, 0)",
+      "\t\tdraw.text(20, 20, \"臻 Braiter 1.0\", 2, \"#e2e8f0\")"
+    ],
+    "description": "建立含紋理、陰影與中文字體的 M6 2D+3D 遊戲舞台"
+  }
+}

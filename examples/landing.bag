@@ -1,0 +1,31 @@
+<!DOCTYPE web>
+
+title = "臻（Braiter）網頁示範"
+css = "./style.css"
+
+header:
+	div.logo:
+		a(href = "../picture/image.png")
+		h3.title "網頁"
+	div.button:
+		a.headbutton(href = "https://example.com") "首頁"
+		a.headbutton(href = "https://example.com/features") "功能"
+
+body:
+	div.card:
+		h5 "小標"
+		p "內文：沒有尖括號、直接適配 CSS。"
+		button.floatbtn(onclick(href = "https://example.com")) "按我"
+	div.card:
+		h5 "小動畫"
+		button.floatbtn:
+			script{
+				console.log("動畫啟動！");
+			}
+		script{"../script/animation.js"}
+
+footer:
+	div.footerdiv:
+		p.middletext "Not copyright yet 2026"
+		p.righttext "聯絡"
+		p.lefttext "你好"
