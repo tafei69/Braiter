@@ -63,6 +63,18 @@ function safeJsonForScript(value: unknown): string {
     .replace(/\u2029/g, "\\u2029");
 }
 
+function renderLogoSvg(className: string, size: number): string {
+  return `<svg class="${escapeHtml(className)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="${size}" height="${size}" aria-hidden="true">
+    <path class="lg-amber" d="M 153 120 L 203 148 L 203 196 L 159 228 L 88 228 L 88 192 L 149 192 L 167 179 L 167 162 L 127 134 Z"/>
+    <path class="lg-amber-d" d="M 127 134 L 153 120 L 173 131 L 147 148 Z"/>
+    <path class="lg-amber-d" d="M 88 192 L 106 192 L 106 228 L 88 228 Z"/>
+    <path class="lg-cyan" d="M 88 28 L 157 28 L 191 56 L 191 102 L 88 160 L 88 124 L 155 86 L 155 72 L 145 64 L 88 64 Z"/>
+    <path class="lg-cyan-d" d="M 88 28 L 106 28 L 106 64 L 88 64 Z"/>
+    <path class="lg-cyan-d" d="M 88 124 L 106 114 L 106 150 L 88 160 Z"/>
+    <path class="lg-pillar" d="M 65 28 L 89 28 L 89 228 L 65 228 L 53 216 L 53 40 Z"/>
+</svg>`;
+}
+
 function buildEnglishSearchIndex(basePath: string) {
   return CHAPTERS.map((ch) => {
     const cd = getChapterDict(ch.id);
@@ -155,6 +167,7 @@ function renderLayout(opts: LayoutOptions): string {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/svg+xml" href="${basePath}assets/favicon.svg">
     <script>
     try {
         var s = localStorage.getItem("color-scheme");
@@ -189,17 +202,18 @@ function renderLayout(opts: LayoutOptions): string {
 <header class="site-header">
     <div class="header-inner">
         <a class="site-brand" href="${basePath}index.html">
-            <span class="brand-name">braiter</span>
-            <span class="brand-ver">${escapeHtml(SITE_META.version)}</span>
+            ${renderLogoSvg("brand-logo", 26)}
+            <span class="brand-name">Braiter</span>
+            <span class="brand-ver">v${escapeHtml(SITE_META.version)}</span>
         </a>
 
         <nav class="site-nav" aria-label="${escapeHtml(enDict.ui.navAriaLabel)}" data-i18n-aria="ui.navAriaLabel">
             <a href="${basePath}index.html"${page === "home" ? ' aria-current="page"' : ""} data-i18n="ui.navHome">${escapeHtml(enDict.ui.navHome)}</a>
-            <a href="${basePath}lessons/quickstart.html" data-i18n="ui.navQuickstart">${escapeHtml(enDict.ui.navQuickstart)}</a>
-            <a href="${basePath}lessons/syntax.html" data-i18n="ui.navSyntax">${escapeHtml(enDict.ui.navSyntax)}</a>
-            <a href="${basePath}lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">${escapeHtml(enDict.ui.navStdlib)}</a>
-            <a href="${basePath}lessons/cli.html" data-i18n="ui.navCli">${escapeHtml(enDict.ui.navCli)}</a>
-            <a href="${GITHUB_URL}" data-i18n="ui.navGithub">${escapeHtml(enDict.ui.navGithub)}</a>
+            <a href="${basePath}lessons/quickstart.html"${activeChapter?.id === "quickstart" ? ' aria-current="page"' : ""} data-i18n="ui.navQuickstart">${escapeHtml(enDict.ui.navQuickstart)}</a>
+            <a href="${basePath}lessons/syntax.html"${activeChapter?.id === "syntax" ? ' aria-current="page"' : ""} data-i18n="ui.navSyntax">${escapeHtml(enDict.ui.navSyntax)}</a>
+            <a href="${basePath}lessons/stdlib-concurrency.html"${activeChapter?.id === "stdlib-concurrency" ? ' aria-current="page"' : ""} data-i18n="ui.navStdlib">${escapeHtml(enDict.ui.navStdlib)}</a>
+            <a href="${basePath}lessons/cli.html"${activeChapter?.id === "cli" ? ' aria-current="page"' : ""} data-i18n="ui.navCli">${escapeHtml(enDict.ui.navCli)}</a>
+            <a href="${GITHUB_URL}" target="_blank" rel="noopener" data-i18n="ui.navGithub">${escapeHtml(enDict.ui.navGithub)}</a>
         </nav>
 
         <div class="header-tools">
@@ -221,13 +235,18 @@ ${mainContent}
 
 <footer class="site-footer">
     <div class="footer-inner">
+        <div class="footer-brand">
+            ${renderLogoSvg("footer-logo", 22)}
+            <strong>Braiter</strong>
+            <span class="brand-ver">v${escapeHtml(SITE_META.version)}</span>
+        </div>
         <p class="footer-links">
             <a href="${basePath}lessons/quickstart.html" data-i18n="ui.navQuickstart">${escapeHtml(enDict.ui.navQuickstart)}</a> ·
             <a href="${basePath}lessons/syntax.html" data-i18n="ui.navSyntax">${escapeHtml(enDict.ui.navSyntax)}</a> ·
             <a href="${basePath}lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">${escapeHtml(enDict.ui.navStdlib)}</a> ·
             <a href="${basePath}lessons/cli.html" data-i18n="ui.navCli">${escapeHtml(enDict.ui.navCli)}</a> ·
-            <a href="${RELEASES_URL}" data-i18n="ui.footerReleases">${escapeHtml(enDict.ui.footerReleases)}</a> ·
-            <a href="${GITHUB_URL}" data-i18n="ui.navGithub">${escapeHtml(enDict.ui.navGithub)}</a>
+            <a href="${RELEASES_URL}" target="_blank" rel="noopener" data-i18n="ui.footerReleases">${escapeHtml(enDict.ui.footerReleases)}</a> ·
+            <a href="${GITHUB_URL}" target="_blank" rel="noopener" data-i18n="ui.navGithub">${escapeHtml(enDict.ui.navGithub)}</a>
         </p>
         <p class="footer-meta" data-i18n="ui.footerMeta">${escapeHtml(enDict.ui.footerMeta)}</p>
     </div>
@@ -275,11 +294,15 @@ ${bodyRows}
 
 export function renderHomePage(basePath = "./"): string {
   const sampleCode = HERO_DEMOS[0]?.code ?? `<!DOCTYPE app.windows>\nprint("Hello, Braiter!")`;
+  const sampleFile = HERO_DEMOS[0]?.filename ?? "hello.bag";
 
   const releaseItems = RELEASES.map(
-    (r, idx) => `        <li>
-            <time datetime="${escapeHtml(r.date)}">${escapeHtml(r.date)}</time>
-            <strong>Braiter ${escapeHtml(r.version)}</strong> — <span data-i18n="releases.${idx}.summary">${escapeHtml(enDict.releases[idx].summary)}</span>
+    (r, idx) => `        <li class="release-card">
+            <div class="release-head">
+                <span class="version-pill">v${escapeHtml(r.version)}</span>
+                <time datetime="${escapeHtml(r.date)}">${escapeHtml(r.date)}</time>
+            </div>
+            <p data-i18n="releases.${idx}.summary">${escapeHtml(enDict.releases[idx].summary)}</p>
         </li>`,
   ).join("\n");
 
@@ -305,50 +328,80 @@ export function renderHomePage(basePath = "./"): string {
     const cd = getChapterDict(ch.id);
     const gKey = getGroupKey(ch.group);
     return `        <li>
-            <a href="${basePath}lessons/${escapeHtml(ch.id)}.html" data-i18n-prefix="chapters.${escapeHtml(ch.id)}.title" data-i18n-prefix-text="${escapeHtml(ch.num)}. ">${escapeHtml(ch.num)}. ${escapeHtml(cd.title)}</a>
-            <span class="chapter-group"> (<span data-i18n="groups.${escapeHtml(gKey)}">${escapeHtml(getGroupLabel(gKey))}</span>)</span> — <span data-i18n="chapters.${escapeHtml(ch.id)}.summary">${escapeHtml(cd.summary)}</span>
+            <a class="chapter-card" href="${basePath}lessons/${escapeHtml(ch.id)}.html">
+                <div class="chapter-card-top">
+                    <span class="chapter-num">${escapeHtml(ch.num)}</span>
+                    <span class="chapter-group" data-i18n="groups.${escapeHtml(gKey)}">${escapeHtml(getGroupLabel(gKey))}</span>
+                </div>
+                <strong class="chapter-title" data-i18n="chapters.${escapeHtml(ch.id)}.title">${escapeHtml(cd.title)}</strong>
+                <span class="chapter-summary" data-i18n="chapters.${escapeHtml(ch.id)}.summary">${escapeHtml(cd.summary)}</span>
+            </a>
         </li>`;
   }).join("\n");
 
   const h = enDict.home;
-  const bodyHtml = `<section class="intro-band" aria-labelledby="intro-heading">
-    <div class="intro-copy">
+  const bodyHtml = `<section class="hero-band" aria-labelledby="intro-heading">
+    <div class="hero-copy">
+        <div class="hero-badge">
+            ${renderLogoSvg("hero-logo", 20)}
+            <span>Braiter</span>
+            <span class="hero-badge-ver">v${escapeHtml(SITE_META.version)}</span>
+            <span class="hero-badge-ext">.bag</span>
+        </div>
         <h1 id="intro-heading" data-i18n="home.heroTitle">${escapeHtml(h.heroTitle)}</h1>
-        <p data-i18n="meta.tagline">${escapeHtml(enDict.meta.tagline)}</p>
-        <p data-i18n="home.heroDesc">${escapeHtml(h.heroDesc)}</p>
-        <p class="intro-links">
-            <a href="${basePath}lessons/quickstart.html" data-i18n="home.heroLinkQuickstart">${escapeHtml(h.heroLinkQuickstart)}</a> |
-            <a href="${basePath}lessons/syntax.html" data-i18n="home.heroLinkSyntax">${escapeHtml(h.heroLinkSyntax)}</a> |
-            <a href="${basePath}lessons/stdlib-concurrency.html" data-i18n="home.heroLinkStdlib">${escapeHtml(h.heroLinkStdlib)}</a> |
-            <a href="${GITHUB_URL}" data-i18n="home.heroLinkSource">${escapeHtml(h.heroLinkSource)}</a>
-        </p>
+        <p class="hero-lead" data-i18n="meta.tagline">${escapeHtml(enDict.meta.tagline)}</p>
+        <p class="hero-desc" data-i18n="home.heroDesc">${escapeHtml(h.heroDesc)}</p>
+        <div class="hero-actions">
+            <a class="btn-primary" href="${basePath}lessons/quickstart.html" data-i18n="home.heroLinkQuickstart">${escapeHtml(h.heroLinkQuickstart)}</a>
+            <a class="btn-secondary" href="${basePath}lessons/syntax.html" data-i18n="home.heroLinkSyntax">${escapeHtml(h.heroLinkSyntax)}</a>
+            <a class="btn-ghost" href="${basePath}lessons/stdlib-concurrency.html" data-i18n="home.heroLinkStdlib">${escapeHtml(h.heroLinkStdlib)}</a>
+            <a class="btn-ghost" href="${GITHUB_URL}" target="_blank" rel="noopener" data-i18n="home.heroLinkSource">${escapeHtml(h.heroLinkSource)}</a>
+        </div>
+        <div class="install-pill">
+            <span class="install-prompt" aria-hidden="true">&gt;</span>
+            <code id="hero-install-cmd">winget install braiter</code>
+            <button type="button" class="copy-btn install-copy" data-copy-target="hero-install-cmd" data-i18n="ui.copyBtn">${escapeHtml(enDict.ui.copyBtn)}</button>
+        </div>
     </div>
-    <div class="intro-code">
-        <pre><code>${highlightCode(sampleCode, "zg")}</code></pre>
+    <div class="hero-code-card">
+        <div class="code-head">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="code-label">${escapeHtml(sampleFile)}</span>
+            <button type="button" class="copy-btn" data-copy-target="hero-sample-code" data-i18n="ui.copyBtn">${escapeHtml(enDict.ui.copyBtn)}</button>
+        </div>
+        <pre><code id="hero-sample-code">${highlightCode(sampleCode, "zg")}</code></pre>
     </div>
 </section>
 
 <div class="home-columns">
     <div class="home-main">
+        <section class="doc-section" aria-labelledby="features-heading">
+            <h2 id="features-heading" data-i18n="home.featuresTitle">${escapeHtml(h.featuresTitle)}</h2>
+            <dl class="feature-grid">
+                <div class="feature-card accent-cyan">
+                    <dt data-i18n="home.feat1Term">${escapeHtml(h.feat1Term)}</dt>
+                    <dd data-i18n="home.feat1Def">${escapeHtml(h.feat1Def)}</dd>
+                </div>
+                <div class="feature-card accent-amber">
+                    <dt data-i18n="home.feat2Term">${escapeHtml(h.feat2Term)}</dt>
+                    <dd data-i18n="home.feat2Def">${escapeHtml(h.feat2Def)}</dd>
+                </div>
+                <div class="feature-card accent-cyan">
+                    <dt data-i18n="home.feat3Term">${escapeHtml(h.feat3Term)}</dt>
+                    <dd data-i18n="home.feat3Def">${escapeHtml(h.feat3Def)}</dd>
+                </div>
+                <div class="feature-card accent-amber">
+                    <dt data-i18n="home.feat4Term">${escapeHtml(h.feat4Term)}</dt>
+                    <dd data-i18n="home.feat4Def">${escapeHtml(h.feat4Def)}</dd>
+                </div>
+            </dl>
+        </section>
+
         <section class="doc-section" aria-labelledby="news-heading">
             <h2 id="news-heading" data-i18n="home.newsTitle">${escapeHtml(h.newsTitle)}</h2>
             <ul class="news-list">
 ${releaseItems}
             </ul>
-        </section>
-
-        <section class="doc-section" aria-labelledby="features-heading">
-            <h2 id="features-heading" data-i18n="home.featuresTitle">${escapeHtml(h.featuresTitle)}</h2>
-            <dl class="feature-dl">
-                <dt data-i18n="home.feat1Term">${escapeHtml(h.feat1Term)}</dt>
-                <dd data-i18n="home.feat1Def">${escapeHtml(h.feat1Def)}</dd>
-                <dt data-i18n="home.feat2Term">${escapeHtml(h.feat2Term)}</dt>
-                <dd data-i18n="home.feat2Def">${escapeHtml(h.feat2Def)}</dd>
-                <dt data-i18n="home.feat3Term">${escapeHtml(h.feat3Term)}</dt>
-                <dd data-i18n="home.feat3Def">${escapeHtml(h.feat3Def)}</dd>
-                <dt data-i18n="home.feat4Term">${escapeHtml(h.feat4Term)}</dt>
-                <dd data-i18n="home.feat4Def">${escapeHtml(h.feat4Def)}</dd>
-            </dl>
         </section>
 
         <section class="doc-section" aria-labelledby="bench-heading">
@@ -388,21 +441,27 @@ ${sortRows}
                     </tbody>
                 </table>
             </div>
-            <p class="muted-note"><span data-i18n="home.fixedPointLabel">${escapeHtml(h.fixedPointLabel)}</span><code>${escapeHtml(SITE_META.fixedPointSha)}</code></p>
+            <p class="sha-note"><span data-i18n="home.fixedPointLabel">${escapeHtml(h.fixedPointLabel)}</span><code>${escapeHtml(SITE_META.fixedPointSha)}</code></p>
         </section>
 
         <section class="doc-section" aria-labelledby="manual-heading">
             <h2 id="manual-heading" data-i18n="home.manualTitle">${escapeHtml(h.manualTitle)}</h2>
-            <ul class="manual-list">
+            <ul class="manual-grid">
 ${chapterItems}
             </ul>
         </section>
     </div>
 
     <aside class="home-aside" aria-label="${escapeHtml(h.asideAriaLabel)}" data-i18n-aria="home.asideAriaLabel">
-        <div class="aside-box">
+        <div class="aside-box aside-highlight">
             <h2 data-i18n="home.asideVersionTitle">${escapeHtml(h.asideVersionTitle)}</h2>
-            <p class="aside-version"><strong>Braiter ${escapeHtml(SITE_META.version)}</strong></p>
+            <div class="aside-version-row">
+                ${renderLogoSvg("aside-logo", 34)}
+                <div>
+                    <p class="aside-version"><strong>Braiter ${escapeHtml(SITE_META.version)}</strong></p>
+                    <span class="aside-sub">Windows x64 · Zero Toolchain</span>
+                </div>
+            </div>
             <ul class="aside-list">
                 <li data-i18n="home.asideSelfhost">${escapeHtml(h.asideSelfhost)}</li>
                 <li data-i18n="home.asideTests">${escapeHtml(h.asideTests)}</li>
@@ -419,28 +478,28 @@ ${chapterItems}
                 <li><a href="${basePath}lessons/stdlib-concurrency.html" data-i18n-prefix="chapters.stdlib-concurrency.title" data-i18n-prefix-text="05. ">05. ${escapeHtml(getChapterDict("stdlib-concurrency").title)}</a></li>
                 <li><a href="${basePath}lessons/math-science.html" data-i18n-prefix="chapters.math-science.title" data-i18n-prefix-text="06. ">06. ${escapeHtml(getChapterDict("math-science").title)}</a></li>
                 <li><a href="${basePath}lessons/cli.html" data-i18n-prefix="chapters.cli.title" data-i18n-prefix-text="12. ">12. ${escapeHtml(getChapterDict("cli").title)}</a></li>
-                <li><a href="${RELEASES_URL}" data-i18n="home.asideLinkReleases">${escapeHtml(h.asideLinkReleases)}</a></li>
+                <li><a href="${RELEASES_URL}" target="_blank" rel="noopener" data-i18n="home.asideLinkReleases">${escapeHtml(h.asideLinkReleases)}</a></li>
                 <li data-i18n="home.asideLinkWinget">${escapeHtml(h.asideLinkWinget)}</li>
             </ul>
         </div>
 
         <div class="aside-box">
             <h2 data-i18n="home.asideTargetsTitle">${escapeHtml(h.asideTargetsTitle)}</h2>
-            <ul class="aside-list">
-                <li><code>&lt;!DOCTYPE app.windows&gt;</code> — <span data-i18n="home.asideTargetWin">${escapeHtml(h.asideTargetWin)}</span></li>
-                <li><code>&lt;!DOCTYPE app.linux&gt;</code> — <span data-i18n="home.asideTargetLinux">${escapeHtml(h.asideTargetLinux)}</span></li>
-                <li><code>&lt;!DOCTYPE web&gt;</code> — <span data-i18n="home.asideTargetWeb">${escapeHtml(h.asideTargetWeb)}</span></li>
-                <li><code>&lt;!DOCTYPE script&gt;</code> — <span data-i18n="home.asideTargetscript">${escapeHtml(h.asideTargetscript)}</span></li>
+            <ul class="aside-list target-list">
+                <li><code>&lt;!DOCTYPE app.windows&gt;</code><span data-i18n="home.asideTargetWin">${escapeHtml(h.asideTargetWin)}</span></li>
+                <li><code>&lt;!DOCTYPE app.linux&gt;</code><span data-i18n="home.asideTargetLinux">${escapeHtml(h.asideTargetLinux)}</span></li>
+                <li><code>&lt;!DOCTYPE web&gt;</code><span data-i18n="home.asideTargetWeb">${escapeHtml(h.asideTargetWeb)}</span></li>
+                <li><code>&lt;!DOCTYPE script&gt;</code><span data-i18n="home.asideTargetscript">${escapeHtml(h.asideTargetscript)}</span></li>
             </ul>
         </div>
 
         <div class="aside-box">
             <h2 data-i18n="home.asideExtTitle">${escapeHtml(h.asideExtTitle)}</h2>
-            <ul class="aside-list">
-                <li><code>ext math</code> — <span data-i18n="home.asideExtMath">${escapeHtml(h.asideExtMath)}</span></li>
-                <li><code>ext window</code> — <span data-i18n="home.asideExtWindow">${escapeHtml(h.asideExtWindow)}</span></li>
-                <li><code>ext game</code> — <span data-i18n="home.asideExtGame">${escapeHtml(h.asideExtGame)}</span></li>
-                <li><code>ext ffi</code> — <span data-i18n="home.asideExtFfi">${escapeHtml(h.asideExtFfi)}</span></li>
+            <ul class="aside-list target-list">
+                <li><code>ext math</code><span data-i18n="home.asideExtMath">${escapeHtml(h.asideExtMath)}</span></li>
+                <li><code>ext window</code><span data-i18n="home.asideExtWindow">${escapeHtml(h.asideExtWindow)}</span></li>
+                <li><code>ext game</code><span data-i18n="home.asideExtGame">${escapeHtml(h.asideExtGame)}</span></li>
+                <li><code>ext ffi</code><span data-i18n="home.asideExtFfi">${escapeHtml(h.asideExtFfi)}</span></li>
             </ul>
         </div>
     </aside>
@@ -501,12 +560,12 @@ ${codeHtml}
   const tablesHtml = allTables.map((tbl, tIdx) => renderTable(ch.id, tbl, tIdx)).join("\n");
 
   const prevLink = prevChapter
-    ? `<a href="${basePath}lessons/${escapeHtml(prevChapter.id)}.html" data-i18n-prefix="chapters.${escapeHtml(prevChapter.id)}.title" data-i18n-prefix-text="« ${escapeHtml(prevChapter.num)}. ">« ${escapeHtml(prevChapter.num)}. ${escapeHtml(getChapterDict(prevChapter.id).title)}</a>`
+    ? `<a class="pager-card pager-prev" href="${basePath}lessons/${escapeHtml(prevChapter.id)}.html" data-i18n-prefix="chapters.${escapeHtml(prevChapter.id)}.title" data-i18n-prefix-text="« ${escapeHtml(prevChapter.num)}. ">« ${escapeHtml(prevChapter.num)}. ${escapeHtml(getChapterDict(prevChapter.id).title)}</a>`
     : "<span></span>";
 
   const nextLink = nextChapter
-    ? `<a href="${basePath}lessons/${escapeHtml(nextChapter.id)}.html" data-i18n-prefix="chapters.${escapeHtml(nextChapter.id)}.title" data-i18n-prefix-text="${escapeHtml(nextChapter.num)}. " data-i18n-suffix-text=" »">${escapeHtml(nextChapter.num)}. ${escapeHtml(getChapterDict(nextChapter.id).title)} »</a>`
-    : `<a href="${basePath}index.html" data-i18n="ui.backHome">${escapeHtml(enDict.ui.backHome)}</a>`;
+    ? `<a class="pager-card pager-next" href="${basePath}lessons/${escapeHtml(nextChapter.id)}.html" data-i18n-prefix="chapters.${escapeHtml(nextChapter.id)}.title" data-i18n-prefix-text="${escapeHtml(nextChapter.num)}. " data-i18n-suffix-text=" »">${escapeHtml(nextChapter.num)}. ${escapeHtml(getChapterDict(nextChapter.id).title)} »</a>`
+    : `<a class="pager-card pager-next" href="${basePath}index.html" data-i18n="ui.backHome">${escapeHtml(enDict.ui.backHome)}</a>`;
 
   const bodyHtml = `<article class="doc-article">
     <p class="breadcrumb"><a href="${basePath}index.html" data-i18n="ui.navHome">${escapeHtml(enDict.ui.navHome)}</a> / <span data-i18n="groups.${escapeHtml(gKey)}">${escapeHtml(getGroupLabel(gKey))}</span> / <span data-i18n="ui.breadcrumbChapterPrefix">${escapeHtml(enDict.ui.breadcrumbChapterPrefix)}</span>${escapeHtml(ch.num)}<span data-i18n="ui.breadcrumbChapterSuffix">${escapeHtml(enDict.ui.breadcrumbChapterSuffix)}</span></p>
@@ -534,7 +593,7 @@ export function renderNotFoundPage(basePath = "/"): string {
   const bodyHtml = `<article class="doc-article">
     <h1 data-i18n="ui.notFoundTitle">${escapeHtml(enDict.ui.notFoundTitle)}</h1>
     <p data-i18n="ui.notFoundBody">${escapeHtml(enDict.ui.notFoundBody)}</p>
-    <p><a href="${basePath}index.html" data-i18n="ui.notFoundHome">${escapeHtml(enDict.ui.notFoundHome)}</a> | <a href="${basePath}lessons/quickstart.html" data-i18n="ui.notFoundStart">${escapeHtml(enDict.ui.notFoundStart)}</a></p>
+    <p><a class="btn-primary" href="${basePath}index.html" data-i18n="ui.notFoundHome">${escapeHtml(enDict.ui.notFoundHome)}</a> <a class="btn-secondary" href="${basePath}lessons/quickstart.html" data-i18n="ui.notFoundStart">${escapeHtml(enDict.ui.notFoundStart)}</a></p>
 </article>`;
 
   return renderLayout({

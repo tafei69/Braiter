@@ -4,7 +4,7 @@
   "dir": "ltr",
   "label": "繁體中文",
   "meta": {
-    "siteTitleHome": "Braiter1.0.0 — 官方文件",
+    "siteTitleHome": "Braiter 1.0.0 — 官方文件",
     "siteTitleLessonSuffix": "Braiter 文件",
     "siteTitleNotFound": "404 — Braiter",
     "tagline": "淺顯好記的全端原生程式語言，內建零負擔記憶體安全、數學微積分與 272.6 KB 零 Rust 自舉編譯器。"
@@ -36,7 +36,7 @@
     "backHome": "返回首頁 »",
     "pagerAriaLabel": "上下章導覽",
     "footerReleases": "發行版本與下載",
-    "footerMeta": "Braiter1.0.0 — 100 項單元測試通過 · 3 階段自舉 SHA-256 不動點已驗證",
+    "footerMeta": "Braiter 1.0.0 — 100 項單元測試通過 · 3 階段自舉 SHA-256 不動點已驗證",
     "notFoundTitle": "404 找不到頁面",
     "notFoundBody": "你造訪的網址不存在。",
     "notFoundHome": "返回首頁",
@@ -52,7 +52,7 @@
     "reference": "參考手冊"
   },
   "home": {
-    "heroTitle": "Braiter程式語言",
+    "heroTitle": "Braiter 程式語言",
     "heroDesc": "語法支援冒號縮排與大括號雙寫法，只需更換檔案第一行 <!DOCTYPE ...> 即可編譯原生程式、靜態網頁、HTTP/HTTPS 後端或 2D/3D 遊戲。",
     "heroLinkQuickstart": "快速開始與安裝",
     "heroLinkSyntax": "語法手冊",

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="64" height="64">
+  <style>
+    .p { fill: #0F172A; }
+    .c { fill: #0EA5E9; }
+    .a { fill: #F59E0B; }
+    @media (prefers-color-scheme: dark) {
+      .p { fill: #F1F5F9; }
+      .c { fill: #38BDF8; }
+      .a { fill: #FBBF24; }
+    }
+  </style>
+  <path class="a" d="M 153 120 L 203 148 L 203 196 L 159 228 L 88 228 L 88 192 L 149 192 L 167 179 L 167 162 L 127 134 Z" />
+  <path d="M 127 134 L 153 120 L 173 131 L 147 148 Z" fill="#D97706" />
+  <path d="M 88 192 L 106 192 L 106 228 L 88 228 Z" fill="#D97706" />
+  <path class="c" d="M 88 28 L 157 28 L 191 56 L 191 102 L 88 160 L 88 124 L 155 86 L 155 72 L 145 64 L 88 64 Z" />
+  <path d="M 88 28 L 106 28 L 106 64 L 88 64 Z" fill="#0284C7" />
+  <path d="M 88 124 L 106 114 L 106 150 L 88 160 Z" fill="#0284C7" />
+  <path class="p" d="M 65 28 L 89 28 L 89 228 L 65 228 L 53 216 L 53 40 Z" />
+</svg>

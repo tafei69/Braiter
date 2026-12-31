@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <script>
     try {
         var s = localStorage.getItem("color-scheme");
@@ -38,17 +39,26 @@
 <header class="site-header">
     <div class="header-inner">
         <a class="site-brand" href="../index.html">
-            <span class="brand-name">braiter</span>
-            <span class="brand-ver">1.0.0</span>
+            <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="26" height="26" aria-hidden="true">
+    <path class="lg-amber" d="M 153 120 L 203 148 L 203 196 L 159 228 L 88 228 L 88 192 L 149 192 L 167 179 L 167 162 L 127 134 Z"/>
+    <path class="lg-amber-d" d="M 127 134 L 153 120 L 173 131 L 147 148 Z"/>
+    <path class="lg-amber-d" d="M 88 192 L 106 192 L 106 228 L 88 228 Z"/>
+    <path class="lg-cyan" d="M 88 28 L 157 28 L 191 56 L 191 102 L 88 160 L 88 124 L 155 86 L 155 72 L 145 64 L 88 64 Z"/>
+    <path class="lg-cyan-d" d="M 88 28 L 106 28 L 106 64 L 88 64 Z"/>
+    <path class="lg-cyan-d" d="M 88 124 L 106 114 L 106 150 L 88 160 Z"/>
+    <path class="lg-pillar" d="M 65 28 L 89 28 L 89 228 L 65 228 L 53 216 L 53 40 Z"/>
+</svg>
+            <span class="brand-name">Braiter</span>
+            <span class="brand-ver">v1.0.0</span>
         </a>
 
         <nav class="site-nav" aria-label="Primary navigation" data-i18n-aria="ui.navAriaLabel">
             <a href="../index.html" data-i18n="ui.navHome">Home</a>
-            <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a>
+            <a href="../lessons/quickstart.html" aria-current="page" data-i18n="ui.navQuickstart">Quick Start</a>
             <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a>
             <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a>
             <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a>
-            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+            <a href="https://github.com/tafei69/braiter" target="_blank" rel="noopener" data-i18n="ui.navGithub">GitHub</a>
         </nav>
 
         <div class="header-tools">
@@ -242,7 +252,7 @@ print(<span class="tok-str">&quot;你好，{APP}！1 + 2 = {1 + 2}&quot;</span>)
     </section>
     <nav class="doc-pager" aria-label="Chapter pagination" data-i18n-aria="ui.pagerAriaLabel">
         <span></span>
-        <a href="../lessons/syntax.html" data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="02. " data-i18n-suffix-text=" »">02. Syntax, Types, Control Flow &amp; NaN Safety »</a>
+        <a class="pager-card pager-next" href="../lessons/syntax.html" data-i18n-prefix="chapters.syntax.title" data-i18n-prefix-text="02. " data-i18n-suffix-text=" »">02. Syntax, Types, Control Flow &amp; NaN Safety »</a>
     </nav>
 </article>
 </main>
@@ -250,13 +260,26 @@ print(<span class="tok-str">&quot;你好，{APP}！1 + 2 = {1 + 2}&quot;</span>)
 
 <footer class="site-footer">
     <div class="footer-inner">
+        <div class="footer-brand">
+            <svg class="footer-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="22" height="22" aria-hidden="true">
+    <path class="lg-amber" d="M 153 120 L 203 148 L 203 196 L 159 228 L 88 228 L 88 192 L 149 192 L 167 179 L 167 162 L 127 134 Z"/>
+    <path class="lg-amber-d" d="M 127 134 L 153 120 L 173 131 L 147 148 Z"/>
+    <path class="lg-amber-d" d="M 88 192 L 106 192 L 106 228 L 88 228 Z"/>
+    <path class="lg-cyan" d="M 88 28 L 157 28 L 191 56 L 191 102 L 88 160 L 88 124 L 155 86 L 155 72 L 145 64 L 88 64 Z"/>
+    <path class="lg-cyan-d" d="M 88 28 L 106 28 L 106 64 L 88 64 Z"/>
+    <path class="lg-cyan-d" d="M 88 124 L 106 114 L 106 150 L 88 160 Z"/>
+    <path class="lg-pillar" d="M 65 28 L 89 28 L 89 228 L 65 228 L 53 216 L 53 40 Z"/>
+</svg>
+            <strong>Braiter</strong>
+            <span class="brand-ver">v1.0.0</span>
+        </div>
         <p class="footer-links">
             <a href="../lessons/quickstart.html" data-i18n="ui.navQuickstart">Quick Start</a> ·
             <a href="../lessons/syntax.html" data-i18n="ui.navSyntax">Syntax</a> ·
             <a href="../lessons/stdlib-concurrency.html" data-i18n="ui.navStdlib">Stdlib</a> ·
             <a href="../lessons/cli.html" data-i18n="ui.navCli">CLI</a> ·
-            <a href="https://github.com/tafei69/braiter/releases/tag/v1.0.0" data-i18n="ui.footerReleases">Releases &amp; Downloads</a> ·
-            <a href="https://github.com/tafei69/braiter" data-i18n="ui.navGithub">GitHub</a>
+            <a href="https://github.com/tafei69/braiter/releases/tag/v1.0.0" target="_blank" rel="noopener" data-i18n="ui.footerReleases">Releases &amp; Downloads</a> ·
+            <a href="https://github.com/tafei69/braiter" target="_blank" rel="noopener" data-i18n="ui.navGithub">GitHub</a>
         </p>
         <p class="footer-meta" data-i18n="ui.footerMeta">Braiter 1.0.0 — 100 unit tests passing · 3-stage self-hosting SHA-256 fixed point verified</p>
     </div>

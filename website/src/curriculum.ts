@@ -83,8 +83,8 @@ export const SITE_META: SiteMeta = {
   name: "Braiter",
   version: "1.0.0",
   tagline: "淺顯好記的全端原生程式語言，內建零負擔記憶體安全、數學微積分與 272.6 KB 零 Rust 自舉編譯器。",
-  fixedPointSha: "38DB45E53E37564F28099580F613171F4883886371B5C846CA74F59E6DF2A128",
-  testsPassed: 100,
+  fixedPointSha: "B197A446ACFC70BCB57CFAB478093F331D598E9F45DAFD64D7F8BB73795FAF97",
+  testsPassed: 102,
   fuzzCases: 2062,
 };
 

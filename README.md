@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/braiter-wordmark-dark.svg">
+    <img src="assets/logo/braiter-wordmark.svg" alt="Braiter" height="48">
+  </picture>
+</p>
+
 # Braiter (`v1.0.0`)
 
 **Languages:** **English** | [繁體中文](https://tafei69.github.io/braiter/?lang=zh_tw) | [简体中文](https://tafei69.github.io/braiter/?lang=zh_cn) | [日本語](https://tafei69.github.io/braiter/?lang=ja) | [Español](https://tafei69.github.io/braiter/?lang=es) | [العربية](https://tafei69.github.io/braiter/?lang=ar) | [한국어](https://tafei69.github.io/braiter/?lang=ko) | [Русский](https://tafei69.github.io/braiter/?lang=ru)

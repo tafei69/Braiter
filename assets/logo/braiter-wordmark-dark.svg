@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 180" width="540" height="180" role="img" aria-label="Braiter (Dark Mode)">
+  <g transform="translate(8, 10) scale(0.625)">
+    <path d="M 153 120 L 203 148 L 203 196 L 159 228 L 88 228 L 88 192 L 149 192 L 167 179 L 167 162 L 127 134 Z" fill="#FBBF24" />
+    <path d="M 127 134 L 153 120 L 173 131 L 147 148 Z" fill="#D97706" />
+    <path d="M 88 192 L 106 192 L 106 228 L 88 228 Z" fill="#D97706" />
+    <path d="M 88 28 L 157 28 L 191 56 L 191 102 L 88 160 L 88 124 L 155 86 L 155 72 L 145 64 L 88 64 Z" fill="#38BDF8" />
+    <path d="M 88 28 L 106 28 L 106 64 L 88 64 Z" fill="#0284C7" />
+    <path d="M 88 124 L 106 114 L 106 150 L 88 160 Z" fill="#0284C7" />
+    <path d="M 65 28 L 89 28 L 89 228 L 65 228 L 53 216 L 53 40 Z" fill="#F1F5F9" />
+  </g>
+  <text x="172" y="122" fill="#F1F5F9" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="96" font-weight="700" letter-spacing="-2.5">Braiter</text>
+</svg>

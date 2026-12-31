@@ -93,9 +93,10 @@
     });
   }
 
-  // 2. Inline header search dropdown
+  // 2. Inline header search dropdown with keyboard navigation
   const searchInput = document.getElementById("site-search");
   const searchList = document.getElementById("search-dropdown");
+  let selectedIdx = -1;
 
   function withLangParam(url, lang) {
     if (!url || /^[a-z]+:/i.test(url) || url.startsWith("#")) return url;
@@ -119,7 +120,19 @@
   function closeSearch() {
     if (!searchList || !searchInput) return;
     searchList.hidden = true;
+    selectedIdx = -1;
     searchInput.setAttribute("aria-expanded", "false");
+  }
+
+  function updateSearchSelection() {
+    if (!searchList) return;
+    const links = searchList.querySelectorAll("a");
+    links.forEach((a, i) => {
+      a.classList.toggle("is-selected", i === selectedIdx);
+    });
+    if (selectedIdx >= 0 && links[selectedIdx]) {
+      links[selectedIdx].scrollIntoView({ block: "nearest" });
+    }
   }
 
   function renderSearch(query) {
@@ -130,6 +143,7 @@
       ? searchIndex.filter((it) => `${it.title} ${it.summary} ${it.group}`.toLowerCase().includes(q))
       : searchIndex.slice(0, 8);
     searchList.innerHTML = "";
+    selectedIdx = -1;
     if (!matches.length) {
       const li = document.createElement("li");
       li.className = "search-empty";
@@ -156,9 +170,21 @@
     searchInput.addEventListener("focus", () => renderSearch(searchInput.value));
     searchInput.addEventListener("input", () => renderSearch(searchInput.value));
     searchInput.addEventListener("keydown", (e) => {
+      const links = searchList.querySelectorAll("a");
       if (e.key === "Escape") {
         closeSearch();
         searchInput.blur();
+      } else if (e.key === "ArrowDown" && !searchList.hidden && links.length) {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % links.length;
+        updateSearchSelection();
+      } else if (e.key === "ArrowUp" && !searchList.hidden && links.length) {
+        e.preventDefault();
+        selectedIdx = selectedIdx <= 0 ? links.length - 1 : selectedIdx - 1;
+        updateSearchSelection();
+      } else if (e.key === "Enter" && !searchList.hidden && selectedIdx >= 0 && links[selectedIdx]) {
+        e.preventDefault();
+        window.location.href = links[selectedIdx].href;
       }
     });
     document.addEventListener("click", (e) => {
@@ -175,7 +201,7 @@
     });
   }
 
-  // 3. Copy code buttons
+  // 3. Copy code buttons (inline feedback + toast)
   const toast = document.getElementById("copy-toast");
   let toastTimer = null;
   function showToast(msg) {
@@ -193,9 +219,14 @@
       if (!el) return;
       const okMsg = (activeDict && activeDict.ui && activeDict.ui.copyOk) || "Copied";
       const failMsg = (activeDict && activeDict.ui && activeDict.ui.copyFail) || "Copy failed; select manually";
+      const origText = (activeDict && activeDict.ui && activeDict.ui.copyBtn) || btn.textContent;
       try {
         await navigator.clipboard.writeText(el.innerText);
+        btn.textContent = okMsg;
         showToast(okMsg);
+        setTimeout(() => {
+          btn.textContent = (activeDict && activeDict.ui && activeDict.ui.copyBtn) || origText;
+        }, 1400);
       } catch (_) {
         showToast(failMsg);
       }
@@ -286,7 +317,6 @@
       }
     });
 
-    // Update <title>
     if (pageInfo.page === "home" && dict.meta && dict.meta.siteTitleHome) {
       document.title = dict.meta.siteTitleHome;
     } else if (pageInfo.page === "lesson" && pageInfo.chapterId && dict.chapters && dict.chapters[pageInfo.chapterId]) {
@@ -297,7 +327,6 @@
       document.title = dict.meta.siteTitleNotFound;
     }
 
-    // Update meta description
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta && dict.meta && dict.meta.tagline) {
       descMeta.setAttribute("content", dict.meta.tagline);
@@ -343,7 +372,6 @@
     });
   }
 
-  // Always load non-English immediately; also fetch en.json lazily when switching back to English
   if (activeLang !== "en") {
     loadAndApplyLang(activeLang, false);
   }
